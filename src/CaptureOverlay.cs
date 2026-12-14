@@ -43,7 +43,7 @@ namespace HyperShot
     /// <summary>Full-virtual-screen frozen overlay: select an area, annotate it, copy / save / OCR it.</summary>
     internal sealed partial class CaptureOverlay : Form
     {
-        private enum Drag { None, NewSel, Move, Resize, Draw }
+        private enum Drag { None, NewSel, Move, Resize, Draw, Edit }
 
         private static readonly Color Accent = Color.FromArgb(61, 155, 255);
         private static readonly Color PanelBg = Color.FromArgb(240, 30, 31, 36);
@@ -79,6 +79,15 @@ namespace HyperShot
         private readonly List<Shape> shapes = new List<Shape>();
         private Shape current;
         private Rectangle lastShapeBounds = Rectangle.Empty;
+
+        // editing of finished shapes
+        private Shape selShape;                     // shape with visible handles, or null
+        private Shape editOrig;                     // copy of selShape taken when the drag started
+        private int editHandle = -1;                // dragged handle, -1 = whole shape
+        private Point editStart;
+        private bool editChanged;
+        private bool styleUndoPushed;               // one undo step per selected shape for colour/width changes
+        private readonly List<List<Shape>> history = new List<List<Shape>>();
 
         private TextBox textBox;
         private TextShape pendingText;
@@ -245,6 +254,7 @@ namespace HyperShot
                 if (current != null) current.Draw(g);
                 g.Clip = oldClip;
             }
+            if (selShape != null && drag != Drag.NewSel) DrawShapeSelection(g, selShape);
 
             // selection frame
             using (Pen p = new Pen(Accent, Math.Max(1f, (float)Math.Round(S))))
@@ -487,7 +497,7 @@ namespace HyperShot
                     using (SolidBrush bg = new SolidBrush(active ? Color.FromArgb(200, 61, 155, 255) : Color.FromArgb(60, 255, 255, 255)))
                         g.FillPath(bg, p);
                 }
-                if (btn == Btn.Undo && shapes.Count == 0)
+                if (btn == Btn.Undo && history.Count == 0)
                     DrawIcon(g, btn, r, Color.FromArgb(110, IconFg));
                 else
                     DrawIcon(g, btn, r, IconFg);
@@ -821,7 +831,8 @@ namespace HyperShot
                             color = Palette[i];
                             settings.PenColor = color;
                             paletteOpen = false;
-                            if (tool == Tool.None) tool = Tool.Pen;
+                            if (selShape != null) RestyleSelected(true, false);
+                            else if (tool == Tool.None) tool = Tool.Pen;
                             InvalidateDecor();
                             return;
                         }
@@ -831,6 +842,28 @@ namespace HyperShot
                     InvalidateDecor();
                     if (inPalette) return;
                 }
+            }
+
+            if (hasSel && !textMode)
+            {
+                // handles of the selected shape win over everything else, in any tool
+                if (selShape != null)
+                {
+                    int sh = HitShapeHandle(selShape, p);
+                    if (sh >= 0) { BeginEdit(sh, p); return; }
+                }
+                // without a tool, a click on a shape selects it and starts moving it
+                if (tool == Tool.None)
+                {
+                    Shape hit = HitShape(p);
+                    if (hit != null)
+                    {
+                        SelectShape(hit);
+                        BeginEdit(-1, p);
+                        return;
+                    }
+                }
+                SelectShape(null);
             }
 
             if (hasSel && tool != Tool.None && !textMode)
@@ -863,6 +896,8 @@ namespace HyperShot
 
             // new selection
             shapes.Clear();
+            history.Clear();
+            selShape = null;
             drag = Drag.NewSel;
             dragStart = p;
             sel = new Rectangle(p, Size.Empty);
@@ -916,6 +951,9 @@ namespace HyperShot
                 case Drag.Draw:
                     UpdateShape(p);
                     return;
+                case Drag.Edit:
+                    UpdateEdit(p);
+                    return;
             }
 
             if (!string.IsNullOrEmpty(flashText))
@@ -954,6 +992,12 @@ namespace HyperShot
                 FinishShape();
                 return;
             }
+            if (d == Drag.Edit)
+            {
+                EndEdit();
+                UpdateCursor(e.Location);
+                return;
+            }
             if (d == Drag.NewSel || d == Drag.Resize)
             {
                 if (sel.Width < 3 || sel.Height < 3)
@@ -976,7 +1020,8 @@ namespace HyperShot
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
-            if (e.Button == MouseButtons.Left && hasSel && !textMode && !InTextView && tool == Tool.None && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None)
+            if (e.Button == MouseButtons.Left && hasSel && !textMode && !InTextView && tool == Tool.None && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None
+                && HitShape(e.Location) == null && (selShape == null || HitShapeHandle(selShape, e.Location) < 0))
                 DoCopy();
         }
 
@@ -987,6 +1032,7 @@ namespace HyperShot
             float step = Math.Max(1f, (float)Math.Round(S));
             width = Math.Max(1f, Math.Min(60f, width + (e.Delta > 0 ? step : -step)));
             settings.PenWidth = (int)width;
+            if (selShape != null) RestyleSelected(false, true);
             if (textBox != null && pendingText != null)
             {
                 pendingText.FontPx = FontPxFor(width);
@@ -1002,6 +1048,8 @@ namespace HyperShot
         {
             if (!hasSel || textMode) { Cursor = Cursors.Cross; return; }
             if (HitButton(p) != Btn.None || palettePanel.Contains(p)) { Cursor = Cursors.Hand; return; }
+            if (selShape != null && HitShapeHandle(selShape, p) >= 0) { Cursor = Cursors.Hand; return; }
+            if (tool == Tool.None && HitShape(p) != null) { Cursor = Cursors.SizeAll; return; }
             if (tool != Tool.None)
             {
                 Cursor = sel.Contains(p) ? (tool == Tool.Text ? Cursors.IBeam : Cursors.Cross) : Cursors.Default;
@@ -1033,6 +1081,7 @@ namespace HyperShot
             {
                 case Keys.Escape:
                     if (paletteOpen) { paletteOpen = false; InvalidateDecor(); return true; }
+                    if (selShape != null && drag == Drag.None) { SelectShape(null); return true; }
                     if (tool != Tool.None) { tool = Tool.None; InvalidateDecor(); return true; }
                     Close();
                     return true;
@@ -1043,6 +1092,10 @@ namespace HyperShot
                 case Keys.Control | Keys.C: DoCopy(); return true;
                 case Keys.Control | Keys.S: DoSave(); return true;
                 case Keys.Control | Keys.Z: Undo(); return true;
+                case Keys.Delete:
+                case Keys.Back:
+                    if (selShape != null) { DeleteSelected(); return true; }
+                    break;
                 case Keys.Control | Keys.T: DoOcr(); return true;
                 case Keys.Control | Keys.F: ShowSearchMenu(); return true;
                 case Keys.Enter: DoCopy(); return true;
@@ -1170,7 +1223,7 @@ namespace HyperShot
             else
             {
                 LineShape ls = (LineShape)current;
-                if ((ModifierKeys & Keys.Shift) != 0) pf = Snap(ls.A, pf, ls.IsRect);
+                if ((ModifierKeys & Keys.Shift) != 0) pf = Shape.Snap(ls.A, pf, ls.IsRect);
                 ls.B = pf;
                 Rectangle nb = current.Bounds;
                 dirty = Rectangle.Union(lastShapeBounds, nb);
@@ -1179,37 +1232,180 @@ namespace HyperShot
             Invalidate(Rectangle.Intersect(dirty, Rectangle.Inflate(sel, 2, 2)));
         }
 
-        private static PointF Snap(PointF a, PointF b, bool square)
-        {
-            float dx = b.X - a.X, dy = b.Y - a.Y;
-            if (square)
-            {
-                float m = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                return new PointF(a.X + Math.Sign(dx) * m, a.Y + Math.Sign(dy) * m);
-            }
-            double ang = Math.Atan2(dy, dx);
-            double stepA = Math.PI / 4;
-            ang = Math.Round(ang / stepA) * stepA;
-            double len = Math.Sqrt(dx * dx + dy * dy);
-            return new PointF(a.X + (float)(Math.Cos(ang) * len), a.Y + (float)(Math.Sin(ang) * len));
-        }
-
         private void FinishShape()
         {
             if (current == null) return;
-            shapes.Add(current);
-            Invalidate(Rectangle.Inflate(current.Bounds, 2, 2));
+            PushHistory();
+            Shape done = current;
             current = null;
+            StrokeShape st = done as StrokeShape;
+            if (st != null) st.BuildAnchors(3f * S, 22f * S);
+            shapes.Add(done);
+            Invalidate(Rectangle.Inflate(done.Bounds, 2, 2));
+            // lines, arrows and rectangles show their handles right away, so the ends can be adjusted
+            if (done is LineShape) SelectShape(done);
             InvalidateDecor(); // Undo button state
         }
 
         private void Undo()
         {
-            if (shapes.Count == 0) return;
-            Shape s = shapes[shapes.Count - 1];
-            shapes.RemoveAt(shapes.Count - 1);
-            Invalidate(Rectangle.Inflate(s.Bounds, 2, 2));
+            if (history.Count == 0) return;
+            Rectangle dirty = ShapesArea();
+            List<Shape> prev = history[history.Count - 1];
+            history.RemoveAt(history.Count - 1);
+            selShape = null;
+            shapes.Clear();
+            shapes.AddRange(prev);
+            dirty = Rectangle.Union(dirty, ShapesArea());
+            if (!dirty.IsEmpty) Invalidate(dirty);
             InvalidateDecor();
+        }
+
+        // ------------------------------------------------------------------ editing finished shapes
+
+        private void PushHistory()
+        {
+            List<Shape> snap = new List<Shape>(shapes.Count);
+            foreach (Shape s in shapes) snap.Add(s.Clone());
+            history.Add(snap);
+            if (history.Count > 200) history.RemoveAt(0);
+        }
+
+        private float HandleRadius { get { return Math.Max(4f, 5f * S); } }
+
+        /// <summary>Area covered by the shape together with its selection handles.</summary>
+        private Rectangle EditBounds(Shape s)
+        {
+            Rectangle r = s.Bounds;
+            int m = (int)Math.Ceiling(HandleRadius + 2 * S) + 2;
+            foreach (PointF h in s.Handles())
+                r = Rectangle.Union(r, new Rectangle((int)h.X - m, (int)h.Y - m, 2 * m, 2 * m));
+            r.Inflate(m, m);
+            return r;
+        }
+
+        private Rectangle ShapesArea()
+        {
+            Rectangle r = Rectangle.Empty;
+            foreach (Shape s in shapes) r = r.IsEmpty ? EditBounds(s) : Rectangle.Union(r, EditBounds(s));
+            return r;
+        }
+
+        private Shape HitShape(Point p)
+        {
+            if (!sel.Contains(p)) return null;
+            float tol = 6f * S;
+            for (int i = shapes.Count - 1; i >= 0; i--)
+                if (shapes[i].DistanceTo(p) <= tol) return shapes[i];
+            return null;
+        }
+
+        private int HitShapeHandle(Shape s, Point p)
+        {
+            PointF[] hs = s.Handles();
+            float r = HandleRadius + 4f * S;
+            int best = -1;
+            float bestD = r * r;
+            for (int i = 0; i < hs.Length; i++)
+            {
+                float dx = hs[i].X - p.X, dy = hs[i].Y - p.Y;
+                float d = dx * dx + dy * dy;
+                if (d <= bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        private void SelectShape(Shape s)
+        {
+            if (s == selShape) return;
+            if (selShape != null) Invalidate(EditBounds(selShape));
+            selShape = s;
+            styleUndoPushed = false;
+            if (selShape != null) Invalidate(EditBounds(selShape));
+        }
+
+        private void BeginEdit(int handle, Point p)
+        {
+            drag = Drag.Edit;
+            editHandle = handle;
+            editStart = p;
+            editOrig = selShape.Clone();
+            editChanged = false;
+            lastShapeBounds = EditBounds(selShape);
+            PushHistory();
+        }
+
+        private void UpdateEdit(Point p)
+        {
+            if (selShape == null || editOrig == null) return;
+            int dx = p.X - editStart.X, dy = p.Y - editStart.Y;
+            if (!editChanged && dx == 0 && dy == 0) return;
+            editChanged = true;
+            selShape.EditFrom(editOrig, editHandle, dx, dy, (ModifierKeys & Keys.Shift) != 0);
+            Rectangle nb = EditBounds(selShape);
+            Invalidate(Rectangle.Union(lastShapeBounds, nb));
+            lastShapeBounds = nb;
+        }
+
+        private void EndEdit()
+        {
+            if (!editChanged && history.Count > 0) history.RemoveAt(history.Count - 1);
+            editOrig = null;
+            editHandle = -1;
+            InvalidateDecor();
+        }
+
+        private void DeleteSelected()
+        {
+            if (selShape == null) return;
+            PushHistory();
+            Rectangle r = EditBounds(selShape);
+            shapes.Remove(selShape);
+            selShape = null;
+            Invalidate(r);
+            InvalidateDecor();
+        }
+
+        /// <summary>Applies the current colour and/or width to the selected shape.</summary>
+        private void RestyleSelected(bool applyColor, bool applyWidth)
+        {
+            if (selShape == null) return;
+            if (!styleUndoPushed) { PushHistory(); styleUndoPushed = true; }
+            Rectangle before = EditBounds(selShape);
+            if (applyColor) selShape.Color = color;
+            if (applyWidth)
+            {
+                selShape.Width = width;
+                TextShape ts = selShape as TextShape;
+                if (ts != null) ts.FontPx = FontPxFor(width);
+            }
+            Invalidate(Rectangle.Union(before, EditBounds(selShape)));
+            InvalidateDecor();
+        }
+
+        private void DrawShapeSelection(Graphics g, Shape s)
+        {
+            float lw = Math.Max(1f, 1.5f * S);
+            if (s is TextShape)
+            {
+                using (Pen dp = new Pen(Accent, lw))
+                {
+                    dp.DashStyle = DashStyle.Dash;
+                    Rectangle b = s.Bounds;
+                    g.DrawRectangle(dp, b.X, b.Y, b.Width - 1, b.Height - 1);
+                }
+                return;
+            }
+            float r = HandleRadius;
+            if (s is StrokeShape) r = Math.Max(3.5f, 4f * S);
+            using (Pen hp = new Pen(Accent, lw))
+            {
+                foreach (PointF h in s.Handles())
+                {
+                    g.FillEllipse(Brushes.White, h.X - r, h.Y - r, 2 * r, 2 * r);
+                    g.DrawEllipse(hp, h.X - r, h.Y - r, 2 * r, 2 * r);
+                }
+            }
         }
 
         private float FontPxFor(float w)
@@ -1259,6 +1455,7 @@ namespace HyperShot
             if (!string.IsNullOrEmpty(t) && t.Trim().Length > 0)
             {
                 pendingText.Text = t;
+                PushHistory();
                 shapes.Add(pendingText);
                 Invalidate(pendingText.Bounds);
             }
