@@ -1242,8 +1242,8 @@ namespace HyperShot
             if (st != null) st.BuildAnchors(3f * S, 22f * S);
             shapes.Add(done);
             Invalidate(Rectangle.Inflate(done.Bounds, 2, 2));
-            // lines, arrows and rectangles show their handles right away, so the ends can be adjusted
-            if (done is LineShape) SelectShape(done);
+            // every finished figure shows its handles right away, so it can be adjusted without changing the tool
+            SelectShape(done);
             InvalidateDecor(); // Undo button state
         }
 
@@ -1303,7 +1303,10 @@ namespace HyperShot
         private int HitShapeHandle(Shape s, Point p)
         {
             PointF[] hs = s.Handles();
-            float r = HandleRadius + 4f * S;
+            // while the pen or marker is active, a new stroke may start right next to the previous one,
+            // so only a click right on a handle grabs it
+            bool drawing = tool == Tool.Pen || tool == Tool.Marker;
+            float r = drawing ? HandleRadius + 1f * S : HandleRadius + 4f * S;
             int best = -1;
             float bestD = r * r;
             for (int i = 0; i < hs.Length; i++)
