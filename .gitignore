@@ -1,0 +1,9 @@
+# build output
+HyperShot.exe
+build.log
+*.part
+# downloaded by tools/fetch-models.ps1 (SHA-256 checked) on first build
+onnxruntime.dll
+models/*.onnx
+models/*.txt
+models/licenses/onnxruntime-*

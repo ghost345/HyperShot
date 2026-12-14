@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Text;
+using System.Windows.Forms;
+
+namespace HyperShot
+{
+    /// <summary>Plain key=value settings in %APPDATA%\HyperShot\settings.ini.</summary>
+    internal sealed class Settings
+    {
+        public string HotkeyCapture = "PrintScreen";
+        public string HotkeyText = "Ctrl+PrintScreen";
+        public string OcrLanguage = "auto";          // "auto" or a tag like "ru", "en-US"
+        public bool AskWhereToSave = true;
+        public string SaveFolder = "";
+        public string FileNamePattern = "Screenshot_{0:yyyy-MM-dd_HH-mm-ss}";
+        public bool TextModeKeepOpen = true;         // Ctrl+PrtScr: show the text over the screenshot, or only copy
+        public bool OcrJoinLines = false;            // copy text with lines joined into paragraphs
+        public bool OcrUpscale = true;               // enlarge small captures before OCR
+        public string OcrEngines = "auto";           // auto (PaddleOCR + Windows) | paddle | windows
+        public Color PenColor = Color.FromArgb(255, 59, 48);
+        public int PenWidth = 0;                     // 0 = automatic (depends on monitor scale)
+        public List<SearchEngine> SearchEngines = new List<SearchEngine>();
+
+        public static string Dir
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HyperShot"); }
+        }
+
+        public static string FilePath
+        {
+            get { return Path.Combine(Dir, "settings.ini"); }
+        }
+
+        public string EffectiveSaveFolder
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(SaveFolder)) return SaveFolder;
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "HyperShot");
+            }
+        }
+
+        public static Settings Load()
+        {
+            Settings s = new Settings();
+            try
+            {
+                if (!File.Exists(FilePath)) { s.SearchEngines = SearchEngine.Defaults(); s.Save(); return s; }
+                foreach (string raw in File.ReadAllLines(FilePath, Encoding.UTF8))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0) continue;
+                    string k = line.Substring(0, eq).Trim().ToLowerInvariant();
+                    string v = line.Substring(eq + 1).Trim();
+                    switch (k)
+                    {
+                        case "hotkeycapture": s.HotkeyCapture = v; break;
+                        case "hotkeytext": s.HotkeyText = v; break;
+                        case "ocrlanguage": s.OcrLanguage = v; break;
+                        case "askwheretosave": s.AskWhereToSave = ParseBool(v, s.AskWhereToSave); break;
+                        case "savefolder": s.SaveFolder = Environment.ExpandEnvironmentVariables(v); break;
+                        case "filenamepattern": if (v.Length > 0) s.FileNamePattern = v; break;
+                        case "textmodekeepopen": s.TextModeKeepOpen = ParseBool(v, s.TextModeKeepOpen); break;
+                        case "ocrjoinlines": s.OcrJoinLines = ParseBool(v, s.OcrJoinLines); break;
+                        case "ocrupscale": s.OcrUpscale = ParseBool(v, s.OcrUpscale); break;
+                        case "ocrengines": s.OcrEngines = v.ToLowerInvariant(); break;
+                        case "pencolor":
+                            try { s.PenColor = ColorTranslator.FromHtml(v); } catch (Exception) { }
+                            break;
+                        case "searchengine":
+                            SearchEngine se = SearchEngine.Parse(v);
+                            if (se != null) s.SearchEngines.Add(se);
+                            break;
+                        case "penwidth":
+                            int w;
+                            if (int.TryParse(v, out w)) s.PenWidth = Math.Max(0, Math.Min(60, w));
+                            break;
+                    }
+                }
+            }
+            catch (Exception) { }
+            if (s.SearchEngines.Count == 0) s.SearchEngines = SearchEngine.Defaults();
+            return s;
+        }
+
+        public void Save()
+        {
+            try
+            {
+                Directory.CreateDirectory(Dir);
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("# HyperShot settings. After editing choose \"Перечитать настройки\" in the tray menu.");
+                sb.AppendLine("# Hotkey format: PrintScreen, Ctrl+PrintScreen, Ctrl+Alt+A, Shift+Win+S, F12 ...");
+                sb.AppendLine("HotkeyCapture=" + HotkeyCapture);
+                sb.AppendLine("HotkeyText=" + HotkeyText);
+                sb.AppendLine("# auto = all installed OCR languages at once, best reading chosen word by word; ru+en-US = exactly these; ru = only one");
+                sb.AppendLine("OcrLanguage=" + OcrLanguage);
+                sb.AppendLine("# true = Save dialog (like LightShot); false = save straight into SaveFolder");
+                sb.AppendLine("AskWhereToSave=" + (AskWhereToSave ? "true" : "false"));
+                sb.AppendLine("# Empty = Pictures\\HyperShot");
+                sb.AppendLine("SaveFolder=" + SaveFolder);
+                sb.AppendLine("# .NET format string, {0} = current date/time");
+                sb.AppendLine("FileNamePattern=" + FileNamePattern);
+                sb.AppendLine("# Text mode (Ctrl+PrtScr): true = show recognised text over the screenshot, false = only copy and close");
+                sb.AppendLine("TextModeKeepOpen=" + (TextModeKeepOpen ? "true" : "false"));
+                sb.AppendLine("# Copy text with lines joined into paragraphs");
+                sb.AppendLine("OcrJoinLines=" + (OcrJoinLines ? "true" : "false"));
+                sb.AppendLine("# Enlarge small captures before recognition (better for small UI text)");
+                sb.AppendLine("OcrUpscale=" + (OcrUpscale ? "true" : "false"));
+                sb.AppendLine("# auto = PaddleOCR + Windows OCR, best reading word by word; paddle = only PaddleOCR; windows = only Windows OCR");
+                sb.AppendLine("OcrEngines=" + OcrEngines);
+                sb.AppendLine("PenColor=" + ColorTranslator.ToHtml(Color.FromArgb(PenColor.R, PenColor.G, PenColor.B)));
+                sb.AppendLine("# 0 = automatic");
+                sb.AppendLine("PenWidth=" + PenWidth);
+                sb.AppendLine("# Reverse image search (the screenshot is sent to the site; OCR itself stays offline).");
+                sb.AppendLine("# Name|upload URL|file or base64|form field|extra fields k=v&k2=v2 ({w} {h} {ts} are replaced)");
+                foreach (SearchEngine e in SearchEngines)
+                    sb.AppendLine("SearchEngine=" + e.ToString());
+                File.WriteAllText(FilePath, sb.ToString(), new UTF8Encoding(false));
+            }
+            catch (Exception) { }
+        }
+
+        private static bool ParseBool(string v, bool def)
+        {
+            v = v.ToLowerInvariant();
+            if (v == "true" || v == "1" || v == "yes" || v == "on") return true;
+            if (v == "false" || v == "0" || v == "no" || v == "off") return false;
+            return def;
+        }
+
+        /// <summary>Parses "Ctrl+Shift+PrintScreen" into modifier flags + virtual key.</summary>
+        public static bool TryParseHotkey(string text, out uint modifiers, out Keys key)
+        {
+            modifiers = 0;
+            key = Keys.None;
+            if (string.IsNullOrEmpty(text)) return false;
+            string[] parts = text.Split('+');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string p = parts[i].Trim();
+                string pl = p.ToLowerInvariant();
+                if (pl.Length == 0) continue;
+                if (pl == "ctrl" || pl == "control") modifiers |= Native.MOD_CONTROL;
+                else if (pl == "alt") modifiers |= Native.MOD_ALT;
+                else if (pl == "shift") modifiers |= Native.MOD_SHIFT;
+                else if (pl == "win") modifiers |= Native.MOD_WIN;
+                else
+                {
+                    if (pl == "prtscr" || pl == "printscreen" || pl == "prtsc" || pl == "print") { key = Keys.PrintScreen; continue; }
+                    try { key = (Keys)Enum.Parse(typeof(Keys), p, true); }
+                    catch (Exception) { return false; }
+                }
+            }
+            return key != Keys.None;
+        }
+    }
+}

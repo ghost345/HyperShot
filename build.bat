@@ -1,0 +1,59 @@
+@echo off
+setlocal EnableDelayedExpansion
+cd /d "%~dp0"
+title HyperShot build
+
+rem Built-in C# compiler of .NET Framework 4.x (present in every Windows 10/11), no SDK needed.
+set "FW=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319"
+if not exist "%FW%\csc.exe" set "FW=%SystemRoot%\Microsoft.NET\Framework\v4.0.30319"
+if not exist "%FW%\csc.exe" (
+  echo [ERROR] csc.exe not found in %SystemRoot%\Microsoft.NET\Framework*\v4.0.30319
+  echo Enable ".NET Framework 4.8 Advanced Services" in "Turn Windows features on or off".
+  pause & exit /b 1
+)
+
+set "WM=%SystemRoot%\System32\WinMetadata"
+if not exist "%WM%\Windows.Media.winmd" (
+  echo [ERROR] %WM%\Windows.Media.winmd not found. Windows 10 or 11 is required.
+  pause & exit /b 1
+)
+
+if exist HyperShot.exe (
+  tasklist /FI "IMAGENAME eq HyperShot.exe" 2>nul | find /I "HyperShot.exe" >nul && (
+    echo HyperShot is running - closing it before rebuilding...
+    taskkill /IM HyperShot.exe /F >nul 2>&1
+    timeout /t 1 >nul
+  )
+)
+
+echo Downloading PaddleOCR models and ONNX Runtime (first time ~80 MB, then only checks)...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\fetch-models.ps1"
+if errorlevel 1 (
+  echo.
+  echo [WARNING] PaddleOCR could not be downloaded. HyperShot will still work with the Windows OCR engine.
+  echo           Run build.bat again later to retry.
+  echo.
+)
+
+set "REFS=/r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll"
+for %%F in (System.Runtime.dll System.Runtime.WindowsRuntime.dll System.Runtime.InteropServices.WindowsRuntime.dll System.Threading.Tasks.dll) do (
+  if exist "%FW%\%%F" set "REFS=!REFS! /r:"%FW%\%%F""
+)
+for %%F in ("%WM%\*.winmd") do set "REFS=!REFS! /r:"%%~fF""
+
+echo Compiling HyperShot.exe ...
+"%FW%\csc.exe" /nologo /noconfig /target:winexe /platform:anycpu /optimize+ /codepage:65001 /utf8output ^
+  /nowarn:1701,1702,0414 /win32icon:src\app.ico /win32manifest:src\app.manifest /out:HyperShot.exe ^
+  !REFS! src\*.cs > build.log 2>&1
+set ERR=%ERRORLEVEL%
+type build.log | findstr /V /C:"only supports language versions up to C# 5" /C:"https://go.microsoft.com/fwlink" /C:"This compiler is provided as part of"
+
+if not "%ERR%"=="0" (
+  echo.
+  echo [FAILED] See build.log - send it to Claude.
+  pause & exit /b 1
+)
+echo.
+echo [OK] HyperShot.exe is ready. Starting it...
+start "" "%~dp0HyperShot.exe"
+timeout /t 3 >nul

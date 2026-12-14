@@ -1,0 +1,5 @@
+PP-OCRv5 models (text detection pp-ocrv5_mobile_det, recognition eslav/en pp-ocrv5_mobile_rec)
+Copyright PaddlePaddle Authors. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+Original models: https://github.com/PaddlePaddle/PaddleOCR
+ONNX conversion: https://github.com/GreatV/oar-ocr (release v0.3.0)
