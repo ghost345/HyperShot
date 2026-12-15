@@ -30,7 +30,9 @@ namespace HyperShot
         TOrig,
         TBack,
         Video,
-        Record
+        Record,
+        Sound,
+        Mic
     }
 
     /// <summary>Interface used by the overlay to hand results back to the application.</summary>
@@ -464,7 +466,7 @@ namespace HyperShot
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
             Rectangle mon = MonitorOf(sel);
             int b = BtnSize, pad = Pad, gap = (int)(8 * S);
-            int aw = RecordBtnWidth + b + pad * 3;
+            int aw = b * 2 + pad + RecordBtnWidth + b + pad * 4;
             int ah = b + pad * 2;
             int ax = sel.Right - aw;
             int ay = sel.Bottom + gap;
@@ -472,8 +474,11 @@ namespace HyperShot
             if (ay < mon.Top) ay = sel.Bottom - ah - gap;
             ax = Math.Max(mon.Left + gap, Math.Min(ax, mon.Right - aw - gap));
             actionsPanel = new Rectangle(ax, ay, aw, ah);
-            buttons[Btn.Record] = new Rectangle(ax + pad, ay + pad, RecordBtnWidth, b);
-            buttons[Btn.Close] = new Rectangle(ax + pad * 2 + RecordBtnWidth, ay + pad, b, b);
+            int x = ax + pad;
+            buttons[Btn.Sound] = new Rectangle(x, ay + pad, b, b); x += b;
+            buttons[Btn.Mic] = new Rectangle(x, ay + pad, b, b); x += b + pad * 2;
+            buttons[Btn.Record] = new Rectangle(x, ay + pad, RecordBtnWidth, b); x += RecordBtnWidth + pad;
+            buttons[Btn.Close] = new Rectangle(x, ay + pad, b, b);
         }
 
         private void LayoutTextToolbar()
@@ -511,7 +516,8 @@ namespace HyperShot
                 Btn btn = kv.Key;
                 Rectangle r = kv.Value;
                 bool active = (ToolOf(btn) != Tool.None && ToolOf(btn) == tool)
-                    || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal);
+                    || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal)
+                    || (btn == Btn.Sound && settings.VideoSystemAudio) || (btn == Btn.Mic && settings.VideoMicrophone);
                 bool hot = btn == hover;
                 Rectangle inner = Rectangle.Inflate(r, -(int)(2 * S), -(int)(2 * S));
                 if (btn == Btn.Ocr || btn == Btn.TCopy)
@@ -593,7 +599,7 @@ namespace HyperShot
             DrawPillAt(g, tip, r, false);
         }
 
-        private static string TooltipOf(Btn b)
+        private string TooltipOf(Btn b)
         {
             switch (b)
             {
@@ -617,6 +623,8 @@ namespace HyperShot
                 case Btn.TBack: return "Назад к рисованию (Backspace)";
                 case Btn.Video: return "Записать видео этой области (Ctrl+R)";
                 case Btn.Record: return "Начать запись (Enter)";
+                case Btn.Sound: return settings.VideoSystemAudio ? "Системный звук: записывается (S)" : "Системный звук: выключен (S)";
+                case Btn.Mic: return settings.VideoMicrophone ? "Микрофон: записывается (M)" : "Микрофон: выключен (M)";
             }
             return "";
         }
@@ -758,6 +766,28 @@ namespace HyperShot
                         using (GraphicsPath cam = RoundRect(Rectangle.Round(new RectangleF(ox + 3 * u, oy + 7 * u, 12.5f * u, 10 * u)), 2 * u))
                             g.DrawPath(p, cam);
                         g.DrawLines(p, new PointF[] { P(ox, oy, u, 15.5f, 10.5f), P(ox, oy, u, 21, 7.5f), P(ox, oy, u, 21, 16.5f), P(ox, oy, u, 15.5f, 13.5f) });
+                        break;
+                    case Btn.Sound:
+                        g.FillPolygon(br, new PointF[] { P(ox, oy, u, 4, 9.5f), P(ox, oy, u, 7.5f, 9.5f), P(ox, oy, u, 12, 5.5f), P(ox, oy, u, 12, 18.5f), P(ox, oy, u, 7.5f, 14.5f), P(ox, oy, u, 4, 14.5f) });
+                        if (settings.VideoSystemAudio)
+                        {
+                            g.DrawArc(p, ox + 10 * u, oy + 8.5f * u, 6 * u, 7 * u, -50, 100);
+                            g.DrawArc(p, ox + 10 * u, oy + 5.5f * u, 10 * u, 13 * u, -50, 100);
+                        }
+                        else
+                        {
+                            g.DrawLine(p, P(ox, oy, u, 15, 9.5f), P(ox, oy, u, 20, 14.5f));
+                            g.DrawLine(p, P(ox, oy, u, 20, 9.5f), P(ox, oy, u, 15, 14.5f));
+                        }
+                        break;
+                    case Btn.Mic:
+                        using (GraphicsPath cap = RoundRect(Rectangle.Round(new RectangleF(ox + 9 * u, oy + 3.5f * u, 6 * u, 11 * u)), 3 * u))
+                            g.DrawPath(p, cap);
+                        g.DrawArc(p, ox + 6 * u, oy + 7 * u, 12 * u, 10.5f * u, 0, 180);
+                        g.DrawLine(p, P(ox, oy, u, 12, 17.5f), P(ox, oy, u, 12, 20.5f));
+                        g.DrawLine(p, P(ox, oy, u, 9, 20.5f), P(ox, oy, u, 15, 20.5f));
+                        if (!settings.VideoMicrophone)
+                            g.DrawLine(p, P(ox, oy, u, 4.5f, 4), P(ox, oy, u, 19.5f, 20));
                         break;
                     case Btn.Record:
                         using (SolidBrush wb = new SolidBrush(Color.White))
@@ -1151,6 +1181,8 @@ namespace HyperShot
             if (videoMode)
             {
                 if (keyData == Keys.Enter || keyData == Keys.R || keyData == (Keys.Control | Keys.R)) { StartVideo(); return true; }
+                if (keyData == Keys.S) { ClickButton(Btn.Sound); return true; }
+                if (keyData == Keys.M) { ClickButton(Btn.Mic); return true; }
                 return base.ProcessCmdKey(ref msg, keyData);
             }
             switch (keyData)
@@ -1203,6 +1235,8 @@ namespace HyperShot
                 case Btn.TBack: ExitTextView(); break;
                 case Btn.Video:
                 case Btn.Record: StartVideo(); break;
+                case Btn.Sound: settings.VideoSystemAudio = !settings.VideoSystemAudio; settings.Save(); InvalidateDecor(); break;
+                case Btn.Mic: settings.VideoMicrophone = !settings.VideoMicrophone; settings.Save(); InvalidateDecor(); break;
             }
         }
 

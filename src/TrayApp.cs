@@ -188,7 +188,8 @@ namespace HyperShot
                 copied = true;
             }
             catch (Exception) { }
-            Balloon("Видео сохранено", Path.GetFileName(path) + (copied ? "\r\nФайл в буфере обмена: Ctrl+V вставит его в чат или папку." : "")
+            string warn = s.Warnings;
+            Balloon("Видео сохранено", Path.GetFileName(path) + (warn.Length > 0 ? "\r\nЗвук не записан: " + warn : "") + (copied ? "\r\nФайл в буфере обмена: Ctrl+V вставит его в чат или папку." : "")
                 + "\r\nНажмите, чтобы показать в папке.", ToolTipIcon.Info);
             balloonClickPath = path;
         }
@@ -470,11 +471,7 @@ namespace HyperShot
             auto.Checked = IsAutostart();
             auto.Click += delegate { SetAutostart(!IsAutostart()); };
             m.Items.Add(auto);
-            m.Items.Add("Настройки (settings.ini)", null, delegate
-            {
-                settings.Save();
-                try { Process.Start("notepad.exe", "\"" + Settings.FilePath + "\""); } catch (Exception) { }
-            });
+            m.Items.Add("Настройки…", null, delegate { ShowSettings(); });
             m.Items.Add("Перечитать настройки", null, delegate
             {
                 settings = Settings.Load();
@@ -484,6 +481,28 @@ namespace HyperShot
             });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Выход", null, delegate { ExitThread(); });
+        }
+
+        private SettingsForm settingsForm;
+
+        public void ShowSettings()
+        {
+            if (settingsForm != null && !settingsForm.IsDisposed) { settingsForm.Activate(); return; }
+            // global hotkeys are released while the window is open, so that they can be typed into it
+            Native.UnregisterHotKey(hotkeys.Handle, HotkeyCaptureId);
+            Native.UnregisterHotKey(hotkeys.Handle, HotkeyTextId);
+            Native.UnregisterHotKey(hotkeys.Handle, HotkeyVideoId);
+            bool wasAuto = IsAutostart();
+            using (settingsForm = new SettingsForm(settings, wasAuto))
+            {
+                bool ok = settingsForm.ShowDialog() == DialogResult.OK;
+                if (ok && settingsForm.Autostart != wasAuto) SetAutostart(settingsForm.Autostart);
+                string failed = RegisterHotkeys();
+                if (failed != null) Balloon("Горячая клавиша занята", failed, ToolTipIcon.Warning);
+                else if (ok) Balloon("Настройки сохранены", settings.HotkeyCapture + " / " + settings.HotkeyText
+                    + (settings.HotkeyVideo.Length > 0 ? " / " + settings.HotkeyVideo : ""), ToolTipIcon.Info);
+            }
+            settingsForm = null;
         }
 
         private void AddEngine(ToolStripMenuItem parent, string mode, string name, bool enabled)

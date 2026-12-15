@@ -28,6 +28,12 @@ namespace HyperShot
         private DateTime countdownEnd;
         public State Current { get; private set; }
 
+        /// <summary>Non-fatal problems of the last recording (e.g. no microphone), empty if none.</summary>
+        public string Warnings
+        {
+            get { return recorder == null || recorder.Warnings.Count == 0 ? "" : string.Join("; ", recorder.Warnings.ToArray()); }
+        }
+
         public RecordingSession(Rectangle region, string filePath, Settings settings)
         {
             Region = region;
@@ -55,7 +61,7 @@ namespace HyperShot
         {
             Current = State.Recording;
             frame.SetRecording(true);
-            recorder = new ScreenRecorder(Region, FilePath, settings.VideoFps, settings.VideoCursor);
+            recorder = new ScreenRecorder(Region, FilePath, settings.VideoFps, settings.VideoCursor, settings.VideoSystemAudio, settings.VideoMicrophone);
             recorder.Finished += OnRecorderFinished;
             recorder.Start();
             timer.Start();

@@ -18,6 +18,8 @@ namespace HyperShot
         public int VideoFps = 30;
         public bool VideoCursor = true;
         public int VideoCountdown = 3;
+        public bool VideoSystemAudio = false;        // record what the speakers play
+        public bool VideoMicrophone = false;         // record the default microphone
         public string OcrLanguage = "auto";          // "auto" or a tag like "ru", "en-US"
         public bool AskWhereToSave = true;
         public string SaveFolder = "";
@@ -80,6 +82,8 @@ namespace HyperShot
                         case "videofolder": s.VideoFolder = Environment.ExpandEnvironmentVariables(v); break;
                         case "videofilenamepattern": if (v.Length > 0) s.VideoFileNamePattern = v; break;
                         case "videocursor": s.VideoCursor = ParseBool(v, s.VideoCursor); break;
+                        case "videosystemaudio": s.VideoSystemAudio = ParseBool(v, s.VideoSystemAudio); break;
+                        case "videomicrophone": s.VideoMicrophone = ParseBool(v, s.VideoMicrophone); break;
                         case "videofps":
                             int fps;
                             if (int.TryParse(v, out fps)) s.VideoFps = Math.Max(5, Math.Min(60, fps));
@@ -136,6 +140,9 @@ namespace HyperShot
                 sb.AppendLine("VideoCursor=" + (VideoCursor ? "true" : "false"));
                 sb.AppendLine("# Seconds before recording starts, 0 = start at once");
                 sb.AppendLine("VideoCountdown=" + VideoCountdown);
+                sb.AppendLine("# Sound in the video: what the speakers play / the default microphone (AAC)");
+                sb.AppendLine("VideoSystemAudio=" + (VideoSystemAudio ? "true" : "false"));
+                sb.AppendLine("VideoMicrophone=" + (VideoMicrophone ? "true" : "false"));
                 sb.AppendLine("# auto = all installed OCR languages at once, best reading chosen word by word; ru+en-US = exactly these; ru = only one");
                 sb.AppendLine("OcrLanguage=" + OcrLanguage);
                 sb.AppendLine("# true = Save dialog (like LightShot); false = save straight into SaveFolder");

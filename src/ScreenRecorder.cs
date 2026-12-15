@@ -20,6 +20,10 @@ namespace HyperShot
         public readonly string FilePath;
         public readonly int Fps;
         public readonly bool DrawCursor;
+        public readonly bool SystemAudio;
+        public readonly bool Microphone;
+        /// <summary>Problems that did not stop the recording (e.g. no microphone). Read after Finished.</summary>
+        public readonly List<string> Warnings = new List<string>();
         public int OutWidth { get; private set; }
         public int OutHeight { get; private set; }
 
@@ -35,8 +39,10 @@ namespace HyperShot
         private long pauseStart = -1;  // Stopwatch ticks when the current pause began, -1 = running
         private readonly ManualResetEvent done = new ManualResetEvent(false);
 
-        public ScreenRecorder(Rectangle source, string filePath, int fps, bool drawCursor)
+        public ScreenRecorder(Rectangle source, string filePath, int fps, bool drawCursor, bool systemAudio, bool microphone)
         {
+            SystemAudio = systemAudio;
+            Microphone = microphone;
             Source = source;
             FilePath = filePath;
             Fps = Math.Max(5, Math.Min(60, fps));
@@ -98,6 +104,7 @@ namespace HyperShot
             Exception error = null;
             Capture cap = null;
             MfWriter writer = null;
+            List<WasapiSource> sources = new List<WasapiSource>();
             bool comInit = false, mfInit = false, timer = false;
             try
             {
@@ -118,13 +125,31 @@ namespace HyperShot
                 Rectangle src = scale < 1.0 ? Source : new Rectangle(Source.X, Source.Y, ow, oh);
 
                 cap = new Capture(src, ow, oh, DrawCursor);
-                writer = new MfWriter(FilePath, ow, oh, Fps);
+
+                // sound: each source is optional, a failure only becomes a warning
+                if (SystemAudio) OpenSource(sources, true);
+                if (Microphone) OpenSource(sources, false);
+                if (sources.Count > 0)
+                {
+                    try { writer = new MfWriter(FilePath, ow, oh, Fps, true); }
+                    catch (AudioSetupException ex)
+                    {
+                        Warnings.Add("кодировщик AAC (" + ex.Message + ")");
+                        foreach (WasapiSource ws in sources) ws.Dispose();
+                        sources.Clear();
+                    }
+                }
+                if (writer == null) writer = new MfWriter(FilePath, ow, oh, Fps, false);
+                AudioMixer mixer = new AudioMixer(Math.Max(1, sources.Count), AudioLag, AudioLag * 3, AudioLag / 2);
+                long audioWritten = 0;
+                foreach (WasapiSource ws in sources) ws.Start();
 
                 long frame = 10000000L / Fps;
                 long next = 0;
                 lock (clockLock) clock.Start();
                 while (!stopRequested)
                 {
+                    if (sources.Count > 0) PumpAudio(sources, mixer, writer, ref audioWritten, false);
                     if (Paused) { Thread.Sleep(15); continue; }
                     long t = RecordedTime();
                     if (t < next)
@@ -139,6 +164,7 @@ namespace HyperShot
                     // if capture or encoding is slower than the frame rate, skip the missed slots
                     next = Math.Max(next + frame, t + frame / 2);
                 }
+                if (sources.Count > 0) PumpAudio(sources, mixer, writer, ref audioWritten, true);
                 writer.Finish(); // writes the MP4 index (moov)
             }
             catch (Exception ex)
@@ -147,6 +173,7 @@ namespace HyperShot
             }
             finally
             {
+                foreach (WasapiSource ws in sources) ws.Dispose();
                 if (writer != null) writer.Dispose();
                 if (cap != null) cap.Dispose();
                 if (timer) Mf.timeEndPeriod(1);
@@ -163,6 +190,43 @@ namespace HyperShot
         }
 
         public bool WasCancelled { get { return cancelRequested; } }
+
+        private const int AudioLag = WasapiSource.Rate / 10; // audio is written 100 ms behind the clock to absorb packet jitter
+
+        private void OpenSource(List<WasapiSource> list, bool loopback)
+        {
+            try { list.Add(new WasapiSource(loopback)); }
+            catch (Exception ex) { Warnings.Add((loopback ? "системный звук" : "микрофон") + " (" + ex.Message + ")"); }
+        }
+
+        private void PumpAudio(List<WasapiSource> sources, AudioMixer mixer, MfWriter writer, ref long written, bool final)
+        {
+            bool paused = Paused && !final;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                float[] f = sources[i].Read(paused);
+                if (!paused) mixer.Push(i, f);
+            }
+            if (paused) return;
+            long target = (long)(RecordedTime() * (WasapiSource.Rate / 10000000.0)) - (final ? 0 : AudioLag);
+            long n = target - written;
+            if (n < (final ? 1 : WasapiSource.Rate / 50)) return; // 20 ms chunks
+            while (n > 0)
+            {
+                int chunk = (int)Math.Min(n, WasapiSource.Rate);
+                byte[] pcm = mixer.Take(chunk, final);
+                long t0 = written * 10000000L / WasapiSource.Rate;
+                long t1 = (written + chunk) * 10000000L / WasapiSource.Rate;
+                writer.WriteAudio(pcm, chunk, t0, t1 - t0);
+                written += chunk;
+                n -= chunk;
+            }
+        }
+
+        private sealed class AudioSetupException : Exception
+        {
+            public AudioSetupException(string m) : base(m) { }
+        }
 
         // ------------------------------------------------------------------ screen capture (GDI)
 
@@ -252,13 +316,14 @@ namespace HyperShot
         {
             private IntPtr writer;
             private readonly int stream;
+            private readonly int audioStream = -1;
             private readonly int w, h;
             private readonly bool nv12;          // false = RGB32 in, converted by the sink writer itself
             private readonly int frameBytes;
             private byte[] bgra, yuv;
             private bool finished;
 
-            public MfWriter(string path, int w, int h, int fps)
+            public MfWriter(string path, int w, int h, int fps, bool audio)
             {
                 this.w = w;
                 this.h = h;
@@ -318,6 +383,35 @@ namespace HyperShot
                     finally { Mf.Release(inType); }
                 }
                 frameBytes = nv12 ? w * h * 3 / 2 : w * h * 4;
+
+                if (audio)
+                {
+                    // AAC 48 kHz stereo 192 kbit/s, fed with 16-bit PCM
+                    try
+                    {
+                        IntPtr aout = Mf.AudioType(Mf.MFAudioFormat_AAC);
+                        try
+                        {
+                            Mf.Check(Mf.SetUINT32(aout, Mf.MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 24000), "AAC bitrate");
+                            Mf.Check(Mf.SinkWriter_AddStream(writer, aout, out audioStream), "AddStream (AAC)");
+                        }
+                        finally { Mf.Release(aout); }
+                        IntPtr ain = Mf.AudioType(Mf.MFAudioFormat_PCM);
+                        try
+                        {
+                            Mf.Check(Mf.SetUINT32(ain, Mf.MF_MT_AUDIO_BLOCK_ALIGNMENT, 4), "PCM block");
+                            Mf.Check(Mf.SetUINT32(ain, Mf.MF_MT_AUDIO_AVG_BYTES_PER_SECOND, WasapiSource.Rate * 4), "PCM bytes");
+                            Mf.Check(Mf.SinkWriter_SetInputMediaType(writer, audioStream, ain, IntPtr.Zero), "SetInputMediaType (PCM)");
+                        }
+                        finally { Mf.Release(ain); }
+                    }
+                    catch (Exception ex)
+                    {
+                        Dispose();
+                        try { File.Delete(path); } catch (Exception) { }
+                        throw new AudioSetupException(ex.Message);
+                    }
+                }
                 Mf.Check(Mf.SinkWriter_NoArg(writer, 5 /* BeginWriting */), "BeginWriting");
             }
 
@@ -348,6 +442,31 @@ namespace HyperShot
                     Mf.Check(Mf.Sample_SetLong(sample, 36 /* SetSampleTime */, time), "SetSampleTime");
                     Mf.Check(Mf.Sample_SetLong(sample, 38 /* SetSampleDuration */, duration), "SetSampleDuration");
                     Mf.Check(Mf.SinkWriter_WriteSample(writer, stream, sample), "WriteSample");
+                }
+                finally
+                {
+                    Mf.Release(sample);
+                    Mf.Release(buf);
+                }
+            }
+
+            public void WriteAudio(byte[] pcm, int frames, long time, long duration)
+            {
+                IntPtr buf = IntPtr.Zero, sample = IntPtr.Zero;
+                try
+                {
+                    Mf.Check(Mf.MFCreateMemoryBuffer(pcm.Length, out buf), "MFCreateMemoryBuffer (audio)");
+                    IntPtr p;
+                    int max, cur;
+                    Mf.Check(Mf.Buffer_Lock(buf, out p, out max, out cur), "Lock (audio)");
+                    try { Marshal.Copy(pcm, 0, p, pcm.Length); }
+                    finally { Mf.Buffer_NoArg(buf, 4 /* Unlock */); }
+                    Mf.Check(Mf.Buffer_SetCurrentLength(buf, pcm.Length), "SetCurrentLength (audio)");
+                    Mf.Check(Mf.MFCreateSample(out sample), "MFCreateSample (audio)");
+                    Mf.Check(Mf.Sample_AddBuffer(sample, buf), "AddBuffer (audio)");
+                    Mf.Check(Mf.Sample_SetLong(sample, 36 /* SetSampleTime */, time), "SetSampleTime (audio)");
+                    Mf.Check(Mf.Sample_SetLong(sample, 38 /* SetSampleDuration */, duration), "SetSampleDuration (audio)");
+                    Mf.Check(Mf.SinkWriter_WriteSample(writer, audioStream, sample), "WriteSample (audio)");
                 }
                 finally
                 {
@@ -422,6 +541,14 @@ namespace HyperShot
         public static readonly Guid MFMediaType_Video = new Guid("73646976-0000-0010-8000-00aa00389b71");
         public static readonly Guid MFVideoFormat_H264 = new Guid("34363248-0000-0010-8000-00aa00389b71");
         public static readonly Guid MFVideoFormat_RGB32 = new Guid("00000016-0000-0010-8000-00aa00389b71");
+        public static readonly Guid MFMediaType_Audio = new Guid("73647561-0000-0010-8000-00aa00389b71");
+        public static readonly Guid MFAudioFormat_AAC = new Guid("00001610-0000-0010-8000-00aa00389b71");
+        public static readonly Guid MFAudioFormat_PCM = new Guid("00000001-0000-0010-8000-00aa00389b71");
+        public static readonly Guid MF_MT_AUDIO_NUM_CHANNELS = new Guid("37e48bf5-645e-4c5b-89de-ada9e29b696a");
+        public static readonly Guid MF_MT_AUDIO_SAMPLES_PER_SECOND = new Guid("5faeeae7-0290-4c31-9e8a-c534f68d9dba");
+        public static readonly Guid MF_MT_AUDIO_AVG_BYTES_PER_SECOND = new Guid("1aab75c8-cfef-451c-ab95-ac034b8e1731");
+        public static readonly Guid MF_MT_AUDIO_BLOCK_ALIGNMENT = new Guid("322de230-9eeb-43bd-ab7a-ff412251541d");
+        public static readonly Guid MF_MT_AUDIO_BITS_PER_SAMPLE = new Guid("f2deb57f-40fa-4764-aa33-ed4f2d1ff669");
         public static readonly Guid MFVideoFormat_NV12 = new Guid("3231564e-0000-0010-8000-00aa00389b71");
 
         [DllImport("ole32.dll")] public static extern int CoInitializeEx(IntPtr reserved, int coInit);
@@ -460,6 +587,19 @@ namespace HyperShot
             Check(SetUINT64(t, MF_MT_FRAME_SIZE, Pack(w, h)), "MF_MT_FRAME_SIZE");
             Check(SetUINT64(t, MF_MT_FRAME_RATE, Pack(fps, 1)), "MF_MT_FRAME_RATE");
             Check(SetUINT64(t, MF_MT_PIXEL_ASPECT_RATIO, Pack(1, 1)), "MF_MT_PIXEL_ASPECT_RATIO");
+            return t;
+        }
+
+        /// <summary>Audio type: 48 kHz, stereo, 16 bits per sample.</summary>
+        public static IntPtr AudioType(Guid subtype)
+        {
+            IntPtr t;
+            Check(MFCreateMediaType(out t), "MFCreateMediaType");
+            Check(SetGUID(t, MF_MT_MAJOR_TYPE, MFMediaType_Audio), "MF_MT_MAJOR_TYPE");
+            Check(SetGUID(t, MF_MT_SUBTYPE, subtype), "MF_MT_SUBTYPE");
+            Check(SetUINT32(t, MF_MT_AUDIO_BITS_PER_SAMPLE, 16), "MF_MT_AUDIO_BITS_PER_SAMPLE");
+            Check(SetUINT32(t, MF_MT_AUDIO_SAMPLES_PER_SECOND, WasapiSource.Rate), "MF_MT_AUDIO_SAMPLES_PER_SECOND");
+            Check(SetUINT32(t, MF_MT_AUDIO_NUM_CHANNELS, 2), "MF_MT_AUDIO_NUM_CHANNELS");
             return t;
         }
 
