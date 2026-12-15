@@ -28,7 +28,9 @@ namespace HyperShot
         TJoin,
         TLang,
         TOrig,
-        TBack
+        TBack,
+        Video,
+        Record
     }
 
     /// <summary>Interface used by the overlay to hand results back to the application.</summary>
@@ -38,6 +40,7 @@ namespace HyperShot
         bool SaveImage(Bitmap bmp);
         void Notify(string title, string text);
         void SearchImage(Bitmap bmp, SearchEngine engine);
+        void StartRecording(Rectangle screenRect);
     }
 
     /// <summary>Full-virtual-screen frozen overlay: select an area, annotate it, copy / save / OCR it.</summary>
@@ -57,7 +60,7 @@ namespace HyperShot
         };
 
         private static readonly Btn[] ToolButtons = new Btn[] { Btn.Pen, Btn.Line, Btn.Arrow, Btn.Rect, Btn.Marker, Btn.Text, Btn.Color, Btn.Undo };
-        private static readonly Btn[] ActionButtons = new Btn[] { Btn.Ocr, Btn.Search, Btn.Copy, Btn.Save, Btn.Close };
+        private static readonly Btn[] ActionButtons = new Btn[] { Btn.Ocr, Btn.Search, Btn.Video, Btn.Copy, Btn.Save, Btn.Close };
 
         private readonly IOverlayHost host;
         private readonly Settings settings;
@@ -65,6 +68,10 @@ namespace HyperShot
         private readonly Bitmap dimmed;
         private readonly Rectangle virtualBounds;
         private bool textMode;
+        private bool videoMode;                     // selection for a screen recording
+
+        /// <summary>Set before Show(): the selection is for a video, the toolbar is only «Запись».</summary>
+        public bool VideoMode { get { return videoMode; } set { videoMode = value; } }
 
         private Rectangle sel = Rectangle.Empty;
         private bool hasSel;
@@ -288,6 +295,8 @@ namespace HyperShot
         {
             string hint = textMode
                 ? "Выделите область с текстом — он будет распознан и скопирован  ·  Esc — отмена"
+                : videoMode
+                ? "Выделите область для записи видео  ·  Esc — отмена"
                 : "Выделите область  ·  Esc — отмена";
             Point screenPt = new Point(mouse.X + virtualBounds.X, mouse.Y + virtualBounds.Y);
             Rectangle mon = Screen.FromPoint(screenPt).Bounds;
@@ -295,7 +304,7 @@ namespace HyperShot
             Rectangle r = PillRect(g, hint);
             r.X = mon.X + (mon.Width - r.Width) / 2;
             r.Y = mon.Y + (int)(40 * S);
-            DrawPillAt(g, hint, r, textMode);
+            DrawPillAt(g, hint, r, textMode || videoMode);
         }
 
         private Font UiFont(float pt)
@@ -386,6 +395,7 @@ namespace HyperShot
             if (!hasSel) return;
             if (InTextView) { LayoutTextToolbar(); return; }
             if (textMode) return;
+            if (videoMode) { LayoutVideoToolbar(); return; }
 
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
             Rectangle mon = MonitorOf(sel);
@@ -447,6 +457,25 @@ namespace HyperShot
             }
         }
 
+        private int RecordBtnWidth { get { return (int)Math.Round(112 * S); } }
+
+        private void LayoutVideoToolbar()
+        {
+            S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
+            Rectangle mon = MonitorOf(sel);
+            int b = BtnSize, pad = Pad, gap = (int)(8 * S);
+            int aw = RecordBtnWidth + b + pad * 3;
+            int ah = b + pad * 2;
+            int ax = sel.Right - aw;
+            int ay = sel.Bottom + gap;
+            if (ay + ah > mon.Bottom) ay = sel.Top - gap - ah;
+            if (ay < mon.Top) ay = sel.Bottom - ah - gap;
+            ax = Math.Max(mon.Left + gap, Math.Min(ax, mon.Right - aw - gap));
+            actionsPanel = new Rectangle(ax, ay, aw, ah);
+            buttons[Btn.Record] = new Rectangle(ax + pad, ay + pad, RecordBtnWidth, b);
+            buttons[Btn.Close] = new Rectangle(ax + pad * 2 + RecordBtnWidth, ay + pad, b, b);
+        }
+
         private void LayoutTextToolbar()
         {
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
@@ -489,6 +518,12 @@ namespace HyperShot
                 {
                     using (GraphicsPath p = RoundRect(inner, 5 * S))
                     using (SolidBrush bg = new SolidBrush(hot ? Color.FromArgb(90, 175, 255) : Accent))
+                        g.FillPath(bg, p);
+                }
+                else if (btn == Btn.Record)
+                {
+                    using (GraphicsPath p = RoundRect(inner, 5 * S))
+                    using (SolidBrush bg = new SolidBrush(hot ? Color.FromArgb(255, 80, 80) : Color.FromArgb(235, 45, 45)))
                         g.FillPath(bg, p);
                 }
                 else if (active || hot)
@@ -580,6 +615,8 @@ namespace HyperShot
                 case Btn.TLang: return "Язык распознавания (L)";
                 case Btn.TOrig: return "Показать оригинал (удерживайте пробел)";
                 case Btn.TBack: return "Назад к рисованию (Backspace)";
+                case Btn.Video: return "Записать видео этой области (Ctrl+R)";
+                case Btn.Record: return "Начать запись (Enter)";
             }
             return "";
         }
@@ -604,7 +641,7 @@ namespace HyperShot
             float cx = r.Left + r.Width / 2f, cy = r.Top + r.Height / 2f;
             float u = s / 24f; // icon grid 24x24 centred in the button
             float ox = cx - 12 * u, oy = cy - 12 * u;
-            if (btn == Btn.Ocr || btn == Btn.TCopy) { ox = r.Left + 10 * S - 1 * u; }
+            if (btn == Btn.Ocr || btn == Btn.TCopy || btn == Btn.Record) { ox = r.Left + 10 * S - 1 * u; }
             float lw = 1.8f * u;
             using (Pen p = new Pen(fg, lw))
             using (SolidBrush br = new SolidBrush(fg))
@@ -715,6 +752,25 @@ namespace HyperShot
                     case Btn.TBack:
                         g.DrawLine(p, P(ox, oy, u, 5, 12), P(ox, oy, u, 19, 12));
                         g.DrawLines(p, new PointF[] { P(ox, oy, u, 11, 6), P(ox, oy, u, 5, 12), P(ox, oy, u, 11, 18) });
+                        break;
+                    case Btn.Video:
+                        // video camera
+                        using (GraphicsPath cam = RoundRect(Rectangle.Round(new RectangleF(ox + 3 * u, oy + 7 * u, 12.5f * u, 10 * u)), 2 * u))
+                            g.DrawPath(p, cam);
+                        g.DrawLines(p, new PointF[] { P(ox, oy, u, 15.5f, 10.5f), P(ox, oy, u, 21, 7.5f), P(ox, oy, u, 21, 16.5f), P(ox, oy, u, 15.5f, 13.5f) });
+                        break;
+                    case Btn.Record:
+                        using (SolidBrush wb = new SolidBrush(Color.White))
+                        {
+                            g.FillEllipse(wb, ox + 6 * u, oy + 6 * u, 12 * u, 12 * u);
+                            using (Font f = new Font("Segoe UI Semibold", 13 * S, FontStyle.Regular, GraphicsUnit.Pixel))
+                            using (StringFormat sf = new StringFormat())
+                            {
+                                sf.LineAlignment = StringAlignment.Center;
+                                RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
+                                g.DrawString("Запись", f, wb, tr, sf);
+                            }
+                        }
                         break;
                     case Btn.Close:
                         g.DrawLine(p, P(ox, oy, u, 7, 7), P(ox, oy, u, 17, 17));
@@ -1020,6 +1076,11 @@ namespace HyperShot
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
+            if (videoMode)
+            {
+                if (e.Button == MouseButtons.Left && hasSel && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None) StartVideo();
+                return;
+            }
             if (e.Button == MouseButtons.Left && hasSel && !textMode && !InTextView && tool == Tool.None && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None
                 && HitShape(e.Location) == null && (selShape == null || HitShapeHandle(selShape, e.Location) < 0))
                 DoCopy();
@@ -1028,7 +1089,7 @@ namespace HyperShot
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (!hasSel || textMode || InTextView) return;
+            if (!hasSel || textMode || videoMode || InTextView) return;
             float step = Math.Max(1f, (float)Math.Round(S));
             width = Math.Max(1f, Math.Min(60f, width + (e.Delta > 0 ? step : -step)));
             settings.PenWidth = (int)width;
@@ -1087,8 +1148,14 @@ namespace HyperShot
                     return true;
             }
             if (!hasSel || textMode || drag != Drag.None) return base.ProcessCmdKey(ref msg, keyData);
+            if (videoMode)
+            {
+                if (keyData == Keys.Enter || keyData == Keys.R || keyData == (Keys.Control | Keys.R)) { StartVideo(); return true; }
+                return base.ProcessCmdKey(ref msg, keyData);
+            }
             switch (keyData)
             {
+                case Keys.Control | Keys.R: StartVideo(); return true;
                 case Keys.Control | Keys.C: DoCopy(); return true;
                 case Keys.Control | Keys.S: DoSave(); return true;
                 case Keys.Control | Keys.Z: Undo(); return true;
@@ -1134,7 +1201,19 @@ namespace HyperShot
                 case Btn.TLang: ShowLanguageMenu(); break;
                 case Btn.TOrig: ToggleOriginal(); break;
                 case Btn.TBack: ExitTextView(); break;
+                case Btn.Video:
+                case Btn.Record: StartVideo(); break;
             }
+        }
+
+        /// <summary>Closes the frozen overlay and hands the selected screen rectangle to the recorder.</summary>
+        private void StartVideo()
+        {
+            if (!hasSel || sel.Width < 3 || sel.Height < 3) return;
+            Rectangle r = sel;
+            r.Offset(virtualBounds.X, virtualBounds.Y);
+            Close();
+            host.StartRecording(r);
         }
 
         // ------------------------------------------------------------------ selection helpers

@@ -12,6 +12,12 @@ namespace HyperShot
     {
         public string HotkeyCapture = "PrintScreen";
         public string HotkeyText = "Ctrl+PrintScreen";
+        public string HotkeyVideo = "Shift+PrintScreen";
+        public string VideoFolder = "";
+        public string VideoFileNamePattern = "Video_{0:yyyy-MM-dd_HH-mm-ss}";
+        public int VideoFps = 30;
+        public bool VideoCursor = true;
+        public int VideoCountdown = 3;
         public string OcrLanguage = "auto";          // "auto" or a tag like "ru", "en-US"
         public bool AskWhereToSave = true;
         public string SaveFolder = "";
@@ -43,6 +49,15 @@ namespace HyperShot
             }
         }
 
+        public string EffectiveVideoFolder
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(VideoFolder)) return VideoFolder;
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "HyperShot");
+            }
+        }
+
         public static Settings Load()
         {
             Settings s = new Settings();
@@ -61,6 +76,18 @@ namespace HyperShot
                     {
                         case "hotkeycapture": s.HotkeyCapture = v; break;
                         case "hotkeytext": s.HotkeyText = v; break;
+                        case "hotkeyvideo": s.HotkeyVideo = v; break;
+                        case "videofolder": s.VideoFolder = Environment.ExpandEnvironmentVariables(v); break;
+                        case "videofilenamepattern": if (v.Length > 0) s.VideoFileNamePattern = v; break;
+                        case "videocursor": s.VideoCursor = ParseBool(v, s.VideoCursor); break;
+                        case "videofps":
+                            int fps;
+                            if (int.TryParse(v, out fps)) s.VideoFps = Math.Max(5, Math.Min(60, fps));
+                            break;
+                        case "videocountdown":
+                            int cd;
+                            if (int.TryParse(v, out cd)) s.VideoCountdown = Math.Max(0, Math.Min(10, cd));
+                            break;
                         case "ocrlanguage": s.OcrLanguage = v; break;
                         case "askwheretosave": s.AskWhereToSave = ParseBool(v, s.AskWhereToSave); break;
                         case "savefolder": s.SaveFolder = Environment.ExpandEnvironmentVariables(v); break;
@@ -98,6 +125,17 @@ namespace HyperShot
                 sb.AppendLine("# Hotkey format: PrintScreen, Ctrl+PrintScreen, Ctrl+Alt+A, Shift+Win+S, F12 ...");
                 sb.AppendLine("HotkeyCapture=" + HotkeyCapture);
                 sb.AppendLine("HotkeyText=" + HotkeyText);
+                sb.AppendLine("# Screen video: select a region, record it to MP4 (H.264). Press the same key again to stop.");
+                sb.AppendLine("HotkeyVideo=" + HotkeyVideo);
+                sb.AppendLine("# Empty = Videos\\HyperShot");
+                sb.AppendLine("VideoFolder=" + VideoFolder);
+                sb.AppendLine("VideoFileNamePattern=" + VideoFileNamePattern);
+                sb.AppendLine("# Frames per second, 5..60");
+                sb.AppendLine("VideoFps=" + VideoFps);
+                sb.AppendLine("# Draw the mouse pointer in the video");
+                sb.AppendLine("VideoCursor=" + (VideoCursor ? "true" : "false"));
+                sb.AppendLine("# Seconds before recording starts, 0 = start at once");
+                sb.AppendLine("VideoCountdown=" + VideoCountdown);
                 sb.AppendLine("# auto = all installed OCR languages at once, best reading chosen word by word; ru+en-US = exactly these; ru = only one");
                 sb.AppendLine("OcrLanguage=" + OcrLanguage);
                 sb.AppendLine("# true = Save dialog (like LightShot); false = save straight into SaveFolder");
