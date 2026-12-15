@@ -117,6 +117,8 @@ namespace HyperShot
 
         private string flashText;
         private readonly Timer flashTimer = new Timer();
+        private readonly Timer caretTimer = new Timer();
+        private bool caretOn = true;
 
         public CaptureOverlay(IOverlayHost host, Settings settings, Bitmap screen, Rectangle virtualBounds, bool textMode)
         {
@@ -140,6 +142,7 @@ namespace HyperShot
             mouse = Cursor.Position;
             mouse.Offset(-virtualBounds.X, -virtualBounds.Y);
             S = Native.ScaleAt(Cursor.Position);
+            TextShape.RotateHandleGap = 24 * S;
             width = settings.PenWidth > 0 ? settings.PenWidth : (float)Math.Max(2, Math.Round(3 * S));
 
             Text = "HyperShot";
@@ -161,6 +164,12 @@ namespace HyperShot
                 InvalidateDecor();
             };
             flashTimer.Interval = 1000;
+            caretTimer.Interval = 530;
+            caretTimer.Tick += delegate
+            {
+                caretOn = !caretOn;
+                if (textBox != null && pendingText != null) Invalidate(EditBounds(pendingText));
+            };
             flashTimer.Tick += delegate
             {
                 flashTimer.Stop();
@@ -214,6 +223,7 @@ namespace HyperShot
             ClearTextViews();
             flashTimer.Dispose();
             tipTimer.Dispose();
+            caretTimer.Dispose();
             dimmed.Dispose();
             screen.Dispose();
             base.OnFormClosed(e);
@@ -265,12 +275,14 @@ namespace HyperShot
                 return;
             }
 
-            if (shapes.Count > 0 || current != null)
+            if (shapes.Count > 0 || current != null || EditingText)
             {
+                DrawShapesOutside(g, clip);
                 Region oldClip = g.Clip;
                 g.SetClip(sel);
                 foreach (Shape s in shapes) s.Draw(g);
                 if (current != null) current.Draw(g);
+                if (EditingText) pendingText.Draw(g);
                 g.Clip = oldClip;
             }
             if (drag == Drag.None && hoverShape != null && hoverShape != selShape && tool == Tool.None) DrawShapeHover(g, hoverShape);
@@ -351,7 +363,8 @@ namespace HyperShot
                 return "{dot} **" + L.T("Video", "Видео") + "** | " + L.T("Drag to select", "Выделите область") + (hasSel ? " [Enter] " + L.T("record", "запись") : "") + " [Esc] " + L.T("cancel", "отмена");
             if (hasSel)
                 return "{icon:capture} **" + L.T("Screenshot", "Снимок") + "** | [Enter] " + L.T("copy", "копировать") + " [Esc] " + L.T("cancel", "отмена");
-            return "{icon:capture} **" + L.T("Screenshot", "Снимок") + "** | " + L.T("Drag to select", "Выделите область") + " [Esc] " + L.T("cancel", "отмена");
+            return "{icon:capture} **" + L.T("Screenshot", "Снимок") + "** | " + L.T("Drag to select", "Выделите область")
+                + " [Shift] " + L.T("square", "квадрат") + " [Ctrl] " + L.T("round size", "ровный размер") + " [Esc] " + L.T("cancel", "отмена");
         }
 
         private Rectangle PillMonitor()
@@ -587,6 +600,7 @@ namespace HyperShot
         private void UpdateScale()
         {
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
+            TextShape.RotateHandleGap = 24 * S;
         }
 
         private void LayoutToolbars()
@@ -708,7 +722,7 @@ namespace HyperShot
         private bool IsActive(Btn btn)
         {
             return (ToolOf(btn) != Tool.None && ToolOf(btn) == tool)
-                || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && origLatched)
+                || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal)
                 || (btn == Btn.Sound && settings.VideoSystemAudio) || (btn == Btn.Mic && settings.VideoMicrophone);
         }
 
@@ -752,6 +766,8 @@ namespace HyperShot
         {
             Theme t = T;
             bool hot = btn == hover, down = btn == pressedBtn && hot;
+            // Space held in the text view presses «Show original» for as long as it is held
+            if (btn == Btn.TOrig && spaceHeld) down = true;
             float rad = 6 * S;
             string label = WideLabel(btn);
             bool disabled = btn == Btn.Undo && history.Count == 0;
@@ -767,9 +783,17 @@ namespace HyperShot
                     Ui.Text(g, label, f, Color.White, r.X + 35 * S, r.Y + r.Height / 2f);
                 return;
             }
+            if (btn == Btn.Close)
+            {
+                // Close is red: red icon, red fill with a white icon on hover
+                if (hot || down) Ui.Fill(g, r, rad, down ? Theme.RecordPressed : Theme.Record);
+                Icons.Draw(g, IconOf(btn, settings), new RectangleF(r.X + (r.Width - 20 * S) / 2f, r.Y + (r.Height - 20 * S) / 2f, 20 * S, 20 * S),
+                    hot || down ? Color.White : Theme.Record, color);
+                return;
+            }
             bool active = IsActive(btn);
             bool pressedLook = down || (btn == Btn.Color && paletteOpen);
-            if (active) Ui.Fill(g, r, rad, hot ? Theme.AccentFillHover : Theme.AccentFill);
+            if (active) Ui.Fill(g, r, rad, down ? Theme.AccentFillPressed : hot ? Theme.AccentFillHover : Theme.AccentFill);
             else if (pressedLook) Ui.Fill(g, r, rad, t.Pressed);
             else if (hot && !disabled) Ui.Fill(g, r, rad, t.Hover);
             Color fg = active ? Color.White : disabled ? Theme.Alpha(t.Icon, 0.35) : t.Icon;
@@ -963,7 +987,7 @@ namespace HyperShot
             int hh = -1;
             if (hb == Btn.None && !textMode && drag == Drag.None)
             {
-                if (selShape != null) hh = HitShapeHandle(selShape, p);
+                if (EditTarget != null) hh = HitShapeHandle(EditTarget, p);
                 if (hh < 0 && tool == Tool.None) hs = HitShape(p);
             }
             if (hs != hoverShape)
@@ -975,7 +999,7 @@ namespace HyperShot
             if (hh != hoverHandle)
             {
                 hoverHandle = hh;
-                if (selShape != null) Invalidate(EditBounds(selShape));
+                if (EditTarget != null) Invalidate(EditBounds(EditTarget));
             }
         }
 
@@ -1008,7 +1032,12 @@ namespace HyperShot
             }
             if (e.Button != MouseButtons.Left) return;
 
-            if (textBox != null) CommitText();
+            if (EditingText)
+            {
+                if (HitShapeHandle(pendingText, p) == 0) { BeginEdit(0, p); return; }
+                if (pendingText.DistanceTo(p) <= 6 * S) { BeginEdit(-1, p); return; }
+                CommitText();
+            }
 
             if (hasSel && !textMode)
             {
@@ -1112,12 +1141,9 @@ namespace HyperShot
             switch (drag)
             {
                 case Drag.NewSel:
-                    {
-                        Rectangle old = sel;
-                        sel = Normalize(dragStart, p);
-                        InvalidateSelChange(old);
-                        return;
-                    }
+                case Drag.Resize:
+                    UpdateSelDrag(p);
+                    return;
                 case Drag.Move:
                     {
                         Rectangle old = sel;
@@ -1126,13 +1152,6 @@ namespace HyperShot
                         n.X = Math.Max(0, Math.Min(n.X, screen.Width - n.Width));
                         n.Y = Math.Max(0, Math.Min(n.Y, screen.Height - n.Height));
                         sel = n;
-                        InvalidateSelChange(old);
-                        return;
-                    }
-                case Drag.Resize:
-                    {
-                        Rectangle old = sel;
-                        sel = ResizeSel(selAtDragStart, resizeHandle, p.X - dragStart.X, p.Y - dragStart.Y);
                         InvalidateSelChange(old);
                         return;
                     }
@@ -1222,10 +1241,9 @@ namespace HyperShot
             if (selShape != null) RestyleSelected(false, true);
             if (textBox != null && pendingText != null)
             {
+                Rectangle before = EditBounds(pendingText);
                 pendingText.FontPx = FontPxFor(width);
-                Font old = textBox.Font;
-                textBox.Font = TextShape.MakeFont(pendingText.FontPx);
-                old.Dispose();
+                Invalidate(before);
                 ResizeTextBox();
             }
             Flash(L.T("Thickness: ", "Толщина: ") + "**" + (int)width + " px**");
@@ -1235,7 +1253,8 @@ namespace HyperShot
         {
             if (!hasSel || textMode) { Cursor = Cursors.Cross; return; }
             if (HitButton(p) != Btn.None || palettePanel.Contains(p)) { Cursor = Cursors.Hand; return; }
-            if (selShape != null && HitShapeHandle(selShape, p) >= 0) { Cursor = Cursors.Hand; return; }
+            if (EditTarget != null && HitShapeHandle(EditTarget, p) >= 0) { Cursor = Cursors.Hand; return; }
+            if (EditingText && pendingText.DistanceTo(p) <= 6 * S) { Cursor = Cursors.SizeAll; return; }
             if (tool == Tool.None && HitShape(p) != null) { Cursor = Cursors.SizeAll; return; }
             if (tool != Tool.None)
             {
@@ -1358,6 +1377,90 @@ namespace HyperShot
             return Rectangle.FromLTRB(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X) + 1, Math.Max(a.Y, b.Y) + 1);
         }
 
+        // ------------------------------------------------------------------ Shift / Ctrl while selecting
+
+        /// <summary>New selection or resize: Shift keeps it square, Ctrl rounds each side (see <see cref="NiceSize"/>).</summary>
+        private void UpdateSelDrag(Point p)
+        {
+            Rectangle old = sel;
+            bool square = (ModifierKeys & Keys.Shift) != 0, snap = (ModifierKeys & Keys.Control) != 0;
+            if (drag == Drag.NewSel)
+                sel = ConstrainSel(dragStart, p, square, snap);
+            else
+            {
+                Rectangle r = selAtDragStart;
+                int dx = p.X - dragStart.X, dy = p.Y - dragStart.Y;
+                int h = resizeHandle;
+                if (h == 0 || h == 2 || h == 4 || h == 6)
+                {
+                    // corner: the opposite corner stays, the dragged one follows the mouse
+                    bool left = h == 0 || h == 6, top = h == 0 || h == 2;
+                    Point anchor = new Point(left ? r.Right - 1 : r.Left, top ? r.Bottom - 1 : r.Top);
+                    Point corner = new Point((left ? r.Left : r.Right - 1) + dx, (top ? r.Top : r.Bottom - 1) + dy);
+                    sel = (square || snap) ? ConstrainSel(anchor, corner, square, snap) : ResizeSel(r, h, dx, dy);
+                }
+                else
+                {
+                    Rectangle n = ResizeSel(r, h, dx, dy);
+                    if (snap && n.Width > 0 && n.Height > 0)
+                    {
+                        // side: only the dragged side moves
+                        if (h == 3) n.Width = Math.Min(NiceSize(n.Width), NiceFloor(screen.Width - n.X));
+                        if (h == 5) n.Height = Math.Min(NiceSize(n.Height), NiceFloor(screen.Height - n.Y));
+                        if (h == 7) { int w = Math.Min(NiceSize(n.Width), NiceFloor(n.Right)); n = Rectangle.FromLTRB(n.Right - w, n.Top, n.Right, n.Bottom); }
+                        if (h == 1) { int hh = Math.Min(NiceSize(n.Height), NiceFloor(n.Bottom)); n = Rectangle.FromLTRB(n.Left, n.Bottom - hh, n.Right, n.Bottom); }
+                    }
+                    sel = n;
+                }
+            }
+            InvalidateSelChange(old);
+        }
+
+        /// <summary>Rectangle from a fixed corner to the mouse, made square and/or rounded, kept on the screen.</summary>
+        private Rectangle ConstrainSel(Point a, Point p, bool square, bool snap)
+        {
+            int sx = p.X >= a.X ? 1 : -1, sy = p.Y >= a.Y ? 1 : -1;
+            int w = Math.Abs(p.X - a.X) + 1, h = Math.Abs(p.Y - a.Y) + 1;
+            if (square) w = h = Math.Max(w, h);
+            if (snap) { w = NiceSize(w); h = NiceSize(h); }
+            int availW = sx > 0 ? screen.Width - a.X : a.X + 1;
+            int availH = sy > 0 ? screen.Height - a.Y : a.Y + 1;
+            if (w > availW) w = snap ? NiceFloor(availW) : availW;
+            if (h > availH) h = snap ? NiceFloor(availH) : availH;
+            if (square) w = h = Math.Min(w, h);
+            int x = sx > 0 ? a.X : a.X + 1 - w, y = sy > 0 ? a.Y : a.Y + 1 - h;
+            return new Rectangle(x, y, w, h);
+        }
+
+        /// <summary>
+        /// Ctrl size: the nearest multiple of 10, or a power of two (16 … 4096) when that is closer,
+        /// so 254 becomes 256 and 247 becomes 250.
+        /// </summary>
+        internal static int NiceSize(int v)
+        {
+            int ten = Math.Max(10, (int)Math.Round(v / 10.0, MidpointRounding.AwayFromZero) * 10);
+            int best = ten;
+            for (int pw = 16; pw <= 4096; pw *= 2)
+                if (Math.Abs(pw - v) < Math.Abs(best - v)) best = pw;
+            return best;
+        }
+
+        /// <summary>The largest Ctrl size that is not more than <paramref name="v"/>.</summary>
+        internal static int NiceFloor(int v)
+        {
+            if (v < 10) return Math.Max(1, v);
+            int best = v / 10 * 10;
+            for (int pw = 16; pw <= v; pw *= 2) best = Math.Max(best, pw);
+            return Math.Min(best, Math.Max(1, v));
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if ((e.KeyCode == Keys.ShiftKey || e.KeyCode == Keys.ControlKey) && (drag == Drag.NewSel || drag == Drag.Resize))
+                UpdateSelDrag(mouse);
+        }
+
         private Rectangle ResizeSel(Rectangle r, int handle, int dx, int dy)
         {
             int l = r.Left, t = r.Top, rr = r.Right, b = r.Bottom;
@@ -1462,7 +1565,7 @@ namespace HyperShot
                 dirty = Rectangle.Union(lastShapeBounds, nb);
                 lastShapeBounds = nb;
             }
-            Invalidate(Rectangle.Intersect(dirty, Rectangle.Inflate(sel, 2, 2)));
+            Invalidate(dirty);
         }
 
         private void FinishShape()
@@ -1517,6 +1620,42 @@ namespace HyperShot
             return r;
         }
 
+        /// <summary>
+        /// The parts of the markup that stick out of the capture region are drawn at 35 % opacity:
+        /// they stay visible while editing but clearly will not be in the picture.
+        /// </summary>
+        private void DrawShapesOutside(Graphics g, Rectangle clip)
+        {
+            Rectangle area = ShapesArea();
+            if (current != null) area = area.IsEmpty ? EditBounds(current) : Rectangle.Union(area, EditBounds(current));
+            if (EditingText) area = area.IsEmpty ? EditBounds(pendingText) : Rectangle.Union(area, EditBounds(pendingText));
+            if (area.IsEmpty || sel.Contains(area)) return;
+            area = Rectangle.Intersect(area, clip);
+            if (area.Width <= 0 || area.Height <= 0) return;
+            using (Bitmap layer = new Bitmap(area.Width, area.Height, PixelFormat.Format32bppPArgb))
+            {
+                using (Graphics lg = Graphics.FromImage(layer))
+                {
+                    lg.SmoothingMode = SmoothingMode.AntiAlias;
+                    lg.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                    lg.TranslateTransform(-area.X, -area.Y);
+                    foreach (Shape s in shapes) s.Draw(lg);
+                    if (current != null) current.Draw(lg);
+                    if (EditingText) pendingText.Draw(lg);
+                    lg.SetClip(sel);
+                    lg.CompositingMode = CompositingMode.SourceCopy;
+                    using (SolidBrush clear = new SolidBrush(Color.Transparent)) lg.FillRectangle(clear, sel);
+                }
+                ColorMatrix cm = new ColorMatrix();
+                cm.Matrix33 = 0.35f;
+                using (ImageAttributes ia = new ImageAttributes())
+                {
+                    ia.SetColorMatrix(cm);
+                    g.DrawImage(layer, area, 0, 0, area.Width, area.Height, GraphicsUnit.Pixel, ia);
+                }
+            }
+        }
+
         private Rectangle ShapesArea()
         {
             Rectangle r = Rectangle.Empty;
@@ -1560,34 +1699,47 @@ namespace HyperShot
             if (selShape != null) Invalidate(EditBounds(selShape));
         }
 
+        /// <summary>Text being typed (not yet in <see cref="shapes"/>).</summary>
+        private bool EditingText { get { return textBox != null && pendingText != null; } }
+
+        /// <summary>The shape whose handles are shown and dragged: the text being typed, else the selected shape.</summary>
+        private Shape EditTarget { get { return EditingText ? (Shape)pendingText : selShape; } }
+
+        private bool editPushed;
+
         private void BeginEdit(int handle, Point p)
         {
             drag = Drag.Edit;
             editHandle = handle;
             editStart = p;
-            editOrig = selShape.Clone();
+            editOrig = EditTarget.Clone();
             editChanged = false;
-            lastShapeBounds = EditBounds(selShape);
-            PushHistory();
+            lastShapeBounds = EditBounds(EditTarget);
+            // the text being typed is not in the picture yet, so moving it is not an undo step
+            editPushed = !EditingText;
+            if (editPushed) PushHistory();
         }
 
         private void UpdateEdit(Point p)
         {
-            if (selShape == null || editOrig == null) return;
+            Shape target = EditTarget;
+            if (target == null || editOrig == null) return;
             int dx = p.X - editStart.X, dy = p.Y - editStart.Y;
             if (!editChanged && dx == 0 && dy == 0) return;
             editChanged = true;
-            selShape.EditFrom(editOrig, editHandle, dx, dy, (ModifierKeys & Keys.Shift) != 0);
-            Rectangle nb = EditBounds(selShape);
+            target.EditFrom(editOrig, editHandle, dx, dy, (ModifierKeys & Keys.Shift) != 0);
+            Rectangle nb = EditBounds(target);
             Invalidate(Rectangle.Union(lastShapeBounds, nb));
             lastShapeBounds = nb;
         }
 
         private void EndEdit()
         {
-            if (!editChanged && history.Count > 0) history.RemoveAt(history.Count - 1);
+            if (editPushed && !editChanged && history.Count > 0) history.RemoveAt(history.Count - 1);
             editOrig = null;
             editHandle = -1;
+            editPushed = false;
+            if (EditingText) textBox.Focus();
             InvalidateDecor();
         }
 
@@ -1623,7 +1775,7 @@ namespace HyperShot
         {
             if (s is TextShape)
             {
-                DrawDashedBox(g, RectangleF.Inflate(((TextShape)s).TextRect, 6 * S, 2 * S));
+                DrawTextFrame(g, (TextShape)s, true);
                 return;
             }
             float r = HandleRadius;
@@ -1653,8 +1805,8 @@ namespace HyperShot
         /// <summary>Shape under the cursor: dashed 1 px accent box around it, 4 px out.</summary>
         private void DrawShapeHover(Graphics g, Shape s)
         {
-            RectangleF b = s is TextShape ? RectangleF.Inflate(((TextShape)s).TextRect, 6 * S, 2 * S) : RectangleF.Inflate(s.Extent, 4 * S, 4 * S);
-            DrawDashedBox(g, b);
+            if (s is TextShape) { DrawTextFrame(g, (TextShape)s, false); return; }
+            DrawDashedBox(g, RectangleF.Inflate(s.Extent, 4 * S, 4 * S));
         }
 
         private void DrawDashedBox(Graphics g, RectangleF b)
@@ -1669,10 +1821,92 @@ namespace HyperShot
             }
         }
 
-        /// <summary>Text being typed: dashed accent frame around the input box.</summary>
+        /// <summary>
+        /// Dashed frame around a text (turned with it). With <paramref name="knob"/> also the rotation knob
+        /// on a short stem above the middle.
+        /// </summary>
+        private void DrawTextFrame(Graphics g, TextShape ts, bool knob)
+        {
+            PointF[] c = ts.Corners(RectangleF.Inflate(ts.TextRect, 6 * S, 2 * S));
+            SmoothingMode old = g.SmoothingMode;
+            using (Pen dp = new Pen(Accent, Math.Max(1f, (float)Math.Round(S))))
+            {
+                dp.DashPattern = new float[] { 3f, 3f };
+                if (ts.Angle == 0f)
+                {
+                    g.SmoothingMode = SmoothingMode.None;
+                    for (int i = 0; i < 4; i++) c[i] = new PointF((float)Math.Round(c[i].X), (float)Math.Round(c[i].Y));
+                }
+                g.DrawPolygon(dp, c);
+            }
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (knob)
+            {
+                PointF h = ts.Handles()[0];
+                PointF top = new PointF((c[0].X + c[1].X) / 2f, (c[0].Y + c[1].Y) / 2f);
+                using (Pen sp = new Pen(Theme.AccentFill, Math.Max(1f, 1.5f * S))) g.DrawLine(sp, top, h);
+                bool hot = (hoverHandle == 0 && drag == Drag.None) || (drag == Drag.Edit && editHandle == 0);
+                float r = hot ? 6.5f * S : HandleRadius;
+                using (SolidBrush fill = new SolidBrush(hot ? Theme.AccentFill : Color.White))
+                using (Pen hp = new Pen(hot ? Color.White : Theme.AccentFill, Math.Max(1f, (hot ? 2f : 1.5f) * S)))
+                {
+                    g.FillEllipse(fill, h.X - r, h.Y - r, 2 * r, 2 * r);
+                    g.DrawEllipse(hp, h.X - r, h.Y - r, 2 * r, 2 * r);
+                }
+            }
+            g.SmoothingMode = old;
+        }
+
+        /// <summary>
+        /// Text being typed: drawn straight onto the screenshot (no background), with the frame, the knob,
+        /// the selection and a blinking caret. The keys go to a TextBox kept off screen.
+        /// </summary>
         private void DrawTextBoxFrame(Graphics g)
         {
-            DrawDashedBox(g, RectangleF.Inflate(textBox.Bounds, 6 * S, 2 * S));
+            if (!EditingText) return;
+            TextShape ts = pendingText;
+            DrawTextFrame(g, ts, true);
+            string text = textBox.Text;
+            int selStart = Math.Min(textBox.SelectionStart, text.Length);
+            int selEnd = Math.Min(selStart + textBox.SelectionLength, text.Length);
+            Matrix saved = g.Transform;
+            using (Matrix m = ts.Transform()) g.MultiplyTransform(m);
+            using (Font f = TextShape.MakeFont(ts.FontPx))
+            {
+                float lh = f.GetHeight(g);
+                int lineStart = 0, line = 0;
+                while (true)
+                {
+                    int nl = text.IndexOf('\n', lineStart);
+                    int lineEnd = nl < 0 ? text.Length : nl;
+                    int contentEnd = lineEnd > lineStart && text[lineEnd - 1] == '\r' ? lineEnd - 1 : lineEnd;
+                    float y = ts.Location.Y + line * lh;
+                    int a = Math.Max(selStart, lineStart), b = Math.Min(selEnd, contentEnd);
+                    if (selEnd > selStart && b > a)
+                    {
+                        float xa = ts.Location.X + XAt(g, f, text, lineStart, a), xb = ts.Location.X + XAt(g, f, text, lineStart, b);
+                        using (SolidBrush sb = new SolidBrush(Theme.Alpha(Theme.AccentFill, 0.45)))
+                            g.FillRectangle(sb, xa, y, xb - xa, lh);
+                    }
+                    if (caretOn && selEnd == selStart && selStart >= lineStart && selStart <= contentEnd)
+                    {
+                        float x = ts.Location.X + XAt(g, f, text, lineStart, selStart);
+                        using (Pen cp = new Pen(ts.Color, Math.Max(1.5f, ts.FontPx / 14f)))
+                            g.DrawLine(cp, x, y + lh * 0.08f, x, y + lh * 0.92f);
+                    }
+                    if (nl < 0) break;
+                    lineStart = nl + 1;
+                    line++;
+                }
+            }
+            g.Transform = saved;
+            saved.Dispose();
+        }
+
+        private static float XAt(Graphics g, Font f, string text, int lineStart, int index)
+        {
+            if (index <= lineStart) return 0f;
+            return g.MeasureString(text.Substring(lineStart, index - lineStart), f, PointF.Empty, TextShape.Typographic).Width;
         }
 
         private float FontPxFor(float w)
@@ -1688,47 +1922,76 @@ namespace HyperShot
             pendingText.FontPx = FontPxFor(width);
             pendingText.Location = new PointF(p.X, p.Y - pendingText.FontPx * 0.6f);
 
+            // the TextBox only takes the keys (caret, selection, clipboard, IME); it sits off screen and
+            // the text itself is painted by the overlay, so there is no background under it
             textBox = new TextBox();
             textBox.BorderStyle = BorderStyle.None;
             textBox.Multiline = true;
             textBox.WordWrap = false;
             textBox.AcceptsReturn = false;
             textBox.Font = TextShape.MakeFont(pendingText.FontPx);
-            textBox.ForeColor = color;
-            textBox.BackColor = (color.GetBrightness() > 0.6f) ? Color.FromArgb(40, 40, 46) : Color.FromArgb(245, 245, 245);
-            textBox.Location = Point.Round(pendingText.Location);
-            textBox.TextChanged += delegate { ResizeTextBox(); };
+            textBox.Bounds = new Rectangle(-30000, -30000, 4000, 400);
+            textBox.TabStop = false;
+            textBox.TextChanged += delegate { TextEdited(); };
+            textBox.KeyDown += delegate { RestartCaret(); };
+            textBox.KeyUp += delegate { RestartCaret(); };
             Controls.Add(textBox);
-            ResizeTextBox();
+            lastShapeBounds = EditBounds(pendingText);
             textBox.Focus();
+            RestartCaret();
+            InvalidateDecor();
         }
 
+        private void RestartCaret()
+        {
+            caretOn = true;
+            caretTimer.Stop();
+            caretTimer.Start();
+            if (EditingText) Invalidate(EditBounds(pendingText));
+        }
+
+        private void TextEdited()
+        {
+            if (!EditingText) return;
+            Rectangle before = EditBounds(pendingText);
+            pendingText.Text = textBox.Text;
+            Invalidate(Rectangle.Union(before, EditBounds(pendingText)));
+            RestartCaret();
+        }
+
+        /// <summary>Font size changed by the mouse wheel while typing.</summary>
         private void ResizeTextBox()
         {
-            if (textBox == null) return;
-            string t = textBox.Text.Length == 0 ? "Wg" : textBox.Text + "W";
-            Size sz = TextRenderer.MeasureText(t, textBox.Font);
-            int m = (int)Math.Ceiling(10 * S);
-            Invalidate(Rectangle.Inflate(textBox.Bounds, m, m));
-            textBox.Size = new Size(Math.Max(sz.Width, (int)(40 * S)), sz.Height + 4);
-            Invalidate(Rectangle.Inflate(textBox.Bounds, m, m));
+            if (!EditingText) return;
+            Font old = textBox.Font;
+            textBox.Font = TextShape.MakeFont(pendingText.FontPx);
+            old.Dispose();
+            InvalidateDecor();
+            Invalidate(EditBounds(pendingText));
+        }
+
+        private void EndTextBox()
+        {
+            TextBox tb = textBox;
+            textBox = null;
+            caretTimer.Stop();
+            Controls.Remove(tb);
+            tb.Dispose();
         }
 
         private void CommitText()
         {
-            if (textBox == null) return;
+            if (!EditingText) return;
             string t = textBox.Text;
-            TextBox tb = textBox;
-            textBox = null;
-            Invalidate(Rectangle.Inflate(tb.Bounds, (int)Math.Ceiling(10 * S), (int)Math.Ceiling(10 * S)));
-            Controls.Remove(tb);
-            tb.Dispose();
+            Rectangle r = EditBounds(pendingText);
+            EndTextBox();
+            Invalidate(r);
             if (!string.IsNullOrEmpty(t) && t.Trim().Length > 0)
             {
                 pendingText.Text = t;
                 PushHistory();
                 shapes.Add(pendingText);
-                Invalidate(pendingText.Bounds);
+                Invalidate(EditBounds(pendingText));
             }
             pendingText = null;
             Focus();
@@ -1737,14 +2000,12 @@ namespace HyperShot
 
         private void CancelText()
         {
-            if (textBox == null) return;
-            TextBox tb = textBox;
-            textBox = null;
-            Invalidate(Rectangle.Inflate(tb.Bounds, (int)Math.Ceiling(10 * S), (int)Math.Ceiling(10 * S)));
-            Controls.Remove(tb);
-            tb.Dispose();
+            if (!EditingText) return;
+            Invalidate(EditBounds(pendingText));
+            EndTextBox();
             pendingText = null;
             Focus();
+            InvalidateDecor();
         }
 
         // ------------------------------------------------------------------ results

@@ -416,29 +416,81 @@ namespace HyperShot
         public PointF Location;
         public string Text = "";
         public float FontPx;
+        /// <summary>Rotation in degrees, clockwise, around <see cref="Pivot"/>.</summary>
+        public float Angle;
+
+        /// <summary>Distance of the rotation handle above the text, in pixels (set from the screen scale).</summary>
+        public static float RotateHandleGap = 24f;
 
         public override Shape Clone()
         {
             TextShape s = new TextShape();
             CopyStyleTo(s);
-            s.Location = Location; s.Text = Text; s.FontPx = FontPx;
+            s.Location = Location; s.Text = Text; s.FontPx = FontPx; s.Angle = Angle;
             return s;
+        }
+
+        /// <summary>
+        /// The text turns around the middle of the start of its first line (where it was clicked), so it does
+        /// not shift while more text is typed.
+        /// </summary>
+        public PointF Pivot { get { return new PointF(Location.X, Location.Y + FontPx * 0.6f); } }
+
+        public Matrix Transform()
+        {
+            Matrix m = new Matrix();
+            if (Angle != 0f) m.RotateAt(Angle, Pivot);
+            return m;
+        }
+
+        public PointF ToScreen(PointF local)
+        {
+            if (Angle == 0f) return local;
+            PointF[] a = { local };
+            using (Matrix m = Transform()) m.TransformPoints(a);
+            return a[0];
+        }
+
+        public PointF ToLocal(PointF screen)
+        {
+            if (Angle == 0f) return screen;
+            PointF[] a = { screen };
+            using (Matrix m = Transform()) { m.Invert(); m.TransformPoints(a); }
+            return a[0];
+        }
+
+        /// <summary>Corners of <paramref name="r"/> (in the text's own, unrotated frame) on the screen.</summary>
+        public PointF[] Corners(RectangleF r)
+        {
+            PointF[] a = { new PointF(r.Left, r.Top), new PointF(r.Right, r.Top), new PointF(r.Right, r.Bottom), new PointF(r.Left, r.Bottom) };
+            if (Angle != 0f) using (Matrix m = Transform()) m.TransformPoints(a);
+            return a;
         }
 
         public override float DistanceTo(PointF p)
         {
-            Rectangle b = Bounds;
-            float dx = Math.Max(0, Math.Max(b.Left - p.X, p.X - b.Right));
-            float dy = Math.Max(0, Math.Max(b.Top - p.Y, p.Y - b.Bottom));
+            PointF q = ToLocal(p);
+            RectangleF b = TextRect;
+            b.Inflate(FontPx * 0.15f, FontPx * 0.1f);
+            float dx = Math.Max(0, Math.Max(b.Left - q.X, q.X - b.Right));
+            float dy = Math.Max(0, Math.Max(b.Top - q.Y, q.Y - b.Bottom));
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>One handle: the rotation knob above the middle of the text.</summary>
         public override PointF[] Handles()
         {
-            return new PointF[0];
+            RectangleF r = TextRect;
+            return new PointF[] { ToScreen(new PointF(r.X + r.Width / 2f, r.Y - RotateHandleGap)) };
         }
 
-        /// <summary>Box of the typed text itself (no margin).</summary>
+        /// <summary>Line height used for the caret and for empty text.</summary>
+        public float LineHeight
+        {
+            get { using (Font f = MakeFont(FontPx)) return f.GetHeight(); }
+        }
+
+        /// <summary>Box of the typed text itself (no margin), in the text's own frame; never empty.</summary>
         public RectangleF TextRect
         {
             get
@@ -446,13 +498,45 @@ namespace HyperShot
                 using (Bitmap tmp = new Bitmap(1, 1))
                 using (Graphics g = Graphics.FromImage(tmp))
                 using (Font f = MakeFont(FontPx))
-                    return new RectangleF(Location, g.MeasureString(Text, f, PointF.Empty, StringFormat.GenericTypographic));
+                {
+                    SizeF sz = string.IsNullOrEmpty(Text) ? SizeF.Empty : g.MeasureString(Text, f, PointF.Empty, Typographic);
+                    return new RectangleF(Location, new SizeF(Math.Max(sz.Width, FontPx * 0.5f), Math.Max(sz.Height, f.GetHeight())));
+                }
+            }
+        }
+
+        private static StringFormat typographic;
+        /// <summary>Typographic format that also counts trailing spaces (so the caret and frame follow them).</summary>
+        public static StringFormat Typographic
+        {
+            get
+            {
+                if (typographic == null)
+                {
+                    typographic = (StringFormat)StringFormat.GenericTypographic.Clone();
+                    typographic.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+                }
+                return typographic;
             }
         }
 
         public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
         {
             TextShape o = (TextShape)orig;
+            if (handle == 0)
+            {
+                // rotation knob: turn by the angle the knob moved around the pivot; Shift — 15° steps
+                PointF c = o.Pivot, h = o.Handles()[0];
+                double a0 = Math.Atan2(h.Y - c.Y, h.X - c.X), a1 = Math.Atan2(h.Y + dy - c.Y, h.X + dx - c.X);
+                double ang = o.Angle + (a1 - a0) * 180.0 / Math.PI;
+                if (shift) ang = Math.Round(ang / 15.0) * 15.0;
+                ang = ang % 360.0;
+                if (ang > 180) ang -= 360; else if (ang <= -180) ang += 360;
+                if (Math.Abs(ang) < 0.01) ang = 0;
+                Angle = (float)ang;
+                Location = o.Location;
+                return;
+            }
             Location = new PointF(o.Location.X + dx, o.Location.Y + dy);
         }
 
@@ -469,7 +553,14 @@ namespace HyperShot
             {
                 System.Drawing.Text.TextRenderingHint old = g.TextRenderingHint;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                g.DrawString(Text, f, b, Location, StringFormat.GenericTypographic);
+                Matrix saved = null;
+                if (Angle != 0f)
+                {
+                    saved = g.Transform;
+                    using (Matrix m = Transform()) g.MultiplyTransform(m);
+                }
+                g.DrawString(Text, f, b, Location, Typographic);
+                if (saved != null) { g.Transform = saved; saved.Dispose(); }
                 g.TextRenderingHint = old;
             }
         }
@@ -478,13 +569,10 @@ namespace HyperShot
         {
             get
             {
-                using (Bitmap tmp = new Bitmap(1, 1))
-                using (Graphics g = Graphics.FromImage(tmp))
-                using (Font f = MakeFont(FontPx))
-                {
-                    SizeF s = g.MeasureString(Text, f, PointF.Empty, StringFormat.GenericTypographic);
-                    return Inflate(new RectangleF(Location, s), FontPx * 0.3f);
-                }
+                PointF[] c = Corners(TextRect);
+                float l = c[0].X, t = c[0].Y, r = l, b = t;
+                foreach (PointF p in c) { l = Math.Min(l, p.X); t = Math.Min(t, p.Y); r = Math.Max(r, p.X); b = Math.Max(b, p.Y); }
+                return Inflate(RectangleF.FromLTRB(l, t, r, b), FontPx * 0.3f);
             }
         }
     }

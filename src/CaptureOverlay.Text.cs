@@ -717,6 +717,8 @@ namespace HyperShot
         protected override void OnKeyUp(KeyEventArgs e)
         {
             base.OnKeyUp(e);
+            if ((e.KeyCode == Keys.ShiftKey || e.KeyCode == Keys.ControlKey) && (drag == Drag.NewSel || drag == Drag.Resize))
+                UpdateSelDrag(mouse);
             if (e.KeyCode == Keys.Space && InTextView && spaceHeld)
             {
                 spaceHeld = false;
