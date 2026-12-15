@@ -141,7 +141,7 @@ namespace HyperShot
                     g.FillRectangle(b, 0, 0, screen.Width, screen.Height);
             }
 
-            color = settings.PenColor;
+            color = Palette[0];     // every screenshot starts with the palette red
             mouse = Cursor.Position;
             mouse.Offset(-virtualBounds.X, -virtualBounds.Y);
             S = Native.ScaleAt(Cursor.Position);
@@ -1060,7 +1060,6 @@ namespace HyperShot
                         if (swatches[i].Contains(p))
                         {
                             color = Palette[i];
-                            settings.PenColor = color;
                             paletteOpen = false;
                             if (selShape != null) RestyleSelected(true, false);
                             else if (tool == Tool.None) tool = Tool.Pen;
@@ -1268,7 +1267,7 @@ namespace HyperShot
             if (textBox != null && pendingText != null)
             {
                 Rectangle before = EditBounds(pendingText);
-                pendingText.FontPx = FontPxFor(width);
+                pendingText.SetContent(pendingText.Text, FontPxFor(width));
                 Invalidate(before);
                 ResizeTextBox();
             }
@@ -1823,7 +1822,7 @@ namespace HyperShot
             {
                 selShape.Width = width;
                 TextShape ts = selShape as TextShape;
-                if (ts != null) ts.FontPx = FontPxFor(width);
+                if (ts != null) ts.SetContent(ts.Text, FontPxFor(width));
             }
             Invalidate(Rectangle.Union(before, EditBounds(selShape)));
             InvalidateDecor();
@@ -2012,7 +2011,7 @@ namespace HyperShot
         {
             if (!EditingText) return;
             Rectangle before = EditBounds(pendingText);
-            pendingText.Text = textBox.Text;
+            pendingText.SetContent(textBox.Text, pendingText.FontPx);
             Invalidate(Rectangle.Union(before, EditBounds(pendingText)));
             RestartCaret();
         }

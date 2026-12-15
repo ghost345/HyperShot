@@ -73,7 +73,12 @@ namespace HyperShot
             {
                 string p = balloonClickPath;
                 if (p == null) return;
-                try { Process.Start("explorer.exe", "/select,\"" + p + "\""); } catch (Exception) { }
+                try
+                {
+                    if (p.StartsWith("ms-settings:")) Process.Start(p);
+                    else Process.Start("explorer.exe", "/select,\"" + p + "\"");
+                }
+                catch (Exception) { }
             };
             // settings.ini edited by hand (link in the settings window) is picked up within two seconds
             settingsStamp = SettingsStamp();
@@ -84,7 +89,7 @@ namespace HyperShot
             tray.ContextMenuStrip.Opening += delegate { BuildMenu(); };
             BuildMenu();
 
-            if (!ReportHotkeys(RegisterHotkeys()))
+            if (!ReportHotkeys(RegisterHotkeys()) && !WarnSnippingTool())
                 Balloon(L.T("HyperShot is running", "HyperShot запущен"), KeyName(settings.HotkeyCapture) + L.T(" — screenshot · ", " — снимок · ") + KeyName(settings.HotkeyText) + L.T(" — text", " — текст")
                     + (settings.HotkeyVideo.Length > 0 ? " · " + KeyName(settings.HotkeyVideo) + L.T(" — video", " — видео") : ""), ToolTipIcon.Info);
         }
@@ -139,6 +144,44 @@ namespace HyperShot
         }
 
         private string hotkeyHint = "";
+
+        /// <summary>
+        /// Windows 11 gives the bare PrtScr key to the Snipping Tool ("Use the Print screen key to open screen capture",
+        /// on by default). Registering the key can still succeed, so nothing fails, but the key never reaches HyperShot.
+        /// Shows a notice that opens the right Windows settings page; returns true if it was shown.
+        /// </summary>
+        private bool WarnSnippingTool()
+        {
+            bool bare = false;
+            foreach (string h in new string[] { settings.HotkeyCapture, settings.HotkeyText, settings.HotkeyVideo })
+                bare |= string.Equals((h ?? "").Trim(), "PrintScreen", StringComparison.OrdinalIgnoreCase);
+            if (!bare || !SnippingToolOwnsPrintScreen()) return false;
+            Balloon(L.T("PrtScr opens the Snipping Tool", "PrtScr открывает «Ножницы»"),
+                L.T("Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.",
+                    "Windows забирает клавишу. Нажмите здесь и выключите «Использовать клавишу Print Screen для запуска функции создания фрагментов экрана»."),
+                ToolTipIcon.Warning);
+            balloonClickPath = "ms-settings:easeofaccess-keyboard";
+            return true;
+        }
+
+        internal static bool SnippingToolOwnsPrintScreen()
+        {
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Control Panel\Keyboard", false))
+                {
+                    object v = k == null ? null : k.GetValue("PrintScreenKeyForSnippingEnabled");
+                    if (v is int) return (int)v != 0;
+                }
+                // not set: on by default in Windows 11 (build 22000 and later), off in Windows 10
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", false))
+                {
+                    int build;
+                    return k != null && int.TryParse(k.GetValue("CurrentBuildNumber") as string, out build) && build >= 22000;
+                }
+            }
+            catch (Exception) { return false; }
+        }
 
         // ------------------------------------------------------------------ hotkeys
 
@@ -595,7 +638,7 @@ namespace HyperShot
                 }
             }
             if (ok) SetTrayRecording(trayRecording); // theme may have changed
-            if (!ReportHotkeys(RegisterHotkeys()) && ok)
+            if (!ReportHotkeys(RegisterHotkeys()) && !WarnSnippingTool() && ok)
                 Balloon(L.T("Settings saved", "Настройки сохранены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText)
                     + (settings.HotkeyVideo.Length > 0 ? " / " + KeyName(settings.HotkeyVideo) : ""), ToolTipIcon.Info);
             settingsForm = null;

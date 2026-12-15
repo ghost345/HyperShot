@@ -1,5 +1,13 @@
 # HyperShot: region video recording and later versions (14.12.2026)
 
+## Version 11 (15.12): fixes after version 10
+- Curved arrows no longer fall apart: the arrowhead follows the last stretch of the drawn curve, and the middle circle stays within the middle half of the line, so the curve cannot hook back past its end.
+- Text rotates around its centre (it rotated around the first letter). While typing a rotated label, its start stays in place.
+- If Windows 11 gives the PrtScr key to the Snipping Tool ("Use the Print screen key to open screen capture", on by default), HyperShot shows a notice at start and after saving settings; clicking it opens the right Windows settings page. Registering the key can succeed in this case, so there was no warning before.
+- Every screenshot starts with the red from the palette; a colour picked from the palette applies to that screenshot only (`PenColor` is no longer stored in `settings.ini`).
+- Checked on Linux: compilation, arrows with the middle circle near and past the end, rotation around the centre with the start of the text kept in place.
+- Not checked on Windows: the Snipping Tool notice.
+
 ## Version 10 (15.12): hide tool, curves, translation
 - The cursor over the screenshot is a crosshair with a dark outline and a white core, so it can be seen on white and on black (it was the system cross, invisible on white).
 - Lines and arrows have a third circle in the middle: dragging it bends the line into a smooth curve (Shift bends it symmetrically). The arrowhead follows the direction of the curve.
