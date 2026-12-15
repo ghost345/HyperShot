@@ -24,6 +24,8 @@ namespace HyperShot
         public readonly bool Microphone;
         /// <summary>Problems that did not stop the recording (e.g. no microphone). Read after Finished.</summary>
         public readonly List<string> Warnings = new List<string>();
+        /// <summary>Video bitrate in Mbit/s; 0 = automatic (about 0.1 bit per pixel per frame, 1–40 Mbit/s). Set before Start.</summary>
+        public int BitrateMbps;
         public int OutWidth { get; private set; }
         public int OutHeight { get; private set; }
 
@@ -131,7 +133,7 @@ namespace HyperShot
                 if (Microphone) OpenSource(sources, false);
                 if (sources.Count > 0)
                 {
-                    try { writer = new MfWriter(FilePath, ow, oh, Fps, true); }
+                    try { writer = new MfWriter(FilePath, ow, oh, Fps, true, BitrateMbps); }
                     catch (AudioSetupException ex)
                     {
                         Warnings.Add(L.T("AAC encoder (", "кодировщик AAC (") + ex.Message + ")");
@@ -139,7 +141,7 @@ namespace HyperShot
                         sources.Clear();
                     }
                 }
-                if (writer == null) writer = new MfWriter(FilePath, ow, oh, Fps, false);
+                if (writer == null) writer = new MfWriter(FilePath, ow, oh, Fps, false, BitrateMbps);
                 AudioMixer mixer = new AudioMixer(Math.Max(1, sources.Count), AudioLag, AudioLag * 3, AudioLag / 2);
                 long audioWritten = 0;
                 foreach (WasapiSource ws in sources) ws.Start();
@@ -323,7 +325,7 @@ namespace HyperShot
             private byte[] bgra, yuv;
             private bool finished;
 
-            public MfWriter(string path, int w, int h, int fps, bool audio)
+            public MfWriter(string path, int w, int h, int fps, bool audio, int mbps)
             {
                 this.w = w;
                 this.h = h;
@@ -342,6 +344,7 @@ namespace HyperShot
 
                 long bitrate = (long)(w * (double)h * fps * 0.10);
                 bitrate = Math.Max(1000000, Math.Min(40000000, bitrate));
+                if (mbps > 0) bitrate = Math.Min(100, mbps) * 1000000L;
 
                 int hr = 0;
                 int[] profiles = new int[] { 100 /* High */, 77 /* Main */, 0 /* encoder default */ };

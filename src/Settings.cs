@@ -32,7 +32,19 @@ namespace HyperShot
         public string OnlineOcrKey = "";             // Google Cloud Vision API key (OcrEngines=google), stays on this computer
         public string OcrEngines = "auto";           // auto (PaddleOCR + Windows) | paddle | windows | google (online)
         public Color PenColor = Color.FromArgb(255, 59, 48);
-        public int PenWidth = 0;                     // 0 = automatic (depends on monitor scale)
+        public int PenWidth = 0;
+        /// <summary>Default effect of the Redact tool: blur | pixelate | bar | frosted.</summary>
+        public string RedactEffect = "blur";
+        /// <summary>Video bitrate in Mbit/s; 0 = automatic (from size and frame rate).</summary>
+        public int VideoBitrate = 0;
+        /// <summary>Online translation of recognised text: off | google | deepl | claude.</summary>
+        public string TranslateProvider = "off";
+        /// <summary>Target language code (en, ru, de …); auto = the interface language.</summary>
+        public string TranslateTo = "auto";
+        public string GoogleTranslateKey = "";       // empty = OnlineOcrKey (one Google Cloud key can serve both)
+        public string DeepLKey = "";
+        public string ClaudeKey = "";
+        public string ClaudeModel = "claude-opus-5-5";
         public List<SearchEngine> SearchEngines = new List<SearchEngine>();
 
         public static string Dir
@@ -113,6 +125,17 @@ namespace HyperShot
                             SearchEngine se = SearchEngine.Parse(v);
                             if (se != null) s.SearchEngines.Add(se);
                             break;
+                        case "redacteffect": s.RedactEffect = HyperShot.RedactShape.Parse(v).ToString().ToLowerInvariant(); break;
+                        case "translateprovider": s.TranslateProvider = v.ToLowerInvariant(); break;
+                        case "translateto": if (v.Length > 0) s.TranslateTo = v; break;
+                        case "googletranslatekey": s.GoogleTranslateKey = v; break;
+                        case "deeplkey": s.DeepLKey = v; break;
+                        case "claudekey": s.ClaudeKey = v; break;
+                        case "claudemodel": if (v.Length > 0) s.ClaudeModel = v; break;
+                        case "videobitrate":
+                            int br;
+                            if (int.TryParse(v, out br)) s.VideoBitrate = Math.Max(0, Math.Min(100, br));
+                            break;
                         case "penwidth":
                             int w;
                             if (int.TryParse(v, out w)) s.PenWidth = Math.Max(0, Math.Min(60, w));
@@ -133,7 +156,7 @@ namespace HyperShot
             {
                 Directory.CreateDirectory(Dir);
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("# HyperShot settings. After editing choose \"Reload settings\" in the tray menu.");
+                sb.AppendLine("# HyperShot settings. Changes are picked up automatically within a couple of seconds.");
                 sb.AppendLine("# Interface language: en | ru");
                 sb.AppendLine("UiLanguage=" + UiLanguage);
                 sb.AppendLine("# Interface theme: system (follows Windows) | dark | light");
@@ -146,6 +169,8 @@ namespace HyperShot
                 sb.AppendLine("# Empty = Videos\\HyperShot");
                 sb.AppendLine("VideoFolder=" + VideoFolder);
                 sb.AppendLine("VideoFileNamePattern=" + VideoFileNamePattern);
+                sb.AppendLine("# Video bitrate in Mbit/s (1..100), 0 = automatic from the size and frame rate");
+                sb.AppendLine("VideoBitrate=" + VideoBitrate);
                 sb.AppendLine("# Frames per second, 5..60");
                 sb.AppendLine("VideoFps=" + VideoFps);
                 sb.AppendLine("# Draw the mouse pointer in the video");
@@ -174,9 +199,21 @@ namespace HyperShot
                 sb.AppendLine("# Online recognition (OcrEngines=google, also reads handwriting): your Google Cloud Vision API key.");
                 sb.AppendLine("# The selected area is sent to Google. Without a key or network the offline engines are used.");
                 sb.AppendLine("OnlineOcrKey=" + OnlineOcrKey);
+                sb.AppendLine("# Online translation of recognised text (T in the text view): off | google | deepl | claude.");
+                sb.AppendLine("# The text is sent to the chosen service with your own key. TranslateTo: auto (= interface language) or en, ru, de ...");
+                sb.AppendLine("TranslateProvider=" + TranslateProvider);
+                sb.AppendLine("TranslateTo=" + TranslateTo);
+                sb.AppendLine("# Google Cloud Translation API key; empty = use OnlineOcrKey");
+                sb.AppendLine("GoogleTranslateKey=" + GoogleTranslateKey);
+                sb.AppendLine("DeepLKey=" + DeepLKey);
+                sb.AppendLine("# Anthropic API key and model for translation with Claude");
+                sb.AppendLine("ClaudeKey=" + ClaudeKey);
+                sb.AppendLine("ClaudeModel=" + ClaudeModel);
                 sb.AppendLine("PenColor=" + ColorTranslator.ToHtml(Color.FromArgb(PenColor.R, PenColor.G, PenColor.B)));
                 sb.AppendLine("# 0 = automatic");
                 sb.AppendLine("PenWidth=" + PenWidth);
+                sb.AppendLine("# Hide tool (B): blur | pixelate | bar | frosted; the mouse wheel switches it while drawing");
+                sb.AppendLine("RedactEffect=" + RedactEffect);
                 sb.AppendLine("# Reverse image search (the screenshot is sent to the site; OCR itself stays offline).");
                 sb.AppendLine("# Name|upload URL|file or base64|form field|extra fields k=v&k2=v2 ({w} {h} {ts} are replaced)");
                 foreach (SearchEngine e in SearchEngines)

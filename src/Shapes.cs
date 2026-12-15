@@ -14,7 +14,8 @@ namespace HyperShot
         Rect,
         Ellipse,
         Marker,
-        Text
+        Text,
+        Redact
     }
 
     internal abstract class Shape
@@ -261,14 +262,40 @@ namespace HyperShot
         public bool IsArrow;
         public bool IsRect;
         public bool IsEllipse;   // ellipse inscribed in the rectangle A–B; edited like a rectangle
+        /// <summary>
+        /// Lines and arrows only: where the middle of the curve is, relative to the middle of A–B.
+        /// Zero is a straight line; dragging the middle handle bends it into a quadratic curve through that point.
+        /// </summary>
+        public PointF Bend;
 
         private bool Boxy { get { return IsRect || IsEllipse; } }
+        private bool Curved { get { return !Boxy && (Math.Abs(Bend.X) > 0.5f || Math.Abs(Bend.Y) > 0.5f); } }
+
+        /// <summary>The point in the middle of the curve (the middle handle).</summary>
+        public PointF Mid { get { return new PointF((A.X + B.X) / 2f + Bend.X, (A.Y + B.Y) / 2f + Bend.Y); } }
+
+        /// <summary>Control point of the quadratic curve that passes through <see cref="Mid"/> at t = 0.5.</summary>
+        private PointF Ctrl { get { PointF m = Mid; return new PointF(2 * m.X - (A.X + B.X) / 2f, 2 * m.Y - (A.Y + B.Y) / 2f); } }
+
+        private static PointF Quad(PointF a, PointF c, PointF b, float t)
+        {
+            float u = 1 - t;
+            return new PointF(u * u * a.X + 2 * u * t * c.X + t * t * b.X, u * u * a.Y + 2 * u * t * c.Y + t * t * b.Y);
+        }
+
+        /// <summary>The quadratic curve a–c–b as a cubic Bézier for GDI+.</summary>
+        private static void AddQuad(GraphicsPath path, PointF a, PointF c, PointF b)
+        {
+            PointF c1 = new PointF(a.X + 2f / 3f * (c.X - a.X), a.Y + 2f / 3f * (c.Y - a.Y));
+            PointF c2 = new PointF(b.X + 2f / 3f * (c.X - b.X), b.Y + 2f / 3f * (c.Y - b.Y));
+            path.AddBezier(a, c1, c2, b);
+        }
 
         public override Shape Clone()
         {
             LineShape s = new LineShape();
             CopyStyleTo(s);
-            s.A = A; s.B = B; s.IsArrow = IsArrow; s.IsRect = IsRect; s.IsEllipse = IsEllipse;
+            s.A = A; s.B = B; s.IsArrow = IsArrow; s.IsRect = IsRect; s.IsEllipse = IsEllipse; s.Bend = Bend;
             return s;
         }
 
@@ -287,13 +314,24 @@ namespace HyperShot
                 d = float.MaxValue;
                 for (int i = 0; i < 4; i++) d = Math.Min(d, Shape.SegDist(p, c[i], c[(i + 1) % 4]));
             }
+            else if (Curved)
+            {
+                PointF c = Ctrl, prev = A;
+                d = float.MaxValue;
+                for (int i = 1; i <= 32; i++)
+                {
+                    PointF cur = Quad(A, c, B, i / 32f);
+                    d = Math.Min(d, Shape.SegDist(p, prev, cur));
+                    prev = cur;
+                }
+            }
             else d = Shape.SegDist(p, A, B);
             return Math.Max(0, d - Width / 2f);
         }
 
         public override PointF[] Handles()
         {
-            return Boxy ? Corners(A, B) : new PointF[] { A, B };
+            return Boxy ? Corners(A, B) : new PointF[] { A, B, Mid };
         }
 
         public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
@@ -314,6 +352,23 @@ namespace HyperShot
                 if (shift) moved = Shape.Snap(fixedPt, moved, true);
                 A = fixedPt;
                 B = moved;
+                return;
+            }
+            Bend = o.Bend;
+            if (handle == 2)
+            {
+                // middle handle: bend; Shift keeps the bend square to the line (a symmetric arc)
+                PointF bend = new PointF(o.Bend.X + dx, o.Bend.Y + dy);
+                if (shift)
+                {
+                    float vx = o.B.X - o.A.X, vy = o.B.Y - o.A.Y, len = (float)Math.Sqrt(vx * vx + vy * vy);
+                    if (len > 0)
+                    {
+                        float nx = -vy / len, ny = vx / len, k = bend.X * nx + bend.Y * ny;
+                        bend = new PointF(nx * k, ny * k);
+                    }
+                }
+                Bend = bend;
                 return;
             }
             if (handle == 0)
@@ -347,24 +402,65 @@ namespace HyperShot
                 }
                 p.StartCap = LineCap.Round;
                 p.EndCap = LineCap.Round;
+                bool curved = Curved;
+                PointF ctrl = Ctrl;
                 if (!IsArrow)
                 {
-                    g.DrawLine(p, A, B);
+                    if (!curved) { g.DrawLine(p, A, B); return; }
+                    using (GraphicsPath path = new GraphicsPath())
+                    {
+                        AddQuad(path, A, ctrl, B);
+                        g.DrawPath(p, path);
+                    }
                     return;
                 }
-                float dx = B.X - A.X, dy = B.Y - A.Y;
+                float chord = (float)Math.Sqrt((B.X - A.X) * (B.X - A.X) + (B.Y - A.Y) * (B.Y - A.Y));
+                // the head points along the curve's direction at the end: from the control point to B
+                float dx = curved ? B.X - ctrl.X : B.X - A.X, dy = curved ? B.Y - ctrl.Y : B.Y - A.Y;
                 float len = (float)Math.Sqrt(dx * dx + dy * dy);
-                if (len < 1) return;
+                if (len < 1 || chord < 1) return;
                 float ux = dx / len, uy = dy / len;
-                float head = Math.Min(len * 0.6f, Width * 3.2f + 10f);
+                float head = Math.Min(chord * 0.6f, Width * 3.2f + 10f);
                 float half = head * 0.55f;
                 PointF basePt = new PointF(B.X - ux * head, B.Y - uy * head);
                 PointF l = new PointF(basePt.X - uy * half, basePt.Y + ux * half);
                 PointF r2 = new PointF(basePt.X + uy * half, basePt.Y - ux * half);
-                PointF shaftEnd = new PointF(B.X - ux * head * 0.8f, B.Y - uy * head * 0.8f);
-                g.DrawLine(p, A, shaftEnd);
+                if (curved)
+                {
+                    // shaft: the curve cut where it is 0.8 head away from the tip (de Casteljau split at t)
+                    float t = 1f, stop = head * 0.8f;
+                    while (t > 0.05f)
+                    {
+                        PointF q = Quad(A, ctrl, B, t);
+                        if ((q.X - B.X) * (q.X - B.X) + (q.Y - B.Y) * (q.Y - B.Y) >= stop * stop) break;
+                        t -= 0.01f;
+                    }
+                    PointF c0 = new PointF(A.X + t * (ctrl.X - A.X), A.Y + t * (ctrl.Y - A.Y));
+                    using (GraphicsPath path = new GraphicsPath())
+                    {
+                        AddQuad(path, A, c0, Quad(A, ctrl, B, t));
+                        g.DrawPath(p, path);
+                    }
+                }
+                else
+                {
+                    PointF shaftEnd = new PointF(B.X - ux * head * 0.8f, B.Y - uy * head * 0.8f);
+                    g.DrawLine(p, A, shaftEnd);
+                }
                 using (SolidBrush b = new SolidBrush(Color))
                     g.FillPolygon(b, new PointF[] { B, l, r2 });
+            }
+        }
+
+        /// <summary>Box that holds the whole figure, curve included (a quadratic stays inside A, control, B).</summary>
+        private RectangleF Hull
+        {
+            get
+            {
+                RectangleF r = Box;
+                if (!Curved) return r;
+                PointF c = Ctrl;
+                return RectangleF.FromLTRB(Math.Min(r.Left, c.X), Math.Min(r.Top, c.Y), Math.Max(r.Right, c.X), Math.Max(r.Bottom, c.Y));
             }
         }
 
@@ -395,7 +491,7 @@ namespace HyperShot
         {
             get
             {
-                RectangleF r = Box;
+                RectangleF r = Hull;
                 float h = IsArrow ? Width * 1.6f + 5f : Width / 2f;
                 r.Inflate(h, h);
                 return r;
@@ -406,7 +502,7 @@ namespace HyperShot
         {
             get
             {
-                return Inflate(Box, IsArrow ? Width * 4 + 12 : Width);
+                return Inflate(Hull, IsArrow ? Width * 4 + 12 : Width);
             }
         }
     }

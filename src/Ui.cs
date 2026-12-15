@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace HyperShot
 {
@@ -12,6 +14,81 @@ namespace HyperShot
     /// </summary>
     internal static class Ui
     {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct ICONINFO
+        {
+            public bool fIcon;
+            public int xHotspot;
+            public int yHotspot;
+            public IntPtr hbmMask;
+            public IntPtr hbmColor;
+        }
+
+        [DllImport("user32.dll")] private static extern bool GetIconInfo(IntPtr hIcon, ref ICONINFO info);
+        [DllImport("user32.dll")] private static extern IntPtr CreateIconIndirect(ref ICONINFO info);
+        [DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr hIcon);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr h);
+
+        /// <summary>Picture of the crosshair cursor; <paramref name="c"/> is the hotspot (centre).</summary>
+        internal static Bitmap CrossBitmap(float S, out int c)
+        {
+            int n = Math.Max(32, (int)Math.Round(32 * S));
+            if (n % 2 == 0) n++;
+            c = n / 2; int arm = (int)Math.Round(11 * S), gap = Math.Max(2, (int)Math.Round(3 * S));
+            float core = Math.Max(1f, (float)Math.Round(1.2f * S)), edge = core + 2f * Math.Max(1f, (float)Math.Round(S));
+            Bitmap b = new Bitmap(n, n, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(b))
+            {
+                g.SmoothingMode = SmoothingMode.None;
+                g.PixelOffsetMode = PixelOffsetMode.Half;
+                PointF[][] arms = {
+                    new PointF[] { new PointF(c - arm, c), new PointF(c - gap, c) },
+                    new PointF[] { new PointF(c + gap, c), new PointF(c + arm, c) },
+                    new PointF[] { new PointF(c, c - arm), new PointF(c, c - gap) },
+                    new PointF[] { new PointF(c, c + gap), new PointF(c, c + arm) } };
+                using (Pen dark = new Pen(Color.FromArgb(230, 0, 0, 0), edge))
+                using (Pen light = new Pen(Color.White, core))
+                {
+                    dark.StartCap = dark.EndCap = LineCap.Square;
+                    foreach (PointF[] a in arms) g.DrawLine(dark, a[0].X + 0.5f, a[0].Y + 0.5f, a[1].X + 0.5f, a[1].Y + 0.5f);
+                    foreach (PointF[] a in arms) g.DrawLine(light, a[0].X + 0.5f, a[0].Y + 0.5f, a[1].X + 0.5f, a[1].Y + 0.5f);
+                    // centre dot
+                    g.FillRectangle(Brushes.Black, c - 1, c - 1, 3, 3);
+                    g.FillRectangle(Brushes.White, c, c, 1, 1);
+                }
+            }
+            return b;
+        }
+
+        /// <summary>
+        /// Crosshair cursor: white lines with a dark outline, so it shows on white, black and busy backgrounds
+        /// (the system cross is a thin black line). Falls back to the system cross if it cannot be made.
+        /// </summary>
+        public static Cursor CrossCursor(float S)
+        {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return Cursors.Cross;
+            try
+            {
+                int c;
+                using (Bitmap b = CrossBitmap(S, out c))
+                {
+                    IntPtr hIcon = b.GetHicon();
+                    ICONINFO info = new ICONINFO();
+                    GetIconInfo(hIcon, ref info);
+                    DestroyIcon(hIcon);
+                    info.fIcon = false;
+                    info.xHotspot = c;
+                    info.yHotspot = c;
+                    IntPtr hCur = CreateIconIndirect(ref info);
+                    if (info.hbmMask != IntPtr.Zero) DeleteObject(info.hbmMask);
+                    if (info.hbmColor != IntPtr.Zero) DeleteObject(info.hbmColor);
+                    if (hCur == IntPtr.Zero) return Cursors.Cross;
+                    return new Cursor(hCur);
+                }
+            }
+            catch (Exception) { return Cursors.Cross; }
+        }
+
         public static GraphicsPath Round(RectangleF r, float radius)
         {
             GraphicsPath p = new GraphicsPath();

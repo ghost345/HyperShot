@@ -40,9 +40,10 @@ In screenshot mode:
 | **Ctrl+S** | Save (PNG / JPG / BMP) |
 | **Ctrl+R** / camera button | Record a video of the selected region |
 | **P L A R E M T** | Pen, line, arrow, rectangle, ellipse, highlighter, text |
+| **B** | Hide: blur, pixelate, black bar or frosted glass over a rectangle; the mouse wheel switches the effect |
 | **C** | Colour |
 | Mouse wheel | Line thickness / text size |
-| **Shift** while drawing | Line/arrow in 45° steps, square, circle; pen and highlighter draw a straight horizontal or vertical line from the point where Shift was pressed |
+| **Shift** while drawing | Line/arrow/highlighter in 45° steps or horizontal/vertical, square, circle; the pen draws a straight horizontal or vertical line from the point where Shift was pressed |
 | **Ctrl+Z** | Undo |
 | **Esc** / right click | Drop the tool / close |
 
@@ -54,14 +55,16 @@ With no tool selected, the frame can be moved and resized by its handles. While 
 |---|---|
 | Click a shape (with no tool; **Esc** drops the tool) | Select the shape and drag it right away |
 | Circles at the ends of a line or arrow | Drag the start and end; **Shift** for 45° steps |
-| Circles at the corners of a rectangle or ellipse | Resize; **Shift** for square / circle |
-| Circles on a pen or highlighter stroke | Drag a point; the neighbouring parts follow smoothly |
+| Middle circle of a line or arrow | Bend it into a smooth curve; **Shift** bends it symmetrically; drag back to straighten |
+| Circles at the corners of a rectangle, ellipse or hidden area | Resize; **Shift** for square / circle |
+| Mouse wheel over a selected hidden area | Switch its effect |
+| Circles on a pen stroke | Drag a point; the neighbouring parts follow smoothly |
 | Text: the frame / the circle above it | Drag the text / rotate it (**Shift** for 15° steps); works while typing too |
 | Colour / mouse wheel with a shape selected | Recolour the shape / change its thickness |
 | **Delete** / **Backspace** | Delete the selected shape |
 | **Ctrl+Z** | Undoes both drawing and edits |
 
-A shape you have just drawn (line, arrow, rectangle, ellipse, pen or highlighter stroke) shows its circles at once, so it can be adjusted without switching tools. A new pen stroke starts when you press away from the circles.
+The highlighter always draws a straight stroke. A shape you have just drawn (line, arrow, rectangle, ellipse, hidden area, pen or highlighter stroke) shows its circles at once, so it can be adjusted without switching tools. A new pen stroke starts when you press away from the circles.
 
 ## Video recording
 
@@ -74,9 +77,11 @@ Like the Snipping Tool: select a region, press "Record", stop, get an MP4.
 
 The video is saved to `Videos\HyperShot\Video_date_time.mp4` and put on the clipboard as a file: **Ctrl+V** pastes it into a chat, an email or a folder. Clicking the notification shows the file in Explorer.
 
-Format: MP4, H.264, 30 fps, with the mouse pointer; AAC 48 kHz stereo sound (if turned on). System sound and the microphone can be recorded together; they are mixed. Encoding uses Media Foundation, which is built into Windows, so nothing has to be downloaded. The frame and the recording bar do not appear in the video. A region larger than 4096×2304 is scaled down to that size.
+Format: MP4, H.264, 30 fps, with the mouse pointer; quality is set in "Settings → Video → Quality" (automatic is about 6 Mbit/s for 1080p at 30 fps, or a fixed 2–40 Mbit/s); AAC 48 kHz stereo sound (if turned on). System sound and the microphone can be recorded together; they are mixed. Encoding uses Media Foundation, which is built into Windows, so nothing has to be downloaded. The frame and the recording bar do not appear in the video. A region larger than 4096×2304 is scaled down to that size.
 
 All of this can be changed in the settings window ("Video" page).
+
+There is no time limit in HyperShot itself. What limits a long recording: free disk space (about 2.7 GB per hour at 6 Mbit/s), the CPU (encoding is done in software), and the MP4 index, which is written when recording stops, so a crash or a power cut before "Stop" loses the file. Recordings over 4 GB have not been tested.
 
 Windows N/KN editions have no Media Foundation: install the Media Feature Pack from the optional features.
 
@@ -92,17 +97,24 @@ After recognition, every line is redrawn in place with the recognised text, in t
 | **Space** (hold) / eye button | Show the original under the text, to compare; with the eye button on, holding Space shows the text |
 | **J** / ¶ button | Join lines into paragraphs when copying |
 | **L** / globe | Recognition language (recognises again at once) |
+| **T** / globe → "Translate" | Show the translation in place of the text and copy it; **T** again brings the original back |
 | **Backspace** / arrow | Back to drawing |
 | **Esc** | Clear the selection / close |
 
 ## If PrtScr does nothing
 
-In Windows 11 the Snipping Tool takes the PrtScr key by default. Turn that off here: **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. Then choose "Reload settings" in the tray menu.
+In Windows 11 the Snipping Tool takes the PrtScr key by default. Turn that off here: **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. HyperShot picks up the key within a couple of seconds; if not, open "Settings…" and press OK.
 Any other keys can be assigned too: tray menu → "Settings…" → "General", click the field and press the combination.
 
 ## Settings
 
-Tray menu → **"Settings…"**. Pages: "General" (hotkeys, interface language and theme, autostart), "Screenshots" (where and how to save), "Recognition" (language, engine), "Video" (folder, frames per second, countdown, pointer, sound). Language and theme apply as soon as they are chosen. Everything is stored in the same `settings.ini`; rarely used options (image search engines) are edited there, and there is a link to it at the bottom of the window.
+Tray menu → **"Settings…"**. Pages: "General" (hotkeys, interface language and theme, autostart), "Screenshots" (where and how to save), "Recognition" (language, engine, translation), "Video" (folder, quality, frames per second, countdown, pointer, sound). Language and theme apply as soon as they are chosen. Everything is stored in the same `settings.ini`; rarely used options (file name patterns, image search engines, the Claude model) are edited there, and there is a link to it at the bottom of the window. Changes made to `settings.ini` by hand are picked up within a couple of seconds.
+
+The tray menu item **"How to use…"** opens a page with all the keys.
+
+## Translation
+
+The recognised text can be translated without leaving HyperShot: choose a service in "Settings → Recognition → Translation" (Google Translate, DeepL or Claude), paste your own API key and pick the target language. Then press **T** in the text view (or use the globe menu). Each paragraph is translated as a whole and laid over the original lines; the translation is copied. Only the text is sent to the service, not the image. For Google an empty key means the Google Cloud Vision key is used (the Cloud Translation API must be enabled for it). Claude uses `claude-opus-5-5` by default (`ClaudeModel=` in `settings.ini`).
 
 ## Theme
 
@@ -144,7 +156,7 @@ The "¶" button (join lines) removes line breaks and hyphens when copying, which
 
 ## Image search
 
-The screenshot is sent to the upload page of the chosen search engine through your browser. Apart from online recognition (if you turn it on), this is the only feature that needs the internet. The addresses and form fields are in `settings.ini` (the `SearchEngine=` lines). If a search engine changes its form, they can be fixed without rebuilding, and you can add your own search engines.
+The screenshot is sent to the upload page of the chosen search engine through your browser. Apart from online recognition and translation (if you turn them on), this is the only feature that needs the internet. The addresses and form fields are in `settings.ini` (the `SearchEngine=` lines). If a search engine changes its form, they can be fixed without rebuilding, and you can add your own search engines.
 
 ## Files
 
