@@ -4,9 +4,20 @@
 
 LightShot-style screenshots with **offline text recognition** (PaddleOCR and the built-in Windows 10/11 engine `Windows.Media.Ocr`), reverse image search and region video recording.
 
-## Build (once, about 5 seconds)
+## Install
 
-1. Unpack the archive into a permanent folder, for example `C:\Tools\HyperShot`.
+Download **HyperShot-Setup-x.y.z.exe** from [Releases](https://github.com/ghost345/HyperShot/releases) and run it. It installs HyperShot for the current user (no administrator rights needed; the first page also offers an install for all users), adds it to the Start menu, can start it with Windows, and registers an uninstaller in "Apps". Everything is included: the recognition models, ONNX Runtime and the Visual C++ runtime it needs. Settings in `%APPDATA%\HyperShot` survive updates.
+
+### Making a release
+
+The setup file is built on Windows by GitHub Actions (`.github/workflows/installer.yml`, script `installer/HyperShot.iss`, Inno Setup 6):
+
+- Actions → **Installer** → **Run workflow**, enter a version such as `1.0.0` → a Release `v1.0.0` with the setup file appears under Releases. Pushing a tag `v1.0.0` does the same.
+- Every push to `main` and every pull request also builds the setup file; it is attached to the run under **Artifacts** for testing.
+
+## Build from source (about 5 seconds)
+
+1. Unpack the source into a permanent folder, for example `C:\Tools\HyperShot`.
 2. Run `build.bat`. It builds `HyperShot.exe` with the compiler that already ships with Windows (.NET Framework 4.x), so nothing needs to be installed, and starts the program.
 3. If the build fails, look at `build.log`.
 
@@ -143,6 +154,7 @@ The screenshot is sent to the upload page of the chosen search engine through yo
 - `models\`: PaddleOCR models and licences
 - `onnxruntime.dll`: ONNX Runtime
 - `tools\fetch-models.ps1`: downloads the models (called from build.bat)
+- `installer\HyperShot.iss`, `.github\workflows\installer.yml`: the installer and the workflow that builds it
 - `src\`: source code (C# 5 + WinForms + WinRT OCR + ONNX Runtime C API)
 - `src\res\`: tray icons and the picture for the search page (embedded into the exe)
 - `docs\design\`: design spec and SVG icons

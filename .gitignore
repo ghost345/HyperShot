@@ -7,3 +7,5 @@ onnxruntime.dll
 models/*.onnx
 models/*.txt
 models/licenses/onnxruntime-*
+dist/
+vcrt/
