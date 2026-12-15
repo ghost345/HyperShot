@@ -59,7 +59,7 @@ With no tool selected, the frame can be moved and resized by its handles. While 
 | Circles at the corners of a rectangle, ellipse or hidden area | Resize; **Shift** for square / circle |
 | Mouse wheel over a selected hidden area | Switch its effect |
 | Circles on a pen stroke | Drag a point; the neighbouring parts follow smoothly |
-| Text: the frame / the circle above it | Drag the text / rotate it (**Shift** for 15° steps); works while typing too |
+| Text: the frame / the circle above it | Drag the text / rotate it around its centre (**Shift** for 15° steps); works while typing too |
 | Colour / mouse wheel with a shape selected | Recolour the shape / change its thickness |
 | **Delete** / **Backspace** | Delete the selected shape |
 | **Ctrl+Z** | Undoes both drawing and edits |
@@ -103,7 +103,7 @@ After recognition, every line is redrawn in place with the recognised text, in t
 
 ## If PrtScr does nothing
 
-In Windows 11 the Snipping Tool takes the PrtScr key by default. Turn that off here: **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. HyperShot picks up the key within a couple of seconds; if not, open "Settings…" and press OK.
+In Windows 11 the Snipping Tool takes the PrtScr key by default (HyperShot shows a notice about it at start; clicking it opens the setting). Turn that off here: **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. HyperShot picks up the key within a couple of seconds; if not, open "Settings…" and press OK.
 Any other keys can be assigned too: tray menu → "Settings…" → "General", click the field and press the combination.
 
 ## Settings

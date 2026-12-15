@@ -1268,7 +1268,7 @@ namespace HyperShot
             if (textBox != null && pendingText != null)
             {
                 Rectangle before = EditBounds(pendingText);
-                pendingText.FontPx = FontPxFor(width);
+                pendingText.SetContent(pendingText.Text, FontPxFor(width));
                 Invalidate(before);
                 ResizeTextBox();
             }
@@ -1823,7 +1823,7 @@ namespace HyperShot
             {
                 selShape.Width = width;
                 TextShape ts = selShape as TextShape;
-                if (ts != null) ts.FontPx = FontPxFor(width);
+                if (ts != null) ts.SetContent(ts.Text, FontPxFor(width));
             }
             Invalidate(Rectangle.Union(before, EditBounds(selShape)));
             InvalidateDecor();
@@ -2012,7 +2012,7 @@ namespace HyperShot
         {
             if (!EditingText) return;
             Rectangle before = EditBounds(pendingText);
-            pendingText.Text = textBox.Text;
+            pendingText.SetContent(textBox.Text, pendingText.FontPx);
             Invalidate(Rectangle.Union(before, EditBounds(pendingText)));
             RestartCaret();
         }

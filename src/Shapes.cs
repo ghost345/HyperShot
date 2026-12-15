@@ -369,6 +369,7 @@ namespace HyperShot
                     }
                 }
                 Bend = bend;
+                ClampBend();
                 return;
             }
             if (handle == 0)
@@ -381,6 +382,7 @@ namespace HyperShot
                 PointF moved = new PointF(o.B.X + dx, o.B.Y + dy);
                 B = shift ? Shape.Snap(o.A, moved, false) : moved;
             }
+            if (!Boxy) { Bend = o.Bend; ClampBend(); }
         }
 
         public override void Draw(Graphics g)
@@ -415,12 +417,22 @@ namespace HyperShot
                     return;
                 }
                 float chord = (float)Math.Sqrt((B.X - A.X) * (B.X - A.X) + (B.Y - A.Y) * (B.Y - A.Y));
-                // the head points along the curve's direction at the end: from the control point to B
-                float dx = curved ? B.X - ctrl.X : B.X - A.X, dy = curved ? B.Y - ctrl.Y : B.Y - A.Y;
-                float len = (float)Math.Sqrt(dx * dx + dy * dy);
-                if (len < 1 || chord < 1) return;
-                float ux = dx / len, uy = dy / len;
+                if (chord < 1) return;
                 float head = Math.Min(chord * 0.6f, Width * 3.2f + 10f);
+                // the head points along the last head-length of the drawn curve (from where the curve is one head
+                // away from the tip, to the tip), so it always sits on the shaft, even when the middle handle is
+                // dragged close to or past the end and the tangent at B alone would point sideways
+                float dx = B.X - A.X, dy = B.Y - A.Y;
+                if (curved)
+                {
+                    float tb = CurveAt(ctrl, head);
+                    PointF q = Quad(A, ctrl, B, tb);
+                    dx = B.X - q.X;
+                    dy = B.Y - q.Y;
+                }
+                float len = (float)Math.Sqrt(dx * dx + dy * dy);
+                if (len < 1) return;
+                float ux = dx / len, uy = dy / len;
                 float half = head * 0.55f;
                 PointF basePt = new PointF(B.X - ux * head, B.Y - uy * head);
                 PointF l = new PointF(basePt.X - uy * half, basePt.Y + ux * half);
@@ -428,13 +440,7 @@ namespace HyperShot
                 if (curved)
                 {
                     // shaft: the curve cut where it is 0.8 head away from the tip (de Casteljau split at t)
-                    float t = 1f, stop = head * 0.8f;
-                    while (t > 0.05f)
-                    {
-                        PointF q = Quad(A, ctrl, B, t);
-                        if ((q.X - B.X) * (q.X - B.X) + (q.Y - B.Y) * (q.Y - B.Y) >= stop * stop) break;
-                        t -= 0.01f;
-                    }
+                    float t = CurveAt(ctrl, head * 0.8f);
                     PointF c0 = new PointF(A.X + t * (ctrl.X - A.X), A.Y + t * (ctrl.Y - A.Y));
                     using (GraphicsPath path = new GraphicsPath())
                     {
@@ -450,6 +456,33 @@ namespace HyperShot
                 using (SolidBrush b = new SolidBrush(Color))
                     g.FillPolygon(b, new PointF[] { B, l, r2 });
             }
+        }
+
+        /// <summary>
+        /// Keeps the curve from running past its ends (it would hook back and the arrowhead would sit on the hook):
+        /// along the line, the middle handle stays within the middle half of it.
+        /// </summary>
+        public void ClampBend()
+        {
+            float lx = B.X - A.X, ly = B.Y - A.Y, l2 = lx * lx + ly * ly;
+            if (l2 <= 0) return;
+            float along = (Bend.X * lx + Bend.Y * ly) / l2, lim = 0.25f;
+            if (along <= lim && along >= -lim) return;
+            float c = Math.Max(-lim, Math.Min(lim, along)) - along;
+            Bend = new PointF(Bend.X + lx * c, Bend.Y + ly * c);
+        }
+
+        /// <summary>Largest t at which the curve is <paramref name="dist"/> away from B (walking back from the tip).</summary>
+        private float CurveAt(PointF ctrl, float dist)
+        {
+            float t = 1f;
+            while (t > 0.02f)
+            {
+                PointF q = Quad(A, ctrl, B, t);
+                if ((q.X - B.X) * (q.X - B.X) + (q.Y - B.Y) * (q.Y - B.Y) >= dist * dist) break;
+                t -= 0.005f;
+            }
+            return t;
         }
 
         /// <summary>Box that holds the whole figure, curve included (a quadratic stays inside A, control, B).</summary>
@@ -526,11 +559,25 @@ namespace HyperShot
             return s;
         }
 
+        /// <summary>The text turns around the centre of its box.</summary>
+        public PointF Pivot
+        {
+            get { RectangleF r = TextRect; return new PointF(r.X + r.Width / 2f, r.Y + r.Height / 2f); }
+        }
+
         /// <summary>
-        /// The text turns around the middle of the start of its first line (where it was clicked), so it does
-        /// not shift while more text is typed.
+        /// Changes the text and/or its size so that the start of the text stays where it is on the screen. The pivot
+        /// is the centre of the box, which moves as the text grows; without this a rotated label would drift while typing.
         /// </summary>
-        public PointF Pivot { get { return new PointF(Location.X, Location.Y + FontPx * 0.6f); } }
+        public void SetContent(string text, float fontPx)
+        {
+            PointF before = ToScreen(Location);
+            Text = text ?? "";
+            FontPx = fontPx;
+            if (Angle == 0f) return;
+            PointF after = ToScreen(Location);
+            Location = new PointF(Location.X + before.X - after.X, Location.Y + before.Y - after.Y);
+        }
 
         public Matrix Transform()
         {
