@@ -16,6 +16,8 @@ namespace HyperShot
         private readonly float S;
         private readonly Font uiFont;
         private readonly List<Panel> pages = new List<Panel>();
+        private readonly List<Label> rowLabels = new List<Label>();
+        private readonly List<Control> rightCol = new List<Control>();
         private Panel page;
         private int y;
 
@@ -42,7 +44,7 @@ namespace HyperShot
         /// <summary>Autostart value chosen in the window (applied by the caller).</summary>
         public bool Autostart { get { return cbAutostart.Checked; } }
 
-        private const int LabelW = 140, Gap = 12, ControlW = 240, Left0 = 24;
+        private const int LabelW = 150, Gap = 12, ControlW = 260, Left0 = 24, MinW = 640, MinH = 460;
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
@@ -64,7 +66,6 @@ namespace HyperShot
             MinimizeBox = false;
             ShowInTaskbar = true;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(Px(600), Px(440));
             BackColor = t.PanelOpaque;
             ForeColor = t.Text;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
@@ -167,8 +168,11 @@ namespace HyperShot
             footer.Height = Px(52);
             SButton ok = new SButton(S, "OK", true);
             SButton cancel = new SButton(S, L.T("Cancel", "Отмена"), false);
-            cancel.Location = new Point(Px(600) - Px(16) - cancel.Width, (footer.Height - cancel.Height) / 2);
-            ok.Location = new Point(cancel.Left - Px(8) - ok.Width, cancel.Top);
+            footer.Resize += delegate
+            {
+                cancel.Location = new Point(footer.Width - Px(16) - cancel.Width, (footer.Height - cancel.Height) / 2);
+                ok.Location = new Point(cancel.Left - Px(8) - ok.Width, cancel.Top);
+            };
             ok.Click += delegate { if (Apply()) { DialogResult = DialogResult.OK; Close(); } };
             cancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             LinkLabel ini = new LinkLabel();
@@ -188,12 +192,19 @@ namespace HyperShot
             footer.Controls.Add(ok);
             footer.Controls.Add(cancel);
 
+            FitLayout(footer.Height, ok.Width + cancel.Width + Px(24) + ini.PreferredWidth + Px(32));
             foreach (Panel pg in pages) Controls.Add(pg);
             Controls.Add(nav);
             Controls.Add(footer);
             nav.SelectedChanged += ShowPage;
             if (startPage > 0 && startPage < pages.Count) nav.Selected = startPage; else ShowPage(0);
-            if (!location.IsEmpty) { StartPosition = FormStartPosition.Manual; Location = location; }
+            if (!location.IsEmpty)
+            {
+                Rectangle wa = Screen.FromPoint(location).WorkingArea;
+                StartPosition = FormStartPosition.Manual;
+                Location = new Point(Math.Max(wa.Left, Math.Min(location.X, wa.Right - Width)),
+                    Math.Max(wa.Top, Math.Min(location.Y, wa.Bottom - Height)));
+            }
             KeyPreview = true;
             ActiveControl = nav;
         }
@@ -205,6 +216,38 @@ namespace HyperShot
             Reopen = true;
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        /// <summary>
+        /// Sizes the window from what the pages really hold. Text widths depend on the font and on the Windows
+        /// display scale, so the label column grows to the longest label and the window grows to the widest
+        /// and tallest page, up to the size of the screen (then the page scrolls).
+        /// </summary>
+        private void FitLayout(int footerH, int footerW)
+        {
+            int labelW = Px(LabelW);
+            foreach (Label l in rowLabels) labelW = Math.Max(labelW, l.PreferredWidth + Px(4));
+            int shift = labelW - Px(LabelW);
+            if (shift > 0)
+            {
+                foreach (Label l in rowLabels) l.Width = labelW;
+                foreach (Control c in rightCol) c.Left += shift;
+            }
+            int w = 0, h = 0;
+            foreach (Panel pg in pages)
+                foreach (Control c in pg.Controls)
+                {
+                    w = Math.Max(w, c.Right);
+                    h = Math.Max(h, c.Bottom);
+                }
+            w = Math.Max(Math.Max(w + Px(Left0), Px(MinW) - nav.Width), footerW - nav.Width);
+            h = Math.Max(h + Px(20), Px(MinH) - footerH);
+            Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
+            int maxW = wa.Width - Px(24), maxH = wa.Height - Px(48);
+            int cw = Math.Min(nav.Width + w, maxW), ch = Math.Min(h + footerH, maxH);
+            // a page that is cut in height gets a vertical scroll bar; leave room for it
+            if (ch < h + footerH) cw = Math.Min(cw + SystemInformation.VerticalScrollBarWidth, maxW);
+            ClientSize = new Size(cw, ch);
         }
 
         private void ShowPage(int i)
@@ -289,6 +332,7 @@ namespace HyperShot
             l.TextAlign = ContentAlignment.MiddleLeft;
             l.Location = new Point(Px(Left0), y + (controlHeight - Px(30)) / 2);
             page.Controls.Add(l);
+            rowLabels.Add(l);
             return l;
         }
 
@@ -298,6 +342,7 @@ namespace HyperShot
             RowLabel(label, h);
             c.Location = new Point(Px(Left0 + LabelW + Gap), y + (h - c.Height) / 2);
             page.Controls.Add(c);
+            rightCol.Add(c);
             y += h + Px(10);
         }
 
@@ -322,6 +367,8 @@ namespace HyperShot
             };
             page.Controls.Add(f);
             page.Controls.Add(browse);
+            rightCol.Add(f);
+            rightCol.Add(browse);
             y += Px(40);
             return f;
         }
@@ -353,6 +400,7 @@ namespace HyperShot
             {
                 c.Location = new Point(Px(Left0 + LabelW + Gap), y);
                 page.Controls.Add(c);
+                rightCol.Add(c);
                 y += Px(26);
             }
             y += Px(6);
@@ -367,11 +415,12 @@ namespace HyperShot
             l.Font = Ui.Font(12 * S, false);
             l.ForeColor = Theme.Current.TextSecondary;
             l.AutoSize = false;
-            int w = Px(440 - 24 - 8) - Px(x);
+            int w = Px(Left0 + LabelW + Gap + ControlW) - Px(x);
             Size sz = TextRenderer.MeasureText(text, l.Font, new Size(w, 0), TextFormatFlags.WordBreak);
             l.Size = new Size(w, sz.Height + Px(2));
             l.Location = new Point(Px(x), y - Px(6));
             page.Controls.Add(l);
+            if (x != Left0) rightCol.Add(l);
             y += l.Height + Px(6);
         }
 
