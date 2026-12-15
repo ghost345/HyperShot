@@ -1,84 +1,84 @@
-# HyperShot: запись видео области (14.12.2026)
+# HyperShot: region video recording and later versions (14.12.2026)
 
-## Версия 9 (15.12): размеры области, текст с поворотом
-- Выделение области: **Shift** — квадрат, **Ctrl** — стороны кратны 10 или равны степени двойки, если она ближе (254 → 256, 247 → 250, 1023 → 1024). Работает и при растягивании за угол (за сторону — только Ctrl), клавиши можно нажимать и отпускать прямо во время протягивания. Подсказка в таблетке.
-- Кнопка «Закрыть» красная: красный крестик, при наведении красная заливка.
-- Текст: без подложки при наборе (вводимый текст рисуется прямо на снимке, с курсором и выделением), рамку можно тащить, кружок над текстом — поворот (Shift — шаг 15°). Так же двигаются и вращаются уже готовые надписи.
-- Индикатор цвета на панели без обводки и чуть крупнее.
-- «Показать оригинал»: пока пробел удерживается, кнопка выглядит нажатой и переключённой.
-- Разметка за пределами области видна полупрозрачной (35 %), в снимок попадает только часть внутри.
-- Проверено на Linux: компиляция, отрисовка (полупрозрачная разметка, повёрнутый текст, набор текста, красная кнопка, кнопка оригинала с пробелом), расчёт квадрата и округления.
-- Не проверено на Windows: всё вживую, особенно набор текста (ввод идёт в скрытое поле — проверить русскую раскладку, вставку Ctrl+V, стрелки).
+## Version 9 (15.12): region sizes, rotatable text
+- Region selection: **Shift** makes it square, **Ctrl** makes each side a multiple of 10, or a power of two when that is closer (254 → 256, 247 → 250, 1023 → 1024). Also works when resizing by a corner (by a side, Ctrl only); the keys can be pressed and released mid-drag. A hint is shown in the mode pill.
+- The Close button is red: a red cross, with a red fill on hover.
+- Text: no background while typing (the text being typed is drawn right on the screenshot, with a caret and selection); the frame can be dragged, and the circle above the text rotates it (Shift for 15° steps). Finished labels move and rotate the same way.
+- The colour indicator on the toolbar has no outline and is slightly larger.
+- "Show original": while Space is held, the button looks pressed and switched.
+- Markup outside the region is shown semi-transparent (35 %); only the part inside goes into the screenshot.
+- Checked on Linux: compilation, rendering (semi-transparent markup, rotated text, typing, red button, the original button with Space), the square and rounding maths.
+- Not checked on Windows: all of it live, especially typing (input goes to a hidden field: check the Russian layout, Ctrl+V paste, arrow keys).
 
-## Версия 8 (15.12): окно настроек по размеру содержимого
-- Окно настроек больше не обрезается при масштабе Windows 125–175 %: размер считается по самой широкой и самой высокой вкладке, колонка подписей растягивается под самую длинную подпись, кнопки OK/Отмена прижаты к правому краю. Если окно не помещается на экран, оно ограничивается рабочей областью, а вкладка прокручивается по вертикали.
-- Проверено на Linux: вкладки при масштабе 100/125/150/175 %, английский и русский, без полос прокрутки.
-- Не проверено на Windows: вид с настоящими шрифтами Windows.
+## Version 8 (15.12): settings window fits its content
+- The settings window is no longer clipped at Windows display scales of 125–175 %: its size is computed from the widest and tallest page, the label column grows to the longest label, and OK/Cancel stick to the right edge. If the window does not fit on the screen, it is limited to the work area and the page scrolls vertically.
+- Checked on Linux: all pages at 100/125/150/175 %, English and Russian, with no scroll bars.
+- Not checked on Windows: the look with the real Windows fonts.
 
-## Версия 7 (15.12): правки после версии 6
-- Enter подтверждает правку фигуры так же, как Esc (снимает выделение). Если ничего не выделено, Enter по-прежнему копирует снимок.
-- Палитра и кнопка «Цвет» теперь квадраты со скруглением: красный кружок путался с кнопкой записи. Иконка `docs/design/icons/colour.svg` изменена.
-- «Показать оригинал»: если кнопка включена, удержание пробела показывает распознанный текст, отпускание возвращает оригинал. Подсказка в таблетке говорит, что сделает пробел.
-- Панели инструментов и действий больше не перекрываются у краёв монитора и в углах: обе панели подбираются вместе (справа/слева/внутри выделения, снизу/сверху/сбоку от вертикальной панели).
-- Язык интерфейса и тема в настройках применяются сразу при выборе: настройки сохраняются, окно открывается заново на той же вкладке и в том же месте.
-- Проверено на Linux: компиляция, отрисовка палитры, панели у левого нижнего, левого верхнего, правого нижнего угла и на весь экран (перекрытий нет).
-- Не проверено на Windows: всё перечисленное вживую.
+## Version 7 (15.12): fixes after version 6
+- Enter confirms a shape edit just like Esc (clears the selection). With nothing selected, Enter still copies the screenshot.
+- The palette and the "Colour" button are now rounded squares: the red circle was mistaken for the record button. The icon `docs/design/icons/colour.svg` was changed.
+- "Show original": with the button on, holding Space shows the recognised text, and releasing it brings the original back. The hint in the mode pill says what Space will do.
+- The tool and action toolbars no longer overlap at the monitor edges and in the corners: both are placed together (right/left/inside the selection, below/above/beside the vertical toolbar).
+- The interface language and theme apply as soon as they are chosen in the settings: the settings are saved and the window reopens on the same page and at the same place.
+- Checked on Linux: compilation, palette rendering, toolbars at the bottom-left, top-left and bottom-right corners and full screen (no overlaps).
+- Not checked on Windows: all of the above live.
 
-## Версия 6 (15.12): новый дизайн, эллипс, онлайн-распознавание
-- Оформление по макетам Claude Design (`docs/design/HyperShot-design-spec.md`): тёмная и светлая темы (по теме Windows или `Theme=system|dark|light`, выбор в «Настройки → Основные»), кнопки 32×32, панели с тенью и разделителями групп, таблетка режима вверху экрана (Снимок / Текст / Видео с главными клавишами), тултипы с «чипами» клавиш (появляются через 0,4 с), рамка выделения с тёмной каймой, новые маркеры и ручки фигур, пунктир вокруг фигуры под курсором, палитра с кольцом выбранного цвета.
-- 35 иконок из SVG дизайна: `tools/svg2cs.py` переводит их в `src/Icons.Data.cs`, `src/Icons.cs` рисует их кодом (линии 1,8, круглые концы). Новые общие файлы: `src/Theme.cs` (токены цветов), `src/Ui.cs` (панели, тени, чипы, тултипы, спиннер), `src/ThemedMenu.cs` (меню в теме).
-- **Эллипс** (клавиша E): кнопка после прямоугольника, Shift — круг, правка за 4 угла описанного прямоугольника, колесо мыши — толщина, перекраска палитрой.
-- Режим текста: главная кнопка «Copy all / Copy selection», кнопка языка с кодом (Auto / EN / RU), подложки строк со скруглением 4, вуаль 50 %, в «оригинале» каждое распознанное слово обведено, синяя плашка «Распознаю текст…» со спиннером.
-- Панель записи одной ширины во всех состояниях: точка с ореолом мигает 500/500 мс, таймер моноширинными цифрами, «пауза» серым, спиннер «Сохранение…», разделитель перед корзиной, свои тултипы. На Windows 11 окно скруглено системой.
-- Трей: монохромный значок под цвет панели задач, во время записи с красной точкой, обновляется при смене темы Windows. Меню в теме приложения, клавиши справа серым. Новые тексты уведомлений.
-- Окно настроек: навигация слева (Основные, Снимки, Распознавание, Видео), поля, списки, переключатели, чекбоксы и радиокнопки нарисованы в стиле панелей; поле горячей клавиши показывает клавиши «чипами»; в тёмной теме тёмный заголовок окна.
-- Страница отправки в поиск по картинке: значок, спиннер, миниатюра снимка и кнопка «Отправить ещё раз», светлая или тёмная по теме браузера.
-- Новая иконка приложения (вариант A из дизайна).
-- **Онлайн-распознавание**, в том числе рукописного текста: «Настройки → Распознавание → Google Cloud Vision» и свой ключ API. Новых кнопок в интерфейсе нет. Выделенная область отправляется в Google; при ошибке, без сети или без ключа используется офлайн-распознавание. Ключ хранится в `settings.ini` (`OnlineOcrKey`). Новый файл `src/OnlineOcr.cs`.
-- Проверено на Linux: компиляция C# 5, отрисовка всех панелей в обеих темах (рисование с эллипсом, палитра, видео, режим текста и «оригинал», панель записи во всех состояниях, меню, все вкладки настроек), разбор ответа Google Vision на образце.
-- Не проверено на Windows: весь новый вид вживую (шрифт Segoe UI, тени, скругления окон Windows 11, тёмный заголовок), значок трея на светлой и тёмной панели задач, клавиши в новом окне настроек, настоящий запрос в Google Cloud Vision.
+## Version 6 (15.12): new design, ellipse, online recognition
+- Look based on the Claude Design mock-ups (`docs/design/HyperShot-design-spec.md`): dark and light themes (following the Windows theme or `Theme=system|dark|light`, chosen in "Settings → General"), 32×32 buttons, toolbars with a shadow and group separators, a mode pill at the top of the screen (Screenshot / Text / Video with the main keys), tooltips with key "chips" (shown after 0.4 s), a selection frame with a dark outline, new handles for shapes, a dashed box around the shape under the cursor, a palette with a ring around the chosen colour.
+- 35 icons from the design SVGs: `tools/svg2cs.py` converts them into `src/Icons.Data.cs`, and `src/Icons.cs` draws them in code (1.8 lines, round caps). New shared files: `src/Theme.cs` (colour tokens), `src/Ui.cs` (panels, shadows, chips, tooltips, spinner), `src/ThemedMenu.cs` (themed menus).
+- **Ellipse** (E key): a button after the rectangle, Shift for a circle, edited by the 4 corners of the bounding rectangle, mouse wheel for thickness, recolouring from the palette.
+- Text mode: main button "Copy all / Copy selection", a language button with a code (Auto / EN / RU), line backgrounds with radius 4, a 50 % veil, in "original" every recognised word is outlined, a blue "Recognising text…" badge with a spinner.
+- The recording bar has the same width in every state: a dot with a halo blinks 500/500 ms, the timer uses monospaced digits, "paused" in grey, a "Saving…" spinner, a separator before the bin, its own tooltips. On Windows 11 the window is rounded by the system.
+- Tray: a monochrome icon matching the taskbar colour, with a red dot while recording, updated when the Windows theme changes. A themed menu with keys on the right in grey. New notification texts.
+- Settings window: navigation on the left (General, Screenshots, Recognition, Video); fields, lists, toggles, checkboxes and radio buttons drawn in the toolbar style; the hotkey field shows keys as "chips"; a dark title bar in the dark theme.
+- The image search upload page: icon, spinner, screenshot thumbnail and a "Send again" button, light or dark following the browser theme.
+- New application icon (variant A from the design).
+- **Online recognition**, including handwriting: "Settings → Recognition → Google Cloud Vision" and your own API key. No new buttons in the interface. The selected region is sent to Google; on an error, with no network or no key, offline recognition is used. The key is stored in `settings.ini` (`OnlineOcrKey`). New file `src/OnlineOcr.cs`.
+- Checked on Linux: C# 5 compilation, rendering of all toolbars in both themes (drawing with an ellipse, palette, video, text mode and "original", the recording bar in every state, menus, all settings pages), parsing a sample Google Vision response.
+- Not checked on Windows: the whole new look live (Segoe UI font, shadows, Windows 11 window rounding, dark title bar), the tray icon on a light and a dark taskbar, keys in the new settings window, a real request to Google Cloud Vision.
 
-## Версия 5 (15.12): ровные линии пера и маркера
-- Pen и Highlighter с зажатым Shift рисуют ровную горизонталь или вертикаль (по преобладающему направлению) от точки, где нажат Shift. Если отпустить Shift, линия продолжается от руки с конца прямого участка. Подсказки кнопок и README дополнены.
-- Не проверено на Windows: само рисование с Shift (на Linux проверена только сборка и отрисовка).
+## Version 5 (15.12): straight pen and highlighter lines
+- Pen and Highlighter with Shift held draw a straight horizontal or vertical line (by the main direction) from the point where Shift was pressed. When Shift is released, the line continues freehand from the end of the straight part. Button tooltips and the README were updated.
+- Not checked on Windows: drawing with Shift itself (only the build and rendering were checked on Linux).
 
-## Версия 4 (15.12): шрифт, затемнение, английский интерфейс
-- Текст поверх снимка больше не выглядит узким. Раньше каждое слово сжималось по ширине до рамки OCR (до 55 %). Теперь строка набирается Segoe UI с нормальными пропорциями: если текст не помещается, уменьшается кегль всей строки (не больше чем до 72 %), а по ширине слово правится только слегка (85–110 %).
-- В режиме текста снимок затемняется, распознанные строки рисуются на своём светлом фоне. Текст, который движки пропустили, остаётся тёмным и сразу заметен. На тёмных темах распознанные строки дополнительно обведены тонкой рамкой.
-- Интерфейс по умолчанию на английском. Русский включается в «Settings… → General → Interface language» или строкой `UiLanguage=ru` в settings.ini. Меню, подсказки и уведомления переключаются сразу, окно настроек — при следующем открытии. Все строки собраны как `L.T("English", "Русский")` (новый `src/L.cs`).
-- Проверено на Linux: компиляция C# 5, отрисовка текста поверх снимка до и после (на шрифте-заменителе, Segoe UI на Linux нет), затемнение, английские панели и окно настроек.
-- Не проверено на Windows: как выглядит Segoe UI на реальных скриншотах, все переводы на месте в живом интерфейсе.
+## Version 4 (15.12): font, dimming, English interface
+- Text over the screenshot no longer looks narrow. Before, every word was squeezed to the width of its OCR box (down to 55 %). Now a line is set in Segoe UI with normal proportions: if the text does not fit, the font size of the whole line is reduced (to no less than 72 %), and a word's width is adjusted only slightly (85–110 %).
+- In text mode the screenshot is dimmed and recognised lines are drawn on their own light background. Text the engines missed stays dark and stands out at once. On dark themes recognised lines also get a thin outline.
+- The interface is in English by default. Russian is turned on in "Settings… → General → Interface language" or with `UiLanguage=ru` in settings.ini. Menus, tooltips and notifications switch at once, the settings window the next time it opens. All strings are written as `L.T("English", "Русский")` (new `src/L.cs`).
+- Checked on Linux: C# 5 compilation, rendering of the text over the screenshot before and after (with a substitute font, as Segoe UI is not on Linux), dimming, English toolbars and settings window.
+- Not checked on Windows: how Segoe UI looks on real screenshots, all translations in place in the live interface.
 
-## Версия 3 (15.12): звук и окно настроек
-- Звук в видео: системный (WASAPI loopback устройства вывода по умолчанию) и/или микрофон (устройство записи по умолчанию). Включается кнопками «динамик» (S) и «микрофон» (M) на панели перед записью или в настройках (`VideoSystemAudio`, `VideoMicrophone`, по умолчанию выключено). Оба источника приводятся к 48 кГц стерео, смешиваются и кодируются в AAC 192 кбит/с той же Media Foundation.
-- Звук привязан к часам записи: пишется с отставанием 100 мс, пустоты (loopback молчит, пока ничего не играет) заполняются тишиной, убегающий вперёд источник подрезается. Пауза работает и для звука.
-- Если микрофона нет или кодировщик AAC недоступен, видео всё равно пишется, а в уведомлении сказано, какой звук не записан.
-- Окно настроек (меню трея → «Настройки…»): горячие клавиши (поле, куда нажимается сочетание), автозапуск, папки и имена файлов, толщина линии, язык и движок распознавания, параметры видео и звука. Пока окно открыто, глобальные клавиши отключены, чтобы их можно было ввести.
-- Новые файлы: `src/AudioCapture.cs` (WASAPI, ресемплер, микшер), `src/SettingsForm.cs`.
-- Проверено на Linux: компиляция C# 5, ресемплер 44,1→48 кГц без разрывов между пакетами, микшер (тишина до накопления, смешивание, обрезка), разбор 16/24-битного PCM, отрисовка кнопок звука и вкладок настроек.
-- Не проверено на Windows: захват WASAPI, AAC в MP4, синхронность звука с видео на длинных записях, внешний вид окна настроек в Windows.
+## Version 3 (15.12): sound and a settings window
+- Sound in videos: system sound (WASAPI loopback of the default output device) and/or the microphone (the default recording device). Turned on with the "speaker" (S) and "microphone" (M) buttons on the toolbar before recording, or in the settings (`VideoSystemAudio`, `VideoMicrophone`, off by default). Both sources are converted to 48 kHz stereo, mixed and encoded as AAC 192 kbit/s by the same Media Foundation.
+- Sound is tied to the recording clock: it is written 100 ms behind, gaps (loopback is silent while nothing plays) are filled with silence, and a source that runs ahead is trimmed. Pause works for sound too.
+- If there is no microphone or the AAC encoder is unavailable, the video is still recorded, and the notification says which sound was not recorded.
+- Settings window (tray menu → "Settings…"): hotkeys (a field where the combination is pressed), autostart, folders and file names, line thickness, recognition language and engine, video and sound options. While the window is open, the global hotkeys are off so they can be typed in.
+- New files: `src/AudioCapture.cs` (WASAPI, resampler, mixer), `src/SettingsForm.cs`.
+- Checked on Linux: C# 5 compilation, the 44.1→48 kHz resampler with no gaps between packets, the mixer (silence until enough is buffered, mixing, trimming), parsing 16/24-bit PCM, rendering of the sound buttons and settings pages.
+- Not checked on Windows: WASAPI capture, AAC in MP4, sound sync with video on long recordings, the look of the settings window on Windows.
 
-## Исправление 1 (15.12)
-- Ошибка «Finalize: 0xC00D36B3»: вместо Finalize вызывался соседний метод Flush (слот vtable 10 вместо 11). Остальные слоты перепроверены по mfreadwrite.h / mfobjects.h.
+## Fix 1 (15.12)
+- The "Finalize: 0xC00D36B3" error: the neighbouring Flush method was called instead of Finalize (vtable slot 10 instead of 11). The other slots were re-checked against mfreadwrite.h / mfobjects.h.
 
-## Что добавлено
-- **Shift+PrtScr** (`HotkeyVideo`): выделение области → кнопка «Запись» (Enter, двойной клик) → отсчёт 3 с → запись. Стоп: кнопка «Стоп», повторное Shift+PrtScr, клик по значку в трее, пункт меню трея.
-- Кнопка-камера (Ctrl+R) на панели обычного снимка: записать видео выделенной области.
-- Панель записи: таймер, пауза/продолжить, «Стоп», корзина (удалить). Рамка вокруг области: синяя во время отсчёта и паузы, красная во время записи. Обе исключены из захвата (`WDA_EXCLUDEFROMCAPTURE`, Windows 10 2004+).
-- Результат: MP4 (H.264, High profile, 30 к/с, курсор мыши, без звука) в `Видео\HyperShot`, файл сразу в буфере обмена (CF_HDROP), клик по уведомлению показывает его в проводнике.
-- Настройки: `HotkeyVideo`, `VideoFolder`, `VideoFileNamePattern`, `VideoFps`, `VideoCursor`, `VideoCountdown`.
+## What was added
+- **Shift+PrtScr** (`HotkeyVideo`): select a region → "Record" button (Enter, double click) → 3 s countdown → recording. Stop: the "Stop" button, Shift+PrtScr again, a click on the tray icon, the tray menu item.
+- A camera button (Ctrl+R) on the regular screenshot toolbar: record a video of the selected region.
+- Recording bar: timer, pause/resume, "Stop", bin (discard). A frame around the region: blue during the countdown and pause, red while recording. Both are excluded from capture (`WDA_EXCLUDEFROMCAPTURE`, Windows 10 2004+).
+- Result: MP4 (H.264, High profile, 30 fps, mouse pointer, no sound) in `Videos\HyperShot`, the file is put on the clipboard at once (CF_HDROP), and a click on the notification shows it in Explorer.
+- Settings: `HotkeyVideo`, `VideoFolder`, `VideoFileNamePattern`, `VideoFps`, `VideoCursor`, `VideoCountdown`.
 
-## Как устроено
-- `src/ScreenRecorder.cs`: захват GDI BitBlt (StretchBlt, если область больше 4096×2304) в DIB, курсор через DrawIconEx; кодирование Media Foundation Sink Writer (mfplat.dll, mfreadwrite.dll есть в Windows 10/11). COM-объекты вызываются напрямую через vtable (номера слотов сверены с mfobjects.h / mfreadwrite.h), без SDK и NuGet. Вход RGB32 (цветовое преобразование делает сам Windows); если Sink Writer его не примет, HyperShot сам переводит кадры в NV12 (BT.709).
-- `src/RecordingUi.cs`: сессия записи, рамка и панель управления.
-- Изменены `CaptureOverlay.cs` (режим выделения для видео, кнопка-камера), `TrayApp.cs` (горячая клавиша, меню, сохранение), `Settings.cs`, README.
+## How it works
+- `src/ScreenRecorder.cs`: GDI BitBlt capture (StretchBlt if the region is larger than 4096×2304) into a DIB, the pointer via DrawIconEx; encoding with the Media Foundation Sink Writer (mfplat.dll and mfreadwrite.dll ship with Windows 10/11). COM objects are called directly through the vtable (slot numbers checked against mfobjects.h / mfreadwrite.h), with no SDK or NuGet. Input is RGB32 (Windows does the colour conversion itself); if the Sink Writer does not accept it, HyperShot converts frames to NV12 (BT.709) itself.
+- `src/RecordingUi.cs`: the recording session, the frame and the control bar.
+- Changed: `CaptureOverlay.cs` (selection mode for video, camera button), `TrayApp.cs` (hotkey, menu, saving), `Settings.cs`, README.
 
-## Проверено (Linux, mono)
-- Компиляция всего проекта как C# 5 (`mcs -langversion:5`, OCR заменён заглушкой).
-- Отрисовка панели выделения для видео, кнопки-камеры и панели записи (скриншоты).
-- Перевод BGRA → NV12 на контрольных цветах.
+## Checked (Linux, mono)
+- Compilation of the whole project as C# 5 (`mcs -langversion:5`, OCR replaced with a stub).
+- Rendering of the video selection toolbar, the camera button and the recording bar (screenshots).
+- BGRA → NV12 conversion on reference colours.
 
-## Не проверено на Windows
-- Сама запись: вызовы Media Foundation, работа RGB32-входа, качество и размер файла, нагрузка на процессор (кодирование программное, не на видеокарте).
-- Исключение рамки и панели из захвата, клики по панели без перехвата фокуса, тултипы.
-- Поведение на нескольких мониторах с разным масштабом.
+## Not checked on Windows
+- The recording itself: Media Foundation calls, RGB32 input, quality and file size, CPU load (encoding is in software, not on the GPU).
+- Excluding the frame and bar from capture, clicks on the bar without stealing focus, tooltips.
+- Behaviour on several monitors with different scales.

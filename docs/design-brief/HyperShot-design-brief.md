@@ -1,169 +1,169 @@
-# HyperShot: бриф для Claude Design
+# HyperShot: brief for Claude Design
 
-Документ описывает весь интерфейс HyperShot: что есть на экране, зачем это нужно, как ведёт себя и в каких состояниях бывает. Цель редизайна — сделать облик цельным и современным, не меняя поведения и горячих клавиш. Картинки текущего состояния лежат в папке `img/` рядом с этим файлом.
+This document describes the whole HyperShot interface: what is on screen, why it is there, how it behaves and which states it has. The goal of the redesign is a consistent, modern look without changing behaviour or hotkeys. Pictures of the current state are in the `img/` folder next to this file.
 
-## 1. Что это за программа
+## 1. What the program is
 
-HyperShot — утилита для Windows 10/11 в духе LightShot и «Ножниц». Живёт в трее, окна у неё почти нет. Пользователь нажимает клавишу, выделяет кусок экрана и с ним что-то делает:
+HyperShot is a Windows 10/11 utility in the spirit of LightShot and the Snipping Tool. It lives in the tray and has almost no window. The user presses a key, selects part of the screen and does something with it:
 
-- **снимок** с разметкой (стрелки, рамки, маркер, текст) → копировать / сохранить / найти похожие картинки;
-- **распознавание текста** офлайн → текст рисуется прямо поверх снимка, его можно выделять и копировать;
-- **видео** выделенной области → MP4, со звуком или без.
+- a **screenshot** with markup (arrows, frames, highlighter, text) → copy / save / search for similar images;
+- **offline text recognition** → the text is drawn right over the screenshot and can be selected and copied;
+- a **video** of the selected region → MP4, with or without sound.
 
-Главное ощущение, которое нужно сохранить: **быстро и не мешает**. От нажатия клавиши до результата — секунды, интерфейс появляется поверх экрана и исчезает.
+The main feeling to keep: **fast and out of the way**. From the key press to the result takes seconds; the interface appears over the screen and disappears.
 
-## 2. Технические рамки (важно для дизайна)
+## 2. Technical limits (important for the design)
 
-- Всё рисуется вручную через GDI+ (C# WinForms, .NET Framework 4.x), без XAML, WebView и сторонних библиотек. Дизайн должен описываться простыми примитивами: скруглённые прямоугольники, линии, круги, текст, полупрозрачные заливки. Тени, блюр и анимации возможны только в простом виде: тень — полупрозрачные смещённые фигуры, анимация — перерисовка по таймеру. Настоящего акрилового или «стеклянного» фона нет.
-- Иконки рисуются кодом в сетке **24×24** линиями толщиной ~1.8 единицы с круглыми концами. Новые иконки удобнее всего отдавать как описание примитивов в этой сетке или как простой SVG без градиентов и фильтров, который можно перевести в линии, дуги и полигоны.
-- Шрифт интерфейса: **Segoe UI / Segoe UI Semibold**, размеры заданы в пикселях (13 px — основной).
-- Масштаб: все размеры умножаются на коэффициент монитора `S` (1.0 = 100 %, 1.5 = 150 %). В дизайне указывай размеры для 100 %.
-- Интерфейс двуязычный: по умолчанию **английский**, переключается на **русский**. Русские строки в среднем на 20–40 % длиннее, поэтому ширину кнопок с текстом нужно проверять на обоих языках.
-- Оверлей — это одно окно на весь виртуальный экран, все мониторы сразу. Панели не должны вылезать за край текущего монитора, логика размещения у них уже есть (см. ниже).
+- Everything is drawn by hand with GDI+ (C# WinForms, .NET Framework 4.x), with no XAML, WebView or third-party libraries. The design must be expressible with simple primitives: rounded rectangles, lines, circles, text, semi-transparent fills. Shadows, blur and animation are possible only in a simple form: a shadow is semi-transparent offset shapes, animation is redrawing on a timer. There is no real acrylic or "glass" background.
+- Icons are drawn in code on a **24×24** grid with ~1.8 unit lines and round caps. New icons are easiest to hand over as a description of primitives on this grid, or as a simple SVG without gradients or filters that can be converted into lines, arcs and polygons.
+- Interface font: **Segoe UI / Segoe UI Semibold**, sizes in pixels (13 px is the main size).
+- Scale: all sizes are multiplied by the monitor factor `S` (1.0 = 100 %, 1.5 = 150 %). Give sizes for 100 % in the design.
+- The interface is bilingual: **English** by default, switchable to **Russian**. Russian strings are on average 20–40 % longer, so the width of buttons with text must be checked in both languages.
+- The overlay is one window over the whole virtual screen, all monitors at once. Toolbars must not go past the edge of the current monitor; they already have placement logic (see below).
 
-## 3. Текущий визуальный язык
+## 3. Current visual language
 
-| Токен | Значение |
+| Token | Value |
 |---|---|
-| Акцент | `#3D9BFF` (61,155,255): рамка выделения, активная кнопка, главная кнопка «Text» |
-| Фон панели | `#1E1F24` при 94 % непрозрачности |
-| Граница панели | `#3A3C44`, 1 px |
-| Иконки и текст на панели | `#E8EAF0` |
-| Неактивная иконка | та же, 43 % непрозрачности |
-| Наведение | белый 24 % под кнопкой |
-| Активный инструмент | акцент 78 % |
-| Красный «запись / стоп» | `#EB2D2D`, при наведении `#FF5050` |
-| Затемнение экрана вне выделения | чёрный 47 % |
-| Радиус панели | 7 px, кнопки — 5 px, «таблетки»-подсказки — 6 px |
-| Кнопка | 34×34 px, внутренний отступ панели 4 px, зазор от выделения 8 px |
-| Широкие кнопки | «Text» 98 px, «Record» 112 px, «Copy» в режиме текста 128 px |
+| Accent | `#3D9BFF` (61,155,255): selection frame, active button, the main "Text" button |
+| Panel background | `#1E1F24` at 94 % opacity |
+| Panel border | `#3A3C44`, 1 px |
+| Icons and text on a panel | `#E8EAF0` |
+| Disabled icon | the same at 43 % opacity |
+| Hover | white 24 % under the button |
+| Active tool | accent 78 % |
+| Red "record / stop" | `#EB2D2D`, `#FF5050` on hover |
+| Dimming outside the selection | black 47 % |
+| Radius | panel 7 px, button 5 px, hint "pills" 6 px |
+| Button | 34×34 px, panel padding 4 px, gap from the selection 8 px |
+| Wide buttons | "Text" 98 px, "Record" 112 px, "Copy" in text mode 128 px |
 
-Палитра цветов пера (10 штук): красный `#FF3B30`, оранжевый `#FF9500`, жёлтый `#FFD60A`, зелёный `#34C759`, бирюзовый `#00C7BE`, синий `#3D9BFF`, фиолетовый `#AF52DE`, розовый `#FF2DA0`, белый, почти чёрный `#141414`.
+Pen colour palette (10 colours): red `#FF3B30`, orange `#FF9500`, yellow `#FFD60A`, green `#34C759`, teal `#00C7BE`, blue `#3D9BFF`, purple `#AF52DE`, pink `#FF2DA0`, white, near-black `#141414`.
 
-## 4. Экраны и элементы
+## 4. Screens and elements
 
-### 4.1. Трей
+### 4.1. Tray
 
-Значок в области уведомлений — единственное постоянное присутствие программы.
+The notification area icon is the program's only permanent presence.
 
-- **ЛКМ** по значку: снимок области. Во время записи видео: остановить запись.
-- **ПКМ**: меню. Пункты: Capture region · Recognise text · Record region video (у каждого справа его горячая клавиша) · Recognition language ▸ · Recognition engine ▸ · «Ctrl+PrtScr: show text over the screenshot» (галочка) · Ask where to save (галочка) · Open screenshots folder · Open videos folder · Start with Windows (галочка) · Settings… · Reload settings · Exit. Во время записи вверху появляется жирный пункт «Stop recording».
-- Подсказка значка во время записи: «HyperShot — recording (click to stop)». Сам значок сейчас не меняется. Было бы полезно предложить вариант «идёт запись», например красную точку.
-- **Уведомления** (стандартные тосты Windows): запуск со списком клавиш, «Screenshot saved», «Video saved» (с пояснением, что файл уже в буфере обмена; клик открывает папку), ошибки. Их вид задаёт Windows, от дизайна нужны только формулировки.
+- **Left click** on the icon: capture a region. While recording a video: stop recording.
+- **Right click**: menu. Items: Capture region · Recognise text · Record region video (each with its hotkey on the right) · Recognition language ▸ · Recognition engine ▸ · "Ctrl+PrtScr: show text over the screenshot" (check) · Ask where to save (check) · Open screenshots folder · Open videos folder · Start with Windows (check) · Settings… · Reload settings · Exit. While recording, a bold "Stop recording" item appears at the top.
+- The icon tooltip while recording: "HyperShot — recording (click to stop)". The icon itself does not change at the moment. A "recording" variant, for example with a red dot, would help.
+- **Notifications** (standard Windows toasts): start-up with the list of keys, "Screenshot saved", "Video saved" (explaining that the file is already on the clipboard; a click opens the folder), errors. Windows sets their look; only the wording is needed from the design.
 
-Нужна **иконка приложения** (`app.ico`, размеры 16–256). Сейчас это буква «T» в рамке.
+An **application icon** is needed (`app.ico`, sizes 16–256). At the moment it is the letter "T" in a frame.
 
-### 4.2. Оверлей выделения (общий для всех режимов)
+### 4.2. Selection overlay (shared by all modes)
 
-Открывается по клавише. Экран «замораживается»: показывается снимок, затемнённый на 47 %.
+Opens on a key press. The screen "freezes": a screenshot is shown, dimmed by 47 %.
 
-- **Подсказка-«таблетка»** вверху текущего монитора, по центру: «Select an area · Esc — cancel». В режиме текста и видео она акцентная (синий фон) и с другим текстом. Следует за монитором, на котором курсор.
-- **Выделение**: внутри рамки снимок без затемнения, рамка 1 px акцентного цвета.
-- **8 маркеров** на углах и серединах сторон: белые квадратики 7 px с акцентной обводкой. Ими меняют размер, за внутреннюю часть выделение двигают. Курсоры стандартные: стрелки ресайза, «перемещение», перекрестие.
-- **Метка размера** «700 × 420» — таблетка над левым верхним углом выделения, если не помещается, то внутри.
-- **Всплывающая подсказка** у курсора на ~1 с (flash): «Thickness: 6 px», «No text found» и т. п.
-- Esc или ПКМ закрывают оверлей.
+- **Hint "pill"** at the top centre of the current monitor: "Select an area · Esc — cancel". In text and video mode it is accented (blue background) with a different text. It follows the monitor the cursor is on.
+- **Selection**: inside the frame the screenshot is not dimmed; the frame is 1 px in the accent colour.
+- **8 handles** at the corners and side midpoints: white 7 px squares with an accent outline. They resize; dragging inside moves the selection. Standard cursors: resize arrows, "move", crosshair.
+- **Size label** "700 × 420": a pill above the top-left corner of the selection, or inside if it does not fit.
+- **Pop-up hint** at the cursor for ~1 s (flash): "Thickness: 6 px", "No text found" and so on.
+- Esc or right click closes the overlay.
 
-### 4.3. Режим снимка (PrtScr) — рисование
+### 4.3. Screenshot mode (PrtScr): drawing
 
-Картинка: `img/01-capture-drawing.png`.
+Picture: `img/01-capture-drawing.png`.
 
-**Вертикальная панель инструментов** справа от выделения (если места нет — слева или внутри):
+**Vertical tool toolbar** to the right of the selection (if there is no room, to the left or inside):
 
-| Кнопка | Клавиша | Что делает |
+| Button | Key | What it does |
 |---|---|---|
-| Pen | P | Свободная линия. С **Shift** — ровная горизонталь или вертикаль от точки, где нажат Shift |
-| Line | L | Прямая. Shift — шаг 45° |
-| Arrow | A | Стрелка. Shift — шаг 45° |
-| Rectangle | R | Рамка. Shift — квадрат |
-| Highlighter | M | Полупрозрачный широкий маркер (×4 толщины). Shift — как у Pen. Иконка показывает текущий цвет |
-| Text | T | Клик ставит поле ввода, Enter фиксирует, Esc отменяет |
-| Colour | C | Круг текущего цвета. Открывает **палитру** 5×2 кружков рядом с панелью, выбранный обведён белым |
-| Undo | Ctrl+Z | Отмена. Отделена чертой. Неактивна, если отменять нечего |
+| Pen | P | Freehand line. With **Shift**, a straight horizontal or vertical line from the point where Shift was pressed |
+| Line | L | Straight line. Shift for 45° steps |
+| Arrow | A | Arrow. Shift for 45° steps |
+| Rectangle | R | Frame. Shift for a square |
+| Highlighter | M | Semi-transparent wide marker (×4 thickness). Shift as for Pen. The icon shows the current colour |
+| Text | T | A click places an input field, Enter fixes it, Esc cancels |
+| Colour | C | A circle of the current colour. Opens a **palette** of 5×2 circles next to the toolbar, the chosen one ringed in white |
+| Undo | Ctrl+Z | Undo. Set apart by a line. Disabled when there is nothing to undo |
 
-Активный инструмент подсвечен акцентом. Повторный клик или Esc снимает инструмент. Колесо мыши меняет толщину или размер текста (flash-подсказка «Thickness: N px»).
+The active tool is highlighted with the accent. Clicking it again or Esc drops the tool. The mouse wheel changes the thickness or text size (flash hint "Thickness: N px").
 
-**Горизонтальная панель действий** под выделением, выровнена по правому краю (если места нет — над выделением или внутри):
+**Horizontal action toolbar** below the selection, right-aligned (if there is no room, above the selection or inside):
 
-| Кнопка | Клавиша | Что делает |
+| Button | Key | What it does |
 |---|---|---|
-| **Text** (широкая, акцентная) | Ctrl+T | Распознать текст на выделенном → режим текста (4.4) |
-| Search (лупа) | Ctrl+F | Меню «Search in Google Lens / Yandex / Bing / TinEye»: снимок уходит в браузер |
-| Video (камера) | Ctrl+R | Закрыть снимок и записать видео этой же области (4.6) |
-| Copy | Ctrl+C, Enter, двойной клик | Картинку с разметкой в буфер обмена, оверлей закрывается |
-| Save (стрелка вниз в лоток) | Ctrl+S | Сохранить PNG/JPG/BMP |
-| Close | Esc | Закрыть |
+| **Text** (wide, accented) | Ctrl+T | Recognise text in the selection → text mode (4.4) |
+| Search (magnifier) | Ctrl+F | Menu "Search in Google Lens / Yandex / Bing / TinEye": the screenshot goes to the browser |
+| Video (camera) | Ctrl+R | Close the screenshot and record a video of the same region (4.6) |
+| Copy | Ctrl+C, Enter, double click | The image with markup to the clipboard; the overlay closes |
+| Save (arrow down into a tray) | Ctrl+S | Save as PNG/JPG/BMP |
+| Close | Esc | Close |
 
-**Тултипы** — тёмные таблетки: у вертикальной панели сбоку, у горизонтальной снизу.
+**Tooltips** are dark pills: beside the vertical toolbar, below the horizontal one.
 
-**Правка нарисованного.** Без выбранного инструмента клик по фигуре выделяет её и сразу позволяет тащить. У выделенной фигуры появляются **кружки-ручки**: концы линии и стрелки, углы рамки, опорные точки линии пера. Текст выделяется пунктирной рамкой. Delete удаляет фигуру. Смена цвета или колесо мыши применяются к выделенной фигуре. Только что нарисованная фигура сразу показывает свои ручки. Состояния, которые нужно нарисовать: фигура обычная, под курсором (курсор «перемещение»), выделенная с ручками, ручка под курсором.
+**Editing markup.** With no tool selected, a click on a shape selects it and lets you drag it at once. A selected shape gets **circle handles**: the ends of a line or arrow, the corners of a frame, the anchor points of a pen stroke. Text is selected with a dashed frame. Delete removes the shape. Changing the colour or the mouse wheel applies to the selected shape. A shape that has just been drawn shows its handles at once. States to draw: a normal shape, under the cursor ("move" cursor), selected with handles, a handle under the cursor.
 
-### 4.4. Режим текста (Ctrl+PrtScr или кнопка «Text»)
+### 4.4. Text mode (Ctrl+PrtScr or the "Text" button)
 
-Картинка: `img/02-text-mode.png`.
+Picture: `img/02-text-mode.png`.
 
-1. **Распознавание** (0,5–2 с): выделение покрыто тёмной вуалью, в центре акцентная таблетка «Recognising text…».
-2. **Результат.** Снимок внутри выделения **затемнён**. Каждая распознанная строка перерисована на своём месте: светлая «подложка» цвета фона оригинала, скруглённая, а поверх неё текст цветом оригинала, шрифт Segoe UI, размер подобран по высоте букв. Так сразу видно, **что распознано** (яркие строки) и **что пропущено** (осталось затемнённым). На тёмных темах распознанные строки дополнительно обведены тонкой белой линией с прозрачностью 35 %. Весь текст сразу копируется (flash-подсказка «All text copied · drag to copy a part»).
-3. **Выделение текста** мышью, как в редакторе: подсветка акцентом 47 %, выделенное копируется при отпускании кнопки. Двойной клик копирует слово.
-4. **Пробел** (удерживать) или кнопка-глаз показывает оригинал: подложки убираются, слова обводятся тонкими акцентными прямоугольниками — для сверки.
+1. **Recognition** (0.5–2 s): the selection is covered with a dark veil, with an accented "Recognising text…" pill in the centre.
+2. **Result.** The screenshot inside the selection is **dimmed**. Every recognised line is redrawn in place: a light rounded "background" in the colour of the original background, with the text on top in the colour of the original, in Segoe UI, sized from the letter height. This shows at once **what was recognised** (bright lines) and **what was missed** (still dimmed). On dark themes recognised lines also get a thin white outline at 35 % opacity. All the text is copied at once (flash hint "All text copied · drag to copy a part").
+3. **Selecting text** with the mouse, as in an editor: accent highlight at 47 %, the selection is copied when the button is released. A double click copies a word.
+4. **Space** (hold) or the eye button shows the original: the backgrounds are removed and words get thin accent rectangles, for comparison.
 
-**Панель режима текста** под выделением: широкая акцентная **Copy** (выделенное или всё, Ctrl+C) · **Join lines ¶** (J, переключатель: при копировании строки склеиваются в абзацы) · **Language** (глобус, L — меню языков, перераспознаёт сразу) · **Show original** (глаз, переключатель) · **Back** (стрелка влево, Backspace — назад к рисованию) · **Close**.
+**Text mode toolbar** below the selection: a wide accented **Copy** (the selection or everything, Ctrl+C) · **Join lines ¶** (J, a toggle: lines are joined into paragraphs when copying) · **Language** (globe, L: language menu, recognises again at once) · **Show original** (eye, a toggle) · **Back** (left arrow, Backspace: back to drawing) · **Close**.
 
-### 4.5. Поиск по картинке
+### 4.5. Image search
 
-После выбора поисковика открывается браузер с крошечной локальной HTML-страницей «Sending the screenshot to Google Lens…», которая сама отправляет форму. Её можно оформить в стиле приложения: логотип, спиннер, текст. Страница живёт 1–2 секунды.
+After a search engine is chosen, the browser opens a tiny local HTML page "Sending the screenshot to Google Lens…", which submits the form by itself. It can be styled like the app: logo, spinner, text. The page lives for 1–2 seconds.
 
-### 4.6. Запись видео: выделение (Shift+PrtScr или кнопка-камера)
+### 4.6. Video recording: selection (Shift+PrtScr or the camera button)
 
-Картинки: `img/03-video-select.png`, `img/04-video-sound-toggles.png`.
+Pictures: `img/03-video-select.png`, `img/04-video-sound-toggles.png`.
 
-Тот же оверлей выделения, но **без инструментов рисования**. Панель под выделением:
+The same selection overlay, but **without drawing tools**. Toolbar below the selection:
 
-| Кнопка | Клавиша | Что делает |
+| Button | Key | What it does |
 |---|---|---|
-| System sound (динамик) | S | Переключатель: писать то, что играет в колонках. Выключено — динамик с крестиком, включено — динамик с волнами на акцентном фоне |
-| Microphone | M | Переключатель. Выключено — микрофон перечёркнут |
-| **Record** (широкая, красная, белый кружок + текст) | Enter, двойной клик | Начать запись |
-| Close | Esc | Отмена |
+| System sound (speaker) | S | A toggle: record what the speakers play. Off: a speaker with a cross; on: a speaker with waves on an accent background |
+| Microphone | M | A toggle. Off: the microphone is crossed out |
+| **Record** (wide, red, white circle + text) | Enter, double click | Start recording |
+| Close | Esc | Cancel |
 
-Состояние переключателей запоминается между запусками.
+The toggle states are remembered between runs.
 
-### 4.7. Запись видео: во время записи
+### 4.7. Video recording: while recording
 
-Картинка: `img/05-recording-bar-states.png`.
+Picture: `img/05-recording-bar-states.png`.
 
-Оверлей исчезает, экран живой. Остаются два окна, которые **не попадают в видео** (Windows их исключает из захвата):
+The overlay disappears and the screen is live. Two windows remain that **do not appear in the video** (Windows excludes them from capture):
 
-- **Рамка вокруг области**, 2 px, снаружи области: синяя во время отсчёта и паузы, красная во время записи. Сквозь неё можно кликать.
-- **Панель записи** — плавающая, под областью по центру (если не помещается, то над ней или внутри). Перетаскивается за пустое место. Фокус у других окон не забирает. Содержимое слева направо:
-  - индикатор: точка (синяя — отсчёт, красная мигающая — запись, серая — пауза) и текст: «Recording in 3…» / «00:01:23» / «00:01:23 paused» / «Saving…»;
-  - **Pause / Resume** (две полоски ↔ треугольник; во время отсчёта неактивна);
-  - **Stop** (красная, квадрат + «Stop»; во время отсчёта — «Cancel»);
-  - **Delete** (корзина) — остановить и удалить файл.
+- **A frame around the region**, 2 px, outside the region: blue during the countdown and pause, red while recording. Clicks go through it.
+- **The recording bar**, floating, centred below the region (if it does not fit, above it or inside). It is dragged by an empty spot and does not take focus from other windows. Contents from left to right:
+  - an indicator: a dot (blue: countdown, blinking red: recording, grey: paused) and text: "Recording in 3…" / "00:01:23" / "00:01:23 paused" / "Saving…";
+  - **Pause / Resume** (two bars ↔ a triangle; disabled during the countdown);
+  - **Stop** (red, square + "Stop"; "Cancel" during the countdown);
+  - **Delete** (bin): stop and delete the file.
 
-Остановить можно ещё повторным Shift+PrtScr и кликом по значку в трее. После остановки — уведомление «Video saved».
+Recording can also be stopped with Shift+PrtScr again or a click on the tray icon. After stopping, a "Video saved" notification appears.
 
-### 4.8. Окно настроек (трей → Settings…)
+### 4.8. Settings window (tray → Settings…)
 
-Обычное диалоговое окно Windows фиксированного размера (~580×400) с вкладками. Сейчас это стандартные системные контролы; их можно оставить системными или предложить аккуратный кастомный вид в стиле панелей.
+An ordinary fixed-size Windows dialog (~580×400) with tabs. It uses standard system controls at the moment; they can stay native, or a neat custom look in the toolbar style can be proposed.
 
-- **General**: три поля горячих клавиш (Capture region / Recognise text / Record video): щёлкаешь в поле и нажимаешь сочетание, Backspace очищает · Interface language (English / Русский) · Start with Windows.
-- **Screenshots**: Ask where to save · Folder (+ Browse…) · File name (шаблон с датой) · Line thickness (0 = авто).
-- **Recognition**: Language · Engine (PaddleOCR + Windows / только PaddleOCR / только Windows) · Show recognised text over the screenshot · Enlarge small text · Join lines when copying.
+- **General**: three hotkey fields (Capture region / Recognise text / Record video): click the field and press the combination, Backspace clears it · Interface language (English / Русский) · Start with Windows.
+- **Screenshots**: Ask where to save · Folder (+ Browse…) · File name (a pattern with the date) · Line thickness (0 = auto).
+- **Recognition**: Language · Engine (PaddleOCR + Windows / PaddleOCR only / Windows only) · Show recognised text over the screenshot · Enlarge small text · Join lines when copying.
 - **Video**: Folder · File name · Frames per second (5–60) · Countdown, s (0–10) · Show mouse pointer · Record system sound · Record microphone.
-- Внизу: ссылка «Open settings.ini (search engines and more)», кнопки OK / Cancel.
+- At the bottom: an "Open settings.ini (search engines and more)" link and OK / Cancel buttons.
 
-## 5. Горячие клавиши (не менять)
+## 5. Hotkeys (do not change)
 
-PrtScr — снимок · Ctrl+PrtScr — сразу текст · Shift+PrtScr — видео (повторно — стоп). Внутри оверлея: P L A R M T C, Ctrl+Z/C/S/T/F/R, Enter, Esc, Delete; в режиме текста: J, L, пробел, Backspace, Ctrl+A; в выборе видео: S, M, Enter. Подсказки должны показывать клавиши, как сейчас: «Pen (P)».
+PrtScr: screenshot · Ctrl+PrtScr: straight to text · Shift+PrtScr: video (again: stop). Inside the overlay: P L A R M T C, Ctrl+Z/C/S/T/F/R, Enter, Esc, Delete; in text mode: J, L, Space, Backspace, Ctrl+A; in the video selection: S, M, Enter. Hints must show the keys as they do now: "Pen (P)".
 
-## 6. Что хочется от редизайна
+## 6. What we want from the redesign
 
-1. Единая система: панели, таблетки, тултипы, палитра, панель записи и окно настроек должны выглядеть одной семьёй.
-2. Новый набор иконок в сетке 24×24 для всех кнопок: Pen, Line, Arrow, Rectangle, Highlighter, Text tool, Colour, Undo, OCR «Text», Search, Video, Copy, Save, Close, Copy text, Join lines, Language, Show original, Back, System sound вкл/выкл, Microphone вкл/выкл, Record, Pause, Resume, Stop, Delete. Плюс иконка приложения и, по возможности, вариант значка трея «идёт запись».
-3. Состояния каждой кнопки: обычное, наведение, активное (переключатель включён или инструмент выбран), неактивное, нажатое.
-4. Читаемость поверх любого фона: светлого, тёмного, пёстрого. Панели лежат прямо на скриншоте.
-5. Режим текста: подложки и затемнение должны ясно разделять «распознано» и «пропущено», но сам текст должен читаться как обычный текст, без ощущения «наклеек».
-6. Компактность: панели не должны закрывать выделенную область больше, чем сейчас.
+1. One system: toolbars, pills, tooltips, the palette, the recording bar and the settings window should look like one family.
+2. A new set of 24×24 icons for all buttons: Pen, Line, Arrow, Rectangle, Highlighter, Text tool, Colour, Undo, OCR "Text", Search, Video, Copy, Save, Close, Copy text, Join lines, Language, Show original, Back, System sound on/off, Microphone on/off, Record, Pause, Resume, Stop, Delete. Plus an application icon and, if possible, a "recording" variant of the tray icon.
+3. States for every button: normal, hover, active (toggle on or tool selected), disabled, pressed.
+4. Legibility over any background: light, dark, busy. The toolbars lie right on the screenshot.
+5. Text mode: the backgrounds and dimming must clearly separate "recognised" from "missed", but the text itself must read as ordinary text, without feeling like "stickers".
+6. Compactness: the toolbars should not cover the selected region more than they do now.
 
-Результат удобнее всего получить в виде макетов основных экранов (4.3, 4.4, 4.6, 4.7, 4.8) на светлом и тёмном фоне, на английском и русском, с таблицей токенов (цвета, радиусы, размеры, шрифты) и иконками в SVG 24×24.
+The result is easiest to use as mock-ups of the main screens (4.3, 4.4, 4.6, 4.7, 4.8) on light and dark backgrounds, in English and Russian, with a token table (colours, radii, sizes, fonts) and 24×24 SVG icons.
