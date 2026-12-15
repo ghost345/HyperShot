@@ -360,7 +360,7 @@ namespace HyperShot
             {
                 if (finished) return;
                 finished = true;
-                Mf.Check(Mf.SinkWriter_NoArg(writer, 10 /* Finalize */), "Finalize");
+                Mf.Check(Mf.SinkWriter_NoArg(writer, 11 /* Finalize */), "Finalize");
             }
 
             public void Dispose()
@@ -509,7 +509,7 @@ namespace HyperShot
         public static int SetUINT64(IntPtr attrs, Guid key, long value) { return Fn<SetU64D>(attrs, 22)(attrs, ref key, value); }
         public static int SetGUID(IntPtr attrs, Guid key, Guid value) { return Fn<SetGuidD>(attrs, 24)(attrs, ref key, ref value); }
 
-        // IMFSinkWriter: AddStream 3, SetInputMediaType 4, BeginWriting 5, WriteSample 6, Finalize 10
+        // IMFSinkWriter: AddStream 3, SetInputMediaType 4, BeginWriting 5, WriteSample 6, Flush 10, Finalize 11
         public static int SinkWriter_AddStream(IntPtr w, IntPtr type, out int index) { return Fn<AddStreamD>(w, 3)(w, type, out index); }
         public static int SinkWriter_SetInputMediaType(IntPtr w, int index, IntPtr type, IntPtr p) { return Fn<SetInputD>(w, 4)(w, index, type, p); }
         public static int SinkWriter_WriteSample(IntPtr w, int index, IntPtr sample) { return Fn<WriteSampleD>(w, 6)(w, index, sample); }
