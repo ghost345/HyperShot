@@ -1,0 +1,98 @@
+name: Installer
+
+# Builds HyperShot.exe and the HyperShot-Setup installer on Windows.
+# - every push to main and every pull request: the setup file is attached to the run as an artifact;
+# - "Run workflow" with a version (for example 1.0.0), or pushing a tag v1.0.0: a GitHub Release with the setup file.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, digits and dots only (for example 1.0.0). Leave empty for a test build without a release.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the version
+        shell: pwsh
+        env:
+          VERSION_INPUT: ${{ github.event.inputs.version }}
+        run: |
+          $v = ''
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) }
+          elseif ("$env:VERSION_INPUT" -ne '') { $v = "$env:VERSION_INPUT".Trim() }
+          $release = $v -ne ''
+          if (-not $release) { $v = "0.0.$env:GITHUB_RUN_NUMBER" }
+          if ($v -notmatch '^\d+(\.\d+){1,3}$') { throw "Version must be digits and dots, got '$v'" }
+          "HS_VERSION=$v" >> $env:GITHUB_ENV
+          "HS_RELEASE=$release" >> $env:GITHUB_ENV
+          Write-Host "Version $v, release: $release"
+
+      - name: Build HyperShot.exe
+        shell: cmd
+        run: build.bat /ci
+
+      - name: Copy the Visual C++ runtime for onnxruntime.dll
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem -Directory -Path "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" |
+            Where-Object { $_.FullName -match '\\MSVC\\\d' } | Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { throw 'Visual C++ runtime not found on the runner' }
+          New-Item -ItemType Directory -Force -Path vcrt | Out-Null
+          Copy-Item -Path (Join-Path $crt.FullName '*.dll') -Destination vcrt
+          Get-ChildItem vcrt | Format-Table Name, Length
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          & $iscc installer\HyperShot.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Smoke test the installer
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\HyperShot-Setup-*.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'hs-install'
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/TASKS=', "/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup exited with $($p.ExitCode)" }
+          foreach ($f in 'HyperShot.exe', 'onnxruntime.dll', 'vcruntime140.dll', 'models\pp-ocrv5_mobile_det.onnx', 'unins000.exe') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "Missing after install: $f" }
+          }
+          $p = Start-Process -FilePath (Join-Path $dir 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "Uninstall exited with $($p.ExitCode)" }
+          Start-Sleep -Seconds 2
+          if (Test-Path (Join-Path $dir 'HyperShot.exe')) { throw 'HyperShot.exe is still there after uninstall' }
+          Write-Host 'Install and uninstall OK'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyperShot-Setup-${{ env.HS_VERSION }}
+          path: dist/*.exe
+
+      - name: Publish the release
+        if: env.HS_RELEASE == 'True'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.HS_VERSION }}
+          name: HyperShot ${{ env.HS_VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.exe
+          body: |
+            Download **HyperShot-Setup-${{ env.HS_VERSION }}.exe** below and run it. No administrator rights are needed; the first page offers an install for all users.
+            Windows 10/11 x64. Settings are kept in `%APPDATA%\HyperShot\settings.ini` and survive updates and uninstall.

@@ -108,7 +108,7 @@ namespace HyperShot
                     if (IsWindows)
                     {
                         string dll = Path.Combine(dllFolder, "onnxruntime.dll");
-                        if (!File.Exists(dll)) throw new FileNotFoundException(L.T("onnxruntime.dll was not found next to HyperShot.exe — run build.bat again, it downloads the models.", "onnxruntime.dll не найден рядом с HyperShot.exe — запустите build.bat ещё раз, он скачает модели."));
+                        if (!File.Exists(dll)) throw new FileNotFoundException(L.T("onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).", "onnxruntime.dll не найден рядом с HyperShot.exe — переустановите HyperShot (или запустите build.bat ещё раз, если собирали сами)."));
                         // load our copy explicitly so a different onnxruntime.dll elsewhere on the system is never picked up
                         if (LoadLibraryW(dll) == IntPtr.Zero)
                         {

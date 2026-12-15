@@ -1,0 +1,105 @@
+﻿; Inno Setup 6 script for HyperShot.
+; Built by .github/workflows/installer.yml after build.bat /ci; run locally with
+;   "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" installer\HyperShot.iss
+; Expects in the repository root: HyperShot.exe, onnxruntime.dll, models\, and vcrt\ (the Visual C++
+; runtime DLLs that onnxruntime.dll needs, copied next to the exe so no separate redistributable is needed).
+
+#define AppName "HyperShot"
+#define AppExe "HyperShot.exe"
+#define AppVersion GetEnv("HS_VERSION")
+#if AppVersion == ""
+  #define AppVersion "0.0.0"
+#endif
+
+[Setup]
+AppId={{FD343CCF-7A42-4982-AD16-B0BBE3A086D3}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher={#AppName}
+AppPublisherURL=https://github.com/ghost345/HyperShot
+AppSupportURL=https://github.com/ghost345/HyperShot/issues
+AppUpdatesURL=https://github.com/ghost345/HyperShot/releases
+VersionInfoVersion={#AppVersion}
+; Per-user install by default (no administrator rights needed); the first page lets you install for all users.
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+DefaultDirName={autopf}\{#AppName}
+DisableProgramGroupPage=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+OutputDir=..\dist
+OutputBaseFilename=HyperShot-Setup-{#AppVersion}
+SetupIconFile=..\src\app.ico
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+ShowLanguageDialog=auto
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[CustomMessages]
+english.AutoStart=Start HyperShot with Windows
+russian.AutoStart=Запускать HyperShot вместе с Windows
+english.LaunchApp=Start HyperShot now
+russian.LaunchApp=Запустить HyperShot
+
+[Tasks]
+Name: "autostart"; Description: "{cm:AutoStart}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+Source: "..\HyperShot.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\vcrt\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\models\*"; DestDir: "{app}\models"; Flags: ignoreversion recursesubdirs
+Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+; The same value the tray menu's "Start with Windows" item reads and writes.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"""; Tasks: autostart
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// HyperShot lives in the tray, so close it before files are replaced or removed.
+procedure CloseHyperShot();
+var
+  rc: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM {#AppExe} /F', '', SW_HIDE, ewWaitUntilTerminated, rc);
+  Sleep(500);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  CloseHyperShot();
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  CloseHyperShot();
+  Result := True;
+end;
+
+// Remove the autostart entry on uninstall if it points to this copy (it may also have been set from the tray menu).
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  v: String;
+begin
+  if CurUninstallStep = usPostUninstall then
+    if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}', v) then
+      if Pos(Lowercase(ExpandConstant('{app}')), Lowercase(v)) > 0 then
+        RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
+end;
