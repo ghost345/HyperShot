@@ -18,6 +18,7 @@ namespace HyperShot
         Ellipse,
         Marker,
         Text,
+        Redact,
         Color,
         Undo,
         Ocr,
@@ -59,7 +60,7 @@ namespace HyperShot
         };
 
         // Btn.None in a row is a group separator
-        private static readonly Btn[] ToolButtons = new Btn[] { Btn.Pen, Btn.Line, Btn.Arrow, Btn.Rect, Btn.Ellipse, Btn.Marker, Btn.Text, Btn.None, Btn.Color, Btn.None, Btn.Undo };
+        private static readonly Btn[] ToolButtons = new Btn[] { Btn.Pen, Btn.Line, Btn.Arrow, Btn.Rect, Btn.Ellipse, Btn.Marker, Btn.Text, Btn.Redact, Btn.None, Btn.Color, Btn.None, Btn.Undo };
         private static readonly Btn[] ActionButtons = new Btn[] { Btn.Ocr, Btn.None, Btn.Search, Btn.Video, Btn.None, Btn.Copy, Btn.Save, Btn.None, Btn.Close };
         private static readonly Btn[] VideoButtons = new Btn[] { Btn.Sound, Btn.Mic, Btn.None, Btn.Record, Btn.None, Btn.Close };
 
@@ -118,6 +119,8 @@ namespace HyperShot
         private string flashText;
         private readonly Timer flashTimer = new Timer();
         private readonly Timer caretTimer = new Timer();
+        private RedactEffect redactEffect;          // effect for new Redact areas (the wheel changes it)
+        private Cursor crossCursor;                 // crosshair with a dark outline, visible on any background
         private bool caretOn = true;
 
         public CaptureOverlay(IOverlayHost host, Settings settings, Bitmap screen, Rectangle virtualBounds, bool textMode)
@@ -152,7 +155,9 @@ namespace HyperShot
             StartPosition = FormStartPosition.Manual;
             AutoScaleMode = AutoScaleMode.None;
             KeyPreview = true;
-            Cursor = Cursors.Cross;
+            redactEffect = RedactShape.Parse(settings.RedactEffect);
+            crossCursor = Ui.CrossCursor(S);
+            Cursor = crossCursor;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Opaque, true);
             Bounds = virtualBounds;
 
@@ -224,6 +229,7 @@ namespace HyperShot
             flashTimer.Dispose();
             tipTimer.Dispose();
             caretTimer.Dispose();
+            if (crossCursor != System.Windows.Forms.Cursors.Cross) crossCursor.Dispose();
             dimmed.Dispose();
             screen.Dispose();
             base.OnFormClosed(e);
@@ -488,6 +494,7 @@ namespace HyperShot
 
         private string LangCode()
         {
+            if (doc != null && doc.Translated && transTarget != null) return "→ " + transTarget.ToUpperInvariant();
             string tag = settings.OcrLanguage ?? "auto";
             if (tag.Equals("auto", StringComparison.OrdinalIgnoreCase)) return L.T("Auto", "Авто");
             int dash = tag.IndexOf('-');
@@ -698,6 +705,7 @@ namespace HyperShot
                 case Btn.Rect: return "rect";
                 case Btn.Ellipse: return "ellipse";
                 case Btn.Marker: return "highlighter";
+                case Btn.Redact: return "redact";
                 case Btn.Text: return "texttool";
                 case Btn.Color: return "colour";
                 case Btn.Undo: return "undo";
@@ -871,7 +879,8 @@ namespace HyperShot
                 case Btn.Arrow: return L.T("Arrow [A] ~Shift — 45° steps~", "Стрелка [A] ~Shift — шаг 45°~");
                 case Btn.Rect: return L.T("Rectangle [R] ~Shift — square~", "Рамка [R] ~Shift — квадрат~");
                 case Btn.Ellipse: return L.T("Ellipse [E] ~Shift — circle~", "Эллипс [E] ~Shift — круг~");
-                case Btn.Marker: return L.T("Highlighter [M] ~Shift — straight line~", "Маркер [M] ~Shift — прямая~");
+                case Btn.Marker: return L.T("Highlighter [M] ~Shift — horizontal / vertical~", "Маркер [M] ~Shift — по горизонтали / вертикали~");
+                case Btn.Redact: return L.T("Hide [B] ~Wheel — ", "Скрыть [B] ~Колесо — ") + RedactShape.Name(redactEffect).ToLower() + "~";
                 case Btn.Text: return L.T("Text [T] ~Click, type, Enter~", "Текст [T] ~Клик, ввод, Enter~");
                 case Btn.Color: return L.T("Colour [C] ~Wheel — thickness~", "Цвет [C] ~Колесо — толщина~");
                 case Btn.Undo: return L.T("Undo [Ctrl+Z]", "Отменить [Ctrl+Z]");
@@ -882,7 +891,7 @@ namespace HyperShot
                 case Btn.Close: return videoMode ? L.T("Cancel [Esc]", "Отмена [Esc]") : L.T("Close [Esc]", "Закрыть [Esc]");
                 case Btn.TCopy: return (selA >= 0 && selB >= 0 ? L.T("Copy selection", "Копировать выделенное") : L.T("Copy all", "Копировать всё")) + " [Ctrl+C]";
                 case Btn.TJoin: return L.T("Join lines when copying [J] ", "Склеивать строки при копировании [J] ") + (settings.OcrJoinLines ? L.T("~on~", "~вкл~") : L.T("~off~", "~выкл~"));
-                case Btn.TLang: return L.T("Recognition language [L]", "Язык распознавания [L]");
+                case Btn.TLang: return L.T("Recognition language [L] · translate [T]", "Язык распознавания [L] · перевод [T]");
                 case Btn.TOrig: return L.T("Show original [Space] ~or hold~", "Показать оригинал [Пробел] ~или удерживайте~");
                 case Btn.TBack: return L.T("Back to drawing [Backspace]", "Назад к рисованию [Backspace]");
                 case Btn.Video: return L.T("Record video of this area [Ctrl+R]", "Записать видео этой области [Ctrl+R]");
@@ -903,6 +912,7 @@ namespace HyperShot
                 case Btn.Rect: return Tool.Rect;
                 case Btn.Ellipse: return Tool.Ellipse;
                 case Btn.Marker: return Tool.Marker;
+                case Btn.Redact: return Tool.Redact;
                 case Btn.Text: return Tool.Text;
             }
             return Tool.None;
@@ -1235,6 +1245,22 @@ namespace HyperShot
         {
             base.OnMouseWheel(e);
             if (!hasSel || textMode || videoMode || InTextView) return;
+            RedactShape selRedact = selShape as RedactShape;
+            if (selRedact != null || (tool == Tool.Redact && selShape == null))
+            {
+                // the wheel changes the Redact effect (of the selected area, and for the next one)
+                int dir = e.Delta > 0 ? -1 : 1;
+                redactEffect = RedactShape.Next(selRedact != null ? selRedact.Effect : redactEffect, dir);
+                if (selRedact != null)
+                {
+                    if (!styleUndoPushed) { PushHistory(); styleUndoPushed = true; }
+                    selRedact.Effect = redactEffect;
+                    Invalidate(EditBounds(selRedact));
+                }
+                Flash(L.T("Hide: ", "Скрыть: ") + "**" + RedactShape.Name(redactEffect) + "**");
+                InvalidateDecor();
+                return;
+            }
             float step = Math.Max(1f, (float)Math.Round(S));
             width = Math.Max(1f, Math.Min(60f, width + (e.Delta > 0 ? step : -step)));
             settings.PenWidth = (int)width;
@@ -1251,14 +1277,14 @@ namespace HyperShot
 
         private void UpdateCursor(Point p)
         {
-            if (!hasSel || textMode) { Cursor = Cursors.Cross; return; }
+            if (!hasSel || textMode) { Cursor = crossCursor; return; }
             if (HitButton(p) != Btn.None || palettePanel.Contains(p)) { Cursor = Cursors.Hand; return; }
             if (EditTarget != null && HitShapeHandle(EditTarget, p) >= 0) { Cursor = Cursors.Hand; return; }
             if (EditingText && pendingText.DistanceTo(p) <= 6 * S) { Cursor = Cursors.SizeAll; return; }
             if (tool == Tool.None && HitShape(p) != null) { Cursor = Cursors.SizeAll; return; }
             if (tool != Tool.None)
             {
-                Cursor = sel.Contains(p) ? (tool == Tool.Text ? Cursors.IBeam : Cursors.Cross) : Cursors.Default;
+                Cursor = sel.Contains(p) ? (tool == Tool.Text ? Cursors.IBeam : crossCursor) : Cursors.Default;
                 return;
             }
             int h = HitHandle(p);
@@ -1267,7 +1293,7 @@ namespace HyperShot
             else if (h == 1 || h == 5) Cursor = Cursors.SizeNS;
             else if (h == 3 || h == 7) Cursor = Cursors.SizeWE;
             else if (sel.Contains(p)) Cursor = Cursors.SizeAll;
-            else Cursor = Cursors.Cross;
+            else Cursor = crossCursor;
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -1323,6 +1349,7 @@ namespace HyperShot
                 case Keys.R: ClickButton(Btn.Rect); return true;
                 case Keys.E: ClickButton(Btn.Ellipse); return true;
                 case Keys.M: ClickButton(Btn.Marker); return true;
+                case Keys.B: ClickButton(Btn.Redact); return true;
                 case Keys.T: ClickButton(Btn.Text); return true;
                 case Keys.C: ClickButton(Btn.Color); return true;
             }
@@ -1506,6 +1533,15 @@ namespace HyperShot
                         current = s;
                         break;
                     }
+                case Tool.Redact:
+                    {
+                        RedactShape s = new RedactShape();
+                        s.A = s.B = pf;
+                        s.Effect = redactEffect;
+                        s.Source = screen;
+                        current = s;
+                        break;
+                    }
                 default:
                     {
                         LineShape s = new LineShape();
@@ -1531,7 +1567,29 @@ namespace HyperShot
             PointF pf = new PointF(p.X, p.Y);
             StrokeShape st = current as StrokeShape;
             Rectangle dirty;
-            if (st != null)
+            RedactShape rs = current as RedactShape;
+            if (rs != null)
+            {
+                if ((ModifierKeys & Keys.Shift) != 0) pf = Shape.Snap(rs.A, pf, true);
+                rs.B = pf;
+                Rectangle nb = current.Bounds;
+                dirty = Rectangle.Union(lastShapeBounds, nb);
+                lastShapeBounds = nb;
+            }
+            else if (st != null && st.IsMarker)
+            {
+                // the highlighter is always a straight stroke from the press point; Shift keeps it horizontal or vertical
+                PointF a = st.Points[0];
+                PointF b = pf;
+                if ((ModifierKeys & Keys.Shift) != 0)
+                    b = Math.Abs(pf.X - a.X) >= Math.Abs(pf.Y - a.Y) ? new PointF(pf.X, a.Y) : new PointF(a.X, pf.Y);
+                if (st.Points.Count > 1) st.Points.RemoveRange(1, st.Points.Count - 1);
+                st.Points.Add(b);
+                Rectangle nb = current.Bounds;
+                dirty = Rectangle.Union(lastShapeBounds, nb);
+                lastShapeBounds = nb;
+            }
+            else if (st != null)
             {
                 float w = st.IsMarker ? width * 4 : width;
                 if ((ModifierKeys & Keys.Shift) != 0)

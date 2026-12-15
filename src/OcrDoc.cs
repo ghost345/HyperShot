@@ -27,6 +27,7 @@ namespace HyperShot
     {
         public readonly List<OcrTextLine> Lines = new List<OcrTextLine>();
         public string Engines = "";
+        public bool Translated;     // made by Translator.LayOut: one span per line, the font may shrink more to fit
 
         private List<OcrSpan> flat;
         private List<int> lineOf;

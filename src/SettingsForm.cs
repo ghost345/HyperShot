@@ -25,12 +25,16 @@ namespace HyperShot
         private SToggle cbAutostart;
         private SCombo cbUiLang, cbTheme;
         private SCheck cbAsk;
-        private SField tbFolder, tbPattern, nuPen;
+        private SField tbFolder, nuPen;
+        private SCombo cbRedact, cbVQuality, cbTrProvider, cbTrTo;
+        private SField tbTrKey;
+        private readonly Dictionary<string, string> trKeys = new Dictionary<string, string>();
+        private string trShown;
         private SCombo cbLang;
         private SCheck rbAuto, rbPaddle, rbWindows, rbOnline;
         private SField tbOnlineKey;
         private SCheck cbTextKeep, cbUpscale, cbJoin;
-        private SField tbVFolder, tbVPattern, nuFps, nuCountdown;
+        private SField tbVFolder, nuFps, nuCountdown;
         private SCheck cbCursor, cbSysAudio, cbMic;
 
         /// <summary>
@@ -110,13 +114,15 @@ namespace HyperShot
             Section(L.T("Saving", "Сохранение"));
             cbAsk = Check(L.T("Ask where to save (otherwise save straight to the folder)", "Спрашивать, куда сохранять (иначе сразу в папку)"), settings.AskWhereToSave);
             tbFolder = FolderRow(L.T("Folder", "Папка"), settings.EffectiveSaveFolder);
-            tbPattern = new SField(S, settings.FileNamePattern, Px(ControlW));
-            Row(L.T("File name", "Имя файла"), tbPattern);
-            Note(L.T("{0:yyyy-MM-dd_HH-mm-ss} becomes the date and time.", "{0:yyyy-MM-dd_HH-mm-ss} заменяется датой и временем."));
             Section(L.T("Drawing", "Рисование"));
             nuPen = new SField(S, settings.PenWidth.ToString(), Px(80));
             Row(L.T("Line thickness, px", "Толщина линии, px"), nuPen);
             Note(L.T("0 — chosen from the monitor scale.", "0 — по масштабу монитора."));
+            cbRedact = new SCombo(S, Px(ControlW));
+            foreach (RedactEffect e in RedactShape.All) cbRedact.Add(e.ToString().ToLowerInvariant(), RedactShape.Name(e));
+            cbRedact.Select(RedactShape.Parse(settings.RedactEffect).ToString().ToLowerInvariant());
+            Row(L.T("Hide effect", "Эффект скрытия"), cbRedact);
+            Note(L.T("Hide tool (B). The mouse wheel switches the effect while drawing.", "Инструмент «Скрыть» (B). Колесо мыши меняет эффект прямо при рисовании."));
 
             // ---- recognition
             NewPage();
@@ -141,6 +147,35 @@ namespace HyperShot
             Row(L.T("API key", "Ключ API"), tbOnlineKey);
             Note0(L.T("Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.",
                 "Читает и рукописный текст. Выделенная область отправляется в Google; при ошибке работает офлайн-движок. Ключ хранится в settings.ini."), Left0);
+            Section(L.T("Translation", "Перевод"));
+            cbTrProvider = new SCombo(S, Px(ControlW));
+            foreach (string p in Translator.Providers) cbTrProvider.Add(p, Translator.ProviderName(p));
+            cbTrProvider.Select((settings.TranslateProvider ?? "off").ToLowerInvariant());
+            if (cbTrProvider.Value == null) cbTrProvider.Select("off");
+            Row(L.T("Service", "Сервис"), cbTrProvider);
+            trKeys["google"] = settings.GoogleTranslateKey;
+            trKeys["deepl"] = settings.DeepLKey;
+            trKeys["claude"] = settings.ClaudeKey;
+            trShown = cbTrProvider.Value;
+            tbTrKey = new SField(S, trShown != null && trKeys.ContainsKey(trShown) ? trKeys[trShown] : "", Px(ControlW));
+            tbTrKey.Box.UseSystemPasswordChar = true;
+            tbTrKey.Enabled = trKeys.ContainsKey(trShown ?? "");
+            Row(L.T("API key", "Ключ API"), tbTrKey);
+            cbTrProvider.SelectedChanged += delegate
+            {
+                if (trShown != null && trKeys.ContainsKey(trShown)) trKeys[trShown] = tbTrKey.Text.Trim();
+                trShown = cbTrProvider.Value;
+                tbTrKey.Enabled = trKeys.ContainsKey(trShown ?? "");
+                tbTrKey.Text = tbTrKey.Enabled ? trKeys[trShown] : "";
+            };
+            cbTrTo = new SCombo(S, Px(ControlW));
+            cbTrTo.Add("auto", L.T("Interface language", "Язык интерфейса"));
+            foreach (string[] l in Translator.Languages) cbTrTo.Add(l[0], L.Ru ? l[2] : l[1]);
+            cbTrTo.Select((settings.TranslateTo ?? "auto").ToLowerInvariant());
+            if (cbTrTo.Value == null) cbTrTo.Select("auto");
+            Row(L.T("Translate into", "Переводить на"), cbTrTo);
+            Note0(L.T("T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.",
+                "T в режиме текста (или меню языка) показывает перевод на месте текста и копирует его; ещё раз T — оригинал. В сервис отправляется только текст. Для Google пустой ключ = ключ Vision выше. Ключи хранятся в settings.ini."), Left0);
             Section(L.T("Behaviour", "Поведение"));
             cbTextKeep = Check(L.T("Show the text over the screenshot (", "Показывать текст поверх снимка (") + TrayApp.KeyName(settings.HotkeyText) + ")", settings.TextModeKeepOpen);
             cbUpscale = Check(L.T("Enlarge small text before recognition", "Увеличивать мелкий текст перед распознаванием"), settings.OcrUpscale);
@@ -150,9 +185,21 @@ namespace HyperShot
             NewPage();
             Section(L.T("File", "Файл"));
             tbVFolder = FolderRow(L.T("Folder", "Папка"), settings.EffectiveVideoFolder);
-            tbVPattern = new SField(S, settings.VideoFileNamePattern, Px(ControlW));
-            Row(L.T("File name", "Имя файла"), tbVPattern);
             Section(L.T("Recording", "Запись"));
+            cbVQuality = new SCombo(S, Px(ControlW));
+            cbVQuality.Add("0", L.T("Auto (≈ 6 Mbit/s at 1080p)", "Авто (≈ 6 Мбит/с при 1080p)"));
+            int[] rates = { 2, 4, 8, 12, 16, 25, 40 };
+            string[] hints = { L.T("small files", "маленькие файлы"), L.T("good", "хорошее"), L.T("high", "высокое"), "", L.T("very high", "очень высокое"), "", L.T("maximum", "максимальное") };
+            bool listed = settings.VideoBitrate == 0;
+            for (int i = 0; i < rates.Length; i++)
+            {
+                cbVQuality.Add(rates[i].ToString(), rates[i] + L.T(" Mbit/s", " Мбит/с") + (hints[i].Length > 0 ? " — " + hints[i] : ""));
+                listed |= rates[i] == settings.VideoBitrate;
+            }
+            if (!listed) cbVQuality.Add(settings.VideoBitrate.ToString(), settings.VideoBitrate + L.T(" Mbit/s", " Мбит/с"));
+            cbVQuality.Select(settings.VideoBitrate.ToString());
+            Row(L.T("Quality", "Качество"), cbVQuality);
+            Note(L.T("Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.", "Битрейт: минута при 8 Мбит/с ≈ 60 МБ."));
             nuFps = new SField(S, settings.VideoFps.ToString(), Px(80));
             Row(L.T("Frames per second", "Кадров в секунду"), nuFps);
             nuCountdown = new SField(S, settings.VideoCountdown.ToString(), Px(80));
@@ -459,8 +506,8 @@ namespace HyperShot
 
             settings.AskWhereToSave = cbAsk.Checked;
             settings.SaveFolder = SameAsDefault(tbFolder.Text.Trim(), System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "HyperShot"));
-            if (tbPattern.Text.Trim().Length > 0) settings.FileNamePattern = tbPattern.Text.Trim();
             settings.PenWidth = nuPen.IntValue(0, 60, settings.PenWidth);
+            settings.RedactEffect = cbRedact.Value ?? "blur";
 
             settings.OcrLanguage = cbLang.Value ?? "auto";
             settings.OcrEngines = rbOnline.Checked ? OnlineOcr.Mode : rbWindows.Checked ? "windows" : rbPaddle.Checked ? "paddle" : "auto";
@@ -468,9 +515,16 @@ namespace HyperShot
             settings.TextModeKeepOpen = cbTextKeep.Checked;
             settings.OcrUpscale = cbUpscale.Checked;
             settings.OcrJoinLines = cbJoin.Checked;
+            if (trShown != null && trKeys.ContainsKey(trShown)) trKeys[trShown] = tbTrKey.Text.Trim();
+            settings.TranslateProvider = cbTrProvider.Value ?? "off";
+            settings.TranslateTo = cbTrTo.Value ?? "auto";
+            settings.GoogleTranslateKey = trKeys["google"];
+            settings.DeepLKey = trKeys["deepl"];
+            settings.ClaudeKey = trKeys["claude"];
 
             settings.VideoFolder = SameAsDefault(tbVFolder.Text.Trim(), System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "HyperShot"));
-            if (tbVPattern.Text.Trim().Length > 0) settings.VideoFileNamePattern = tbVPattern.Text.Trim();
+            int vb;
+            if (int.TryParse(cbVQuality.Value ?? "0", out vb)) settings.VideoBitrate = Math.Max(0, Math.Min(100, vb));
             settings.VideoFps = nuFps.IntValue(5, 60, settings.VideoFps);
             settings.VideoCountdown = nuCountdown.IntValue(0, 10, settings.VideoCountdown);
             settings.VideoCursor = cbCursor.Checked;

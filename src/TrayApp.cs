@@ -75,6 +75,11 @@ namespace HyperShot
                 if (p == null) return;
                 try { Process.Start("explorer.exe", "/select,\"" + p + "\""); } catch (Exception) { }
             };
+            // settings.ini edited by hand (link in the settings window) is picked up within two seconds
+            settingsStamp = SettingsStamp();
+            settingsWatch.Interval = 2000;
+            settingsWatch.Tick += delegate { CheckSettingsFile(); };
+            settingsWatch.Start();
             tray.ContextMenuStrip = ThemedMenu.Create();
             tray.ContextMenuStrip.Opening += delegate { BuildMenu(); };
             BuildMenu();
@@ -513,15 +518,35 @@ namespace HyperShot
             auto.Click += delegate { SetAutostart(!IsAutostart()); };
             m.Items.Add(auto);
             m.Items.Add(L.T("Settings…", "Настройки…"), null, delegate { ShowSettings(); });
-            m.Items.Add(L.T("Reload settings", "Перечитать настройки"), null, delegate
+            m.Items.Add(L.T("How to use…", "Как пользоваться…"), null, delegate
             {
-                settings = Settings.Load();
-                SetTrayRecording(trayRecording);
-                if (!ReportHotkeys(RegisterHotkeys()))
-                    Balloon(L.T("Settings applied", "Настройки применены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText) + " / " + KeyName(settings.HotkeyVideo), ToolTipIcon.Info);
+                try { Help.Show(settings); }
+                catch (Exception ex) { Balloon(L.T("Could not open the help", "Не удалось открыть справку"), ex.Message, ToolTipIcon.Warning); }
             });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(L.T("Exit", "Выход"), null, delegate { ExitThread(); });
+        }
+
+        private readonly Timer settingsWatch = new Timer();
+        private DateTime settingsStamp;
+
+        private static DateTime SettingsStamp()
+        {
+            try { return File.Exists(Settings.FilePath) ? File.GetLastWriteTimeUtc(Settings.FilePath) : DateTime.MinValue; }
+            catch (Exception) { return DateTime.MinValue; }
+        }
+
+        private void CheckSettingsFile()
+        {
+            DateTime now = SettingsStamp();
+            if (now == settingsStamp) return;
+            if (overlay != null || (settingsForm != null && !settingsForm.IsDisposed)) return; // later, when nothing uses them
+            settingsStamp = now;
+            Settings fresh = Settings.Load();
+            bool keys = fresh.HotkeyCapture != settings.HotkeyCapture || fresh.HotkeyText != settings.HotkeyText || fresh.HotkeyVideo != settings.HotkeyVideo;
+            settings = fresh;
+            SetTrayRecording(trayRecording);
+            if (keys) ReportHotkeys(RegisterHotkeys());
         }
 
         private static void OpenFolder(string folder)
@@ -647,6 +672,7 @@ namespace HyperShot
 
         protected override void ExitThreadCore()
         {
+            settingsWatch.Stop();
             if (recording != null)
             {
                 RecordingSession r = recording;

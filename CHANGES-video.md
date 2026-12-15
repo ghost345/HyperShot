@@ -1,5 +1,17 @@
 # HyperShot: region video recording and later versions (14.12.2026)
 
+## Version 10 (15.12): hide tool, curves, translation
+- The cursor over the screenshot is a crosshair with a dark outline and a white core, so it can be seen on white and on black (it was the system cross, invisible on white).
+- Lines and arrows have a third circle in the middle: dragging it bends the line into a smooth curve (Shift bends it symmetrically). The arrowhead follows the direction of the curve.
+- **Hide** tool (**B**, button after Text): a rectangle that hides what is under it. Four effects: blur, pixelate, black bar, frosted glass. The mouse wheel switches the effect while the tool is active or on a selected area; the default is chosen in "Settings → Screenshots → Hide effect" (`RedactEffect`). The effect is applied to the real pixels, so the saved image does not contain the hidden text.
+- The highlighter always draws a straight stroke (Shift: 45° steps).
+- Settings: the "File name" rows are gone (the patterns stay in `settings.ini`); "Video → Quality" chooses the bitrate (auto or 2–40 Mbit/s, `VideoBitrate`).
+- **Translation** of recognised text with Google Translate, DeepL or Claude and your own key ("Settings → Recognition → Translation"). No new buttons: **T** in the text view, or "Translate" in the globe menu. The translation replaces the text in place and is copied; T again brings back the original. New file `src/Translate.cs`.
+- Tray: "Reload settings" is replaced by "How to use…", which opens a page with all the keys (`src/Help.cs`). `settings.ini` is re-read automatically when it changes.
+- Installer: asks for the language; the choice becomes the HyperShot interface language.
+- Checked on Linux: compilation, rendering (cursor shape, curved lines and arrows with the middle circle, all four hide effects, straight highlighter, settings pages in English and Russian, the help page), parsing sample Google/DeepL/Claude translation responses and laying a translation over the lines.
+- Not checked on Windows: all of it live, in particular the cursor (built with Win32 calls), real requests to the three translation services, the installer language page.
+
 ## Version 9 (15.12): region sizes, rotatable text
 - Region selection: **Shift** makes it square, **Ctrl** makes each side a multiple of 10, or a power of two when that is closer (254 → 256, 247 → 250, 1023 → 1024). Also works when resizing by a corner (by a side, Ctrl only); the keys can be pressed and released mid-drag. A hint is shown in the mode pill.
 - The Close button is red: a red cross, with a red fill on hover.

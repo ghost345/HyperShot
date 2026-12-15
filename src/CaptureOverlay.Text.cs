@@ -45,6 +45,9 @@ namespace HyperShot
         private bool showOriginal;
         private int ocrVersion;
         private string busyText;
+        private OcrDoc origDoc, transDoc;   // recognised text and its translation; doc is the one shown
+        private string transTarget;          // language of transDoc
+        private bool translating;
 
         private bool InTextView { get { return textState != TextState.None; } }
 
@@ -71,6 +74,7 @@ namespace HyperShot
             if (!hasSel || sel.Width < 3 || sel.Height < 3) return;
             if (textBox != null) CommitText();
             int version = ++ocrVersion;
+            translating = false;
             textArea = sel;
             textState = TextState.Busy;
             busyText = L.T("Recognising text…", "Распознаю текст…");
@@ -116,7 +120,8 @@ namespace HyperShot
                 return;
             }
 
-            doc = result;
+            doc = origDoc = result;
+            transDoc = null;
             BuildTextViews();
             textState = TextState.Ready;
             selA = selB = -1;
@@ -154,7 +159,8 @@ namespace HyperShot
             ocrVersion++;
             textState = TextState.None;
             ClearTextViews();
-            doc = null;
+            doc = origDoc = transDoc = null;
+            translating = false;
             textMode = false;
             showOriginal = origLatched = spaceHeld = false;
             Cursor = Cursors.Default;
@@ -199,12 +205,27 @@ namespace HyperShot
                             LineMetrics(ln, h0, capRatio, xRatio, out baselines[li], out sizes[li]);
                         // Segoe UI is usually wider than the font on the screen. Squeezing the letters sideways made the
                         // text look condensed, so instead the whole line gets a smaller size with normal proportions.
-                        sizes[li] *= WidthFit(mg, ff, ln, sizes[li]);
+                        if (!doc.Translated) sizes[li] *= WidthFit(mg, ff, ln, sizes[li], 0.72f);
                         allSizes.Add(sizes[li]);
                     }
                     float common = allSizes.Count > 0 ? Median(new List<float>(allSizes)) : 0;
                     for (int li = 0; li < sizes.Length; li++)
                         if (common > 0 && Math.Abs(sizes[li] / common - 1f) < 0.3f) sizes[li] = common;
+                    if (doc.Translated)
+                    {
+                        // a translation is often longer than the original: shrink each paragraph evenly until it fits
+                        for (int li = 0; li < sizes.Length; li++)
+                            sizes[li] *= WidthFit(mg, ff, doc.Lines[li], sizes[li], 0.4f);
+                        int start = 0;
+                        for (int li = 1; li <= sizes.Length; li++)
+                        {
+                            if (li < sizes.Length && !doc.Lines[li].ParagraphBefore) continue;
+                            float min = float.MaxValue;
+                            for (int k = start; k < li; k++) min = Math.Min(min, sizes[k]);
+                            for (int k = start; k < li; k++) sizes[k] = min;
+                            start = li;
+                        }
+                    }
 
                     for (int li = 0; li < doc.Lines.Count; li++)
                     {
@@ -249,7 +270,7 @@ namespace HyperShot
         /// <summary>
         /// Factor (0.72..1) by which the font size must shrink for the line's words to fit their boxes at normal width.
         /// </summary>
-        private static float WidthFit(Graphics mg, FontFamily ff, OcrTextLine line, float fontPx)
+        private static float WidthFit(Graphics mg, FontFamily ff, OcrTextLine line, float fontPx, float minFactor)
         {
             float boxes = 0, natural = 0;
             using (Font f = new Font(ff, Math.Max(4f, fontPx), FontStyle.Regular, GraphicsUnit.Pixel))
@@ -261,7 +282,7 @@ namespace HyperShot
                 }
             if (natural < 1 || boxes < 1) return 1f;
             float k = boxes * 0.97f / natural;
-            return Math.Max(0.72f, Math.Min(1f, k));
+            return Math.Max(minFactor, Math.Min(1f, k));
         }
 
         private const string TallChars = "bdfhklt0123456789бйё";
@@ -710,6 +731,9 @@ namespace HyperShot
                 case Keys.L:
                     ShowLanguageMenu();
                     return true;
+                case Keys.T:
+                    ToggleTranslation();
+                    return true;
             }
             return false;
         }
@@ -752,6 +776,14 @@ namespace HyperShot
             ContextMenuStrip menu = ThemedMenu.Create();
             AddLangItem(menu, "auto", OcrService.AutoLabel());
             foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) AddLangItem(menu, l.Tag, l.Name);
+            menu.Items.Add(new ToolStripSeparator());
+            ToolStripMenuItem tr = new ToolStripMenuItem(Translator.Enabled(settings)
+                ? L.T("Translate into ", "Перевести на ") + Translator.LanguageName(Translator.Target(settings)).ToLower() + " (" + Translator.ProviderName(settings.TranslateProvider) + ")"
+                : L.T("Translate…", "Перевести…"));
+            tr.ShortcutKeyDisplayString = "T";
+            tr.Checked = doc != null && doc.Translated;
+            tr.Click += delegate { ToggleTranslation(); };
+            menu.Items.Add(tr);
             menu.Closed += delegate { BeginInvoke(new MethodInvoker(menu.Dispose)); };
             Rectangle br;
             Point at = buttons.TryGetValue(Btn.TLang, out br) ? new Point(br.Left, actionsPanel.Bottom + (int)(6 * S)) : mouse;
@@ -769,6 +801,63 @@ namespace HyperShot
                 StartOcr();
             };
             menu.Items.Add(it);
+        }
+    
+        // ------------------------------------------------------------------ translation
+
+        /// <summary>T: shows the translation of the recognised text (made once, then cached) or goes back to the original.</summary>
+        private async void ToggleTranslation()
+        {
+            if (textState != TextState.Ready || origDoc == null || translating) return;
+            if (doc != null && doc.Translated) { ShowDoc(origDoc, L.T("Original text · copied", "Исходный текст · скопирован")); return; }
+            if (!Translator.Enabled(settings))
+            {
+                Flash(L.T("Translation is off · turn it on in Settings → Recognition", "Перевод выключен · включите в Настройках → Распознавание"));
+                return;
+            }
+            string target = Translator.Target(settings);
+            if (transDoc != null && transTarget == target) { ShowDoc(transDoc, null); return; }
+            List<string> texts = new List<string>();
+            List<int[]> paras = Translator.Paragraphs(origDoc, texts);
+            if (texts.Count == 0) return;
+
+            int version = ocrVersion;
+            translating = true;
+            textState = TextState.Busy;
+            busyText = L.T("Translating…", "Перевожу…");
+            Cursor = Cursors.AppStarting;
+            InvalidateAll();
+            StartSpinner();
+            string[] result = null;
+            string error = null;
+            try { result = await Translator.TranslateAsync(settings, texts.ToArray()); }
+            catch (Exception ex) { error = ex.Message; }
+            if (IsDisposed || version != ocrVersion) return;
+            translating = false;
+            textState = TextState.Ready;
+            Cursor = Cursors.Default;
+            if (error != null)
+            {
+                InvalidateAll();
+                Flash(L.T("Translation failed: ", "Перевод не удался: ") + Preview(error));
+                return;
+            }
+            transDoc = Translator.LayOut(origDoc, paras, result);
+            transTarget = target;
+            ShowDoc(transDoc, null);
+        }
+
+        private void ShowDoc(OcrDoc d, string flash)
+        {
+            doc = d;
+            selA = selB = -1;
+            BuildTextViews();
+            LayoutToolbars();
+            InvalidateAll();
+            string all = doc.Text;
+            TrayApp.SetClipboardText(settings.OcrJoinLines ? OcrDoc.JoinLines(all) : all);
+            Flash(flash ?? (L.T("Translation (", "Перевод (") + Translator.ProviderName(settings.TranslateProvider)
+                + L.T(") copied · T — original", ") скопирован · T — оригинал")));
         }
     }
 }

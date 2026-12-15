@@ -37,7 +37,8 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-ShowLanguageDialog=auto
+; Ask for the language at start; the choice also becomes the interface language of HyperShot.
+ShowLanguageDialog=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -102,4 +103,41 @@ begin
     if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}', v) then
       if Pos(Lowercase(ExpandConstant('{app}')), Lowercase(v)) > 0 then
         RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
+end;
+
+// The language chosen in the installer becomes HyperShot's interface language (UiLanguage in settings.ini).
+procedure SetUiLanguage();
+var
+  path, lang: String;
+  lines: TArrayOfString;
+  i, n: Integer;
+  found: Boolean;
+begin
+  if ActiveLanguage() = 'russian' then lang := 'ru' else lang := 'en';
+  path := ExpandConstant('{userappdata}\HyperShot\settings.ini');
+  ForceDirectories(ExtractFileDir(path));
+  found := False;
+  if LoadStringsFromFile(path, lines) then
+  begin
+    n := GetArrayLength(lines);
+    for i := 0 to n - 1 do
+      if Pos('uilanguage=', Lowercase(Trim(lines[i]))) = 1 then
+      begin
+        lines[i] := 'UiLanguage=' + lang;
+        found := True;
+      end;
+  end
+  else
+    n := 0;
+  if not found then
+  begin
+    SetArrayLength(lines, n + 1);
+    lines[n] := 'UiLanguage=' + lang;
+  end;
+  SaveStringsToUTF8File(path, lines, False);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then SetUiLanguage();
 end;

@@ -65,6 +65,7 @@ namespace HyperShot
             Current = State.Recording;
             frame.SetRecording(true);
             recorder = new ScreenRecorder(Region, FilePath, settings.VideoFps, settings.VideoCursor, settings.VideoSystemAudio, settings.VideoMicrophone);
+            recorder.BitrateMbps = settings.VideoBitrate;
             recorder.Finished += OnRecorderFinished;
             recorder.Start();
             timer.Start();
