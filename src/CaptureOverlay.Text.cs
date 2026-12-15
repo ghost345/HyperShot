@@ -60,7 +60,7 @@ namespace HyperShot
             textState = TextState.Ready;
             selA = a;
             selB = b;
-            showOriginal = original;
+            showOriginal = origLatched = original;
             LayoutToolbars();
         }
 
@@ -156,7 +156,7 @@ namespace HyperShot
             ClearTextViews();
             doc = null;
             textMode = false;
-            showOriginal = false;
+            showOriginal = origLatched = spaceHeld = false;
             Cursor = Cursors.Default;
             InvalidateAll();
         }
@@ -692,7 +692,14 @@ namespace HyperShot
                     if (spanViews.Count > 0) { selA = 0; selB = spanViews.Count - 1; TextSelChanged(); CopyTextSelection(); }
                     return true;
                 case Keys.Space:
-                    if (!showOriginal) { showOriginal = true; Invalidate(textArea); InvalidateDecor(); }
+                    // held Space shows the other view: the original over the text, or the text when «Show original» is on
+                    if (!spaceHeld)
+                    {
+                        spaceHeld = true;
+                        showOriginal = !origLatched;
+                        Invalidate(textArea);
+                        InvalidateDecor();
+                    }
                     return true;
                 case Keys.Back:
                     ExitTextView();
@@ -710,20 +717,22 @@ namespace HyperShot
         protected override void OnKeyUp(KeyEventArgs e)
         {
             base.OnKeyUp(e);
-            if (e.KeyCode == Keys.Space && InTextView && showOriginal && !origLatched)
+            if (e.KeyCode == Keys.Space && InTextView && spaceHeld)
             {
-                showOriginal = false;
+                spaceHeld = false;
+                showOriginal = origLatched;
                 Invalidate(textArea);
                 InvalidateDecor();
             }
         }
 
-        private bool origLatched;
+        private bool origLatched;   // «Show original» button is on
+        private bool spaceHeld;
 
         private void ToggleOriginal()
         {
-            origLatched = !showOriginal;
-            showOriginal = !showOriginal;
+            origLatched = !origLatched;
+            showOriginal = spaceHeld ? !origLatched : origLatched;
             Invalidate(textArea);
             InvalidateDecor();
         }

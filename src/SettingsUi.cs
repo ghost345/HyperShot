@@ -276,6 +276,16 @@ namespace HyperShot
 
         public readonly List<Item> Items = new List<Item>();
         public int SelectedIndex = -1;
+        /// <summary>Raised when the user picks another item.</summary>
+        public event EventHandler SelectedChanged;
+
+        private void Pick(int i)
+        {
+            if (i == SelectedIndex) return;
+            SelectedIndex = i;
+            Invalidate();
+            if (SelectedChanged != null) SelectedChanged(this, EventArgs.Empty);
+        }
         public string Value { get { return SelectedIndex >= 0 && SelectedIndex < Items.Count ? Items[SelectedIndex].Value : null; } }
 
         public SCombo(float scale, int width) : base(scale)
@@ -310,8 +320,8 @@ namespace HyperShot
         {
             base.OnKeyDown(e);
             if (e.KeyCode == Keys.Space || (e.KeyCode == Keys.Down && e.Alt)) Open();
-            else if (e.KeyCode == Keys.Down && SelectedIndex < Items.Count - 1) { SelectedIndex++; Invalidate(); }
-            else if (e.KeyCode == Keys.Up && SelectedIndex > 0) { SelectedIndex--; Invalidate(); }
+            else if (e.KeyCode == Keys.Down && SelectedIndex < Items.Count - 1) Pick(SelectedIndex + 1);
+            else if (e.KeyCode == Keys.Up && SelectedIndex > 0) Pick(SelectedIndex - 1);
         }
 
         private void Open()
@@ -322,7 +332,7 @@ namespace HyperShot
                 int idx = i;
                 ToolStripMenuItem it = new ToolStripMenuItem(Items[i].Text);
                 it.Checked = i == SelectedIndex;
-                it.Click += delegate { SelectedIndex = idx; Invalidate(); };
+                it.Click += delegate { Pick(idx); };
                 m.Items.Add(it);
             }
             m.MinimumSize = new Size(Width, 0);

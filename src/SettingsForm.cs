@@ -31,6 +31,14 @@ namespace HyperShot
         private SField tbVFolder, tbVPattern, nuFps, nuCountdown;
         private SCheck cbCursor, cbSysAudio, cbMic;
 
+        /// <summary>
+        /// The language or theme was changed: the settings are already saved and the caller opens the window again
+        /// at <see cref="Page"/>, so the change shows at once.
+        /// </summary>
+        public bool Reopen;
+        public int Page { get { return nav.Selected; } }
+        private readonly SNav nav;
+
         /// <summary>Autostart value chosen in the window (applied by the caller).</summary>
         public bool Autostart { get { return cbAutostart.Checked; } }
 
@@ -39,7 +47,9 @@ namespace HyperShot
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-        public SettingsForm(Settings settings, bool autostart)
+        public SettingsForm(Settings settings, bool autostart) : this(settings, autostart, 0, Point.Empty) { }
+
+        public SettingsForm(Settings settings, bool autostart, int startPage, Point location)
         {
             this.settings = settings;
             S = Native.ScaleAt(Cursor.Position);
@@ -59,7 +69,7 @@ namespace HyperShot
             ForeColor = t.Text;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
-            SNav nav = new SNav(S);
+            nav = new SNav(S);
             nav.Dock = DockStyle.Left;
             nav.Width = Px(160);
             nav.Add("capture", L.T("General", "Основные"));
@@ -82,12 +92,14 @@ namespace HyperShot
             cbUiLang.Add("en", "English");
             cbUiLang.Add("ru", "Русский");
             cbUiLang.Select(settings.UiLanguage);
+            cbUiLang.SelectedChanged += delegate { ApplyNow(); };
             Row(L.T("Language", "Язык"), cbUiLang);
             cbTheme = new SCombo(S, Px(ControlW));
             cbTheme.Add("system", L.T("System", "Как в Windows"));
             cbTheme.Add("dark", L.T("Dark", "Тёмная"));
             cbTheme.Add("light", L.T("Light", "Светлая"));
             cbTheme.Select(settings.Theme);
+            cbTheme.SelectedChanged += delegate { ApplyNow(); };
             Row(L.T("Theme", "Тема"), cbTheme);
             cbAutostart = new SToggle(S, autostart);
             Row(L.T("Start with Windows", "Запускать с Windows"), cbAutostart);
@@ -180,9 +192,19 @@ namespace HyperShot
             Controls.Add(nav);
             Controls.Add(footer);
             nav.SelectedChanged += ShowPage;
-            ShowPage(0);
+            if (startPage > 0 && startPage < pages.Count) nav.Selected = startPage; else ShowPage(0);
+            if (!location.IsEmpty) { StartPosition = FormStartPosition.Manual; Location = location; }
             KeyPreview = true;
             ActiveControl = nav;
+        }
+
+        /// <summary>Language and theme apply at once: save everything and let the caller reopen the window.</summary>
+        private void ApplyNow()
+        {
+            if (!Apply()) return;
+            Reopen = true;
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private void ShowPage(int i)

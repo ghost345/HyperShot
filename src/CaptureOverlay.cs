@@ -334,8 +334,13 @@ namespace HyperShot
             if (InTextView || textMode)
             {
                 blue = true;
+                string space = " [" + L.T("Space", "Пробел") + "] ";
                 if (textState == TextState.Ready && showOriginal)
-                    return "{icon:original} **" + L.T("Original", "Оригинал") + "** | " + L.T("Release", "Отпустите") + " [" + L.T("Space", "Пробел") + "] " + L.T("— back to text", "— вернуться к тексту");
+                    return "{icon:original} **" + L.T("Original", "Оригинал") + "** | "
+                        + (spaceHeld ? L.T("Release", "Отпустите") + space + L.T("— back to text", "— вернуться к тексту")
+                                     : L.T("Hold", "Удерживайте") + space + L.T("— show text", "— показать текст"));
+                if (textState == TextState.Ready && spaceHeld && origLatched)
+                    return "{icon:ocr} **" + L.T("Text", "Текст") + "** | " + L.T("Release", "Отпустите") + space + L.T("— back to original", "— вернуться к оригиналу");
                 if (textState == TextState.Ready && doc != null)
                     return "{icon:ocr} **" + L.T("Text", "Текст") + "** | "
                         + L.T(doc.Lines.Count + (doc.Lines.Count == 1 ? " line recognised" : " lines recognised"), "Распознано строк: " + doc.Lines.Count)
@@ -520,6 +525,51 @@ namespace HyperShot
             }
         }
 
+        /// <summary>
+        /// Chooses positions for the vertical tools panel and the horizontal actions panel: preferred is tools to the
+        /// right of the selection and actions under it, right aligned; otherwise the first combination that keeps both
+        /// on the monitor without touching each other.
+        /// </summary>
+        private void PlacePanels(Rectangle mon, int tw, int th, int aw, int ah, out Rectangle tools, out Rectangle acts)
+        {
+            int gap = PanelGap;
+            Rectangle inner = Rectangle.Inflate(mon, -gap, -gap);
+            int[] txs = { sel.Right + gap, sel.Left - gap - tw, sel.Right - tw - gap, sel.Left + gap };
+            int[] tys = { Clamp(sel.Top, inner.Top, inner.Bottom - th), Clamp(sel.Bottom - th, inner.Top, inner.Bottom - th), inner.Top, inner.Bottom - th };
+            int[] ays = { sel.Bottom + gap, sel.Top - gap - ah, sel.Bottom - ah - gap, sel.Top + gap };
+            Rectangle fallbackT = Rectangle.Empty, fallbackA = Rectangle.Empty;
+            foreach (int ty in tys)
+                foreach (int tx in txs)
+                {
+                    Rectangle t = new Rectangle(tx, ty, tw, th);
+                    if (!inner.Contains(t)) continue;
+                    if (fallbackT.IsEmpty) fallbackT = t;
+                    foreach (int ay in ays)
+                    {
+                        if (ay < inner.Top || ay + ah > inner.Bottom) continue;
+                        int[] axs = { sel.Right - aw, t.Left - gap - aw, t.Right + gap, sel.Left };
+                        foreach (int ax0 in axs)
+                        {
+                            int ax = Clamp(ax0, inner.Left, inner.Right - aw);
+                            Rectangle a = new Rectangle(ax, ay, aw, ah);
+                            if (fallbackA.IsEmpty) fallbackA = a;
+                            if (Rectangle.Inflate(t, gap / 2, gap / 2).IntersectsWith(a)) continue;
+                            tools = t;
+                            acts = a;
+                            return;
+                        }
+                    }
+                }
+            // tiny monitor or huge panels: keep the old behaviour
+            tools = fallbackT.IsEmpty ? new Rectangle(Clamp(sel.Right + gap, inner.Left, inner.Right - tw), inner.Top, tw, th) : fallbackT;
+            acts = fallbackA.IsEmpty ? PlaceUnder(aw, tools) : fallbackA;
+        }
+
+        private static int Clamp(int v, int lo, int hi)
+        {
+            return hi < lo ? lo : Math.Max(lo, Math.Min(v, hi));
+        }
+
         /// <summary>Places a horizontal panel under the selection (right aligned), or above, or inside.</summary>
         private Rectangle PlaceUnder(int aw, Rectangle avoid)
         {
@@ -562,11 +612,14 @@ namespace HyperShot
                 if (ToolButtons[i] == Btn.None) th += SepSpan;
                 else { if (i > 0 && ToolButtons[i - 1] != Btn.None) th += BtnGap; th += b; }
             }
-            int tx = sel.Right + gap;
-            if (tx + tw > mon.Right) tx = sel.Left - gap - tw;
-            if (tx < mon.Left) tx = sel.Right - tw - gap;
-            int ty = Math.Max(mon.Top + gap, Math.Min(sel.Top, mon.Bottom - th - gap));
-            toolsPanel = new Rectangle(tx, ty, tw, th);
+            // both panels are placed together, so they never overlap (near monitor edges and in corners
+            // the vertical panel may move inside the selection and the row above it or to the side)
+            int aw = RowWidth(ActionButtons), ah = b + pad * 2;
+            Rectangle tools, acts;
+            PlacePanels(mon, tw, th, aw, ah, out tools, out acts);
+            toolsPanel = tools;
+            actionsPanel = acts;
+            int tx = tools.X, ty = tools.Y;
             int y = ty + pad, line = Math.Max(1, (int)Math.Floor(S)), m = (int)Math.Round(3 * S), sl = (int)Math.Round(20 * S);
             for (int i = 0; i < ToolButtons.Length; i++)
             {
@@ -581,8 +634,6 @@ namespace HyperShot
                 y += b;
             }
 
-            // horizontal actions panel
-            actionsPanel = PlaceUnder(RowWidth(ActionButtons), toolsPanel);
             PlaceRow(ActionButtons, actionsPanel.X, actionsPanel.Y);
 
             if (paletteOpen)
@@ -657,7 +708,7 @@ namespace HyperShot
         private bool IsActive(Btn btn)
         {
             return (ToolOf(btn) != Tool.None && ToolOf(btn) == tool)
-                || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal)
+                || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && origLatched)
                 || (btn == Btn.Sound && settings.VideoSystemAudio) || (btn == Btn.Mic && settings.VideoMicrophone);
         }
 
@@ -682,18 +733,17 @@ namespace HyperShot
                 {
                     Rectangle sr = swatches[i];
                     bool selected = Palette[i].ToArgb() == color.ToArgb();
+                    // rounded squares: a red circle read as a Record button
+                    float rad = 4 * S;
                     if (selected)
                     {
-                        RectangleF ring = RectangleF.Inflate(sr, 4 * S, 4 * S);
-                        using (SolidBrush rb = new SolidBrush(t.PaletteRing)) g.FillEllipse(rb, ring);
-                        using (SolidBrush pb = new SolidBrush(t.PanelOpaque)) g.FillEllipse(pb, RectangleF.Inflate(sr, 2 * S, 2 * S));
+                        Ui.Fill(g, RectangleF.Inflate(sr, 4 * S, 4 * S), rad + 4 * S, t.PaletteRing);
+                        Ui.Fill(g, RectangleF.Inflate(sr, 2 * S, 2 * S), rad + 2 * S, t.PanelOpaque);
                     }
-                    using (SolidBrush b = new SolidBrush(Palette[i]))
-                        g.FillEllipse(b, sr);
+                    Ui.Fill(g, sr, rad, Palette[i]);
                     int argb = Palette[i].ToArgb();
                     if (argb == Color.White.ToArgb() || argb == Color.FromArgb(20, 20, 20).ToArgb())
-                        using (Pen p = new Pen(argb == Color.White.ToArgb() ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(64, 255, 255, 255), 1f))
-                            g.DrawEllipse(p, RectangleF.Inflate(sr, -0.5f, -0.5f));
+                        Ui.Stroke(g, sr, rad, argb == Color.White.ToArgb() ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(64, 255, 255, 255), 1f);
                 }
             }
         }
@@ -1243,7 +1293,11 @@ namespace HyperShot
                     break;
                 case Keys.Control | Keys.T: DoOcr(); return true;
                 case Keys.Control | Keys.F: ShowSearchMenu(); return true;
-                case Keys.Enter: DoCopy(); return true;
+                case Keys.Enter:
+                    // like Esc, Enter first confirms the shape being edited; with nothing selected it copies
+                    if (selShape != null) { SelectShape(null); return true; }
+                    DoCopy();
+                    return true;
                 case Keys.P: ClickButton(Btn.Pen); return true;
                 case Keys.L: ClickButton(Btn.Line); return true;
                 case Keys.A: ClickButton(Btn.Arrow); return true;

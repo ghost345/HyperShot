@@ -550,15 +550,29 @@ namespace HyperShot
             Native.UnregisterHotKey(hotkeys.Handle, HotkeyTextId);
             Native.UnregisterHotKey(hotkeys.Handle, HotkeyVideoId);
             bool wasAuto = IsAutostart();
-            using (settingsForm = new SettingsForm(settings, wasAuto))
+            bool ok = false;
+            int page = 0;
+            Point at = Point.Empty;
+            while (true)
             {
-                bool ok = settingsForm.ShowDialog() == DialogResult.OK;
-                if (ok && settingsForm.Autostart != wasAuto) SetAutostart(settingsForm.Autostart);
-                if (ok) SetTrayRecording(trayRecording); // theme may have changed
-                if (!ReportHotkeys(RegisterHotkeys()) && ok)
-                    Balloon(L.T("Settings saved", "Настройки сохранены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText)
-                        + (settings.HotkeyVideo.Length > 0 ? " / " + KeyName(settings.HotkeyVideo) : ""), ToolTipIcon.Info);
+                // a language or theme change closes the window with Reopen: open it again, redrawn, at the same place
+                using (settingsForm = new SettingsForm(settings, wasAuto, page, at))
+                {
+                    ok |= settingsForm.ShowDialog() == DialogResult.OK;
+                    if (settingsForm.DialogResult == DialogResult.OK && settingsForm.Autostart != wasAuto)
+                    {
+                        SetAutostart(settingsForm.Autostart);
+                        wasAuto = settingsForm.Autostart;
+                    }
+                    if (!settingsForm.Reopen) break;
+                    page = settingsForm.Page;
+                    at = settingsForm.Location;
+                }
             }
+            if (ok) SetTrayRecording(trayRecording); // theme may have changed
+            if (!ReportHotkeys(RegisterHotkeys()) && ok)
+                Balloon(L.T("Settings saved", "Настройки сохранены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText)
+                    + (settings.HotkeyVideo.Length > 0 ? " / " + KeyName(settings.HotkeyVideo) : ""), ToolTipIcon.Info);
             settingsForm = null;
         }
 
