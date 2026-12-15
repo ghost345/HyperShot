@@ -131,15 +131,16 @@ namespace HyperShot
                 // sound: each source is optional, a failure only becomes a warning
                 if (SystemAudio) OpenSource(sources, true);
                 if (Microphone) OpenSource(sources, false);
-                if (sources.Count > 0)
+                // The file always gets a sound track, silent when no sound is recorded: Telegram and some other apps
+                // show an MP4 without sound as a GIF animation (looped, muted, no player controls).
+                bool audio = true;
+                try { writer = new MfWriter(FilePath, ow, oh, Fps, true, BitrateMbps); }
+                catch (AudioSetupException ex)
                 {
-                    try { writer = new MfWriter(FilePath, ow, oh, Fps, true, BitrateMbps); }
-                    catch (AudioSetupException ex)
-                    {
-                        Warnings.Add(L.T("AAC encoder (", "кодировщик AAC (") + ex.Message + ")");
-                        foreach (WasapiSource ws in sources) ws.Dispose();
-                        sources.Clear();
-                    }
+                    if (sources.Count > 0) Warnings.Add(L.T("AAC encoder (", "кодировщик AAC (") + ex.Message + ")");
+                    foreach (WasapiSource ws in sources) ws.Dispose();
+                    sources.Clear();
+                    audio = false;
                 }
                 if (writer == null) writer = new MfWriter(FilePath, ow, oh, Fps, false, BitrateMbps);
                 AudioMixer mixer = new AudioMixer(Math.Max(1, sources.Count), AudioLag, AudioLag * 3, AudioLag / 2);
@@ -151,7 +152,7 @@ namespace HyperShot
                 lock (clockLock) clock.Start();
                 while (!stopRequested)
                 {
-                    if (sources.Count > 0) PumpAudio(sources, mixer, writer, ref audioWritten, false);
+                    if (audio) PumpAudio(sources, mixer, writer, ref audioWritten, false);
                     if (Paused) { Thread.Sleep(15); continue; }
                     long t = RecordedTime();
                     if (t < next)
@@ -166,7 +167,7 @@ namespace HyperShot
                     // if capture or encoding is slower than the frame rate, skip the missed slots
                     next = Math.Max(next + frame, t + frame / 2);
                 }
-                if (sources.Count > 0) PumpAudio(sources, mixer, writer, ref audioWritten, true);
+                if (audio) PumpAudio(sources, mixer, writer, ref audioWritten, true);
                 writer.Finish(); // writes the MP4 index (moov)
             }
             catch (Exception ex)

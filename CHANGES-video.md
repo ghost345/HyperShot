@@ -1,5 +1,9 @@
 # HyperShot: region video recording and later versions (14.12.2026)
 
+## Version 12 (15.12): videos are not GIFs in Telegram
+- Every recording now has a sound track; when sound is off it is silent. Telegram (and some other apps) treat an MP4 without sound as a GIF animation: looped, muted, without player controls.
+- Checked on Linux: compilation. Not checked on Windows: a recording with sound off, uploaded to Telegram.
+
 ## Version 11 (15.12): fixes after version 10
 - Curved arrows no longer fall apart: the arrowhead follows the last stretch of the drawn curve, and the middle circle stays within the middle half of the line, so the curve cannot hook back past its end.
 - Text rotates around its centre (it rotated around the first letter). While typing a rotated label, its start stays in place.
