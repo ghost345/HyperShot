@@ -1,7 +1,5 @@
 # HyperShot
 
-> The interface is in English by default. For Russian: tray menu → Settings… → General → Language → Русский.
-
 LightShot-style screenshots with **offline text recognition** (PaddleOCR and the built-in Windows 10/11 engine `Windows.Media.Ocr`), reverse image search and region video recording.
 
 ## Install
