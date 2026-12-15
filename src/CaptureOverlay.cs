@@ -71,7 +71,7 @@ namespace HyperShot
         private bool textMode;
         private bool videoMode;                     // selection for a screen recording
 
-        /// <summary>Set before Show(): the selection is for a video, the toolbar is only «Запись».</summary>
+        /// <summary>Set before Show(): the selection is for a video, the toolbar is only "Record".</summary>
         public bool VideoMode { get { return videoMode; } set { videoMode = value; } }
 
         private Rectangle sel = Rectangle.Empty;

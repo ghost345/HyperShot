@@ -1,148 +1,149 @@
 # HyperShot
 
-> Интерфейс по умолчанию на английском. Русский: меню трея → Settings… → General → Interface language → Русский.
+> The interface is in English by default. For Russian: tray menu → Settings… → General → Language → Русский.
 
-Снимки экрана в стиле LightShot с **офлайн-распознаванием текста** (встроенный движок Windows 10/11 `Windows.Media.Ocr`) и поиском по картинке.
+LightShot-style screenshots with **offline text recognition** (PaddleOCR and the built-in Windows 10/11 engine `Windows.Media.Ocr`), reverse image search and region video recording.
 
-## Сборка (один раз, ~5 секунд)
+## Build (once, about 5 seconds)
 
-1. Распакуй архив в постоянную папку, например `C:\Tools\HyperShot`.
-2. Запусти `build.bat`. Он соберёт `HyperShot.exe` компилятором, который уже есть в Windows (.NET Framework 4.x), ничего ставить не нужно, и сразу запустит программу.
-3. Если сборка упала, пришли `build.log`.
+1. Unpack the archive into a permanent folder, for example `C:\Tools\HyperShot`.
+2. Run `build.bat`. It builds `HyperShot.exe` with the compiler that already ships with Windows (.NET Framework 4.x), so nothing needs to be installed, and starts the program.
+3. If the build fails, look at `build.log`.
 
-Дальше запускаешь просто `HyperShot.exe`. Автозапуск включается в меню трея.
+After that, just run `HyperShot.exe`. Autostart can be turned on in the tray menu.
 
-## Горячие клавиши
+## Hotkeys
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| **PrtScr** | Снимок области с панелью инструментов |
-| **Ctrl+PrtScr** | Выделил → текст распознан, скопирован целиком и показан прямо поверх снимка |
-| **Shift+PrtScr** | Запись видео области (повторное нажатие — стоп) |
-| ЛКМ по значку в трее | Снимок области |
+| **PrtScr** | Capture a region with the toolbar |
+| **Ctrl+PrtScr** | Select → the text is recognised, copied in full and shown right over the screenshot |
+| **Shift+PrtScr** | Record a video of a region (press again to stop) |
+| Left click on the tray icon | Capture a region |
 
-В режиме снимка:
+In screenshot mode:
 
 | | |
 |---|---|
-| **Ctrl+T** / кнопка «Текст» | Распознать текст: он появится поверх снимка и сразу скопируется |
-| **Ctrl+F** / лупа | Найти картинку: Google Lens, Яндекс, Bing, TinEye |
-| **Ctrl+C**, **Enter**, двойной клик | Копировать картинку |
-| **Ctrl+S** | Сохранить (PNG / JPG / BMP) |
-| **Ctrl+R** / кнопка-камера | Записать видео выделенной области |
-| **P L A R E M T** | Перо, линия, стрелка, прямоугольник, эллипс, маркер, текст |
-| **C** | Цвет |
-| Колесо мыши | Толщина / размер текста |
-| **Shift** при рисовании | Линия/стрелка с шагом 45°, квадрат, круг; перо и маркер — ровная горизонталь или вертикаль от точки, где нажат Shift |
-| **Ctrl+Z** | Отменить |
-| **Esc** / ПКМ | Снять инструмент / закрыть |
+| **Ctrl+T** / "Text" button | Recognise text: it appears over the screenshot and is copied at once |
+| **Ctrl+F** / magnifier | Search by image: Google Lens, Yandex, Bing, TinEye |
+| **Ctrl+C**, **Enter**, double click | Copy the image |
+| **Ctrl+S** | Save (PNG / JPG / BMP) |
+| **Ctrl+R** / camera button | Record a video of the selected region |
+| **P L A R E M T** | Pen, line, arrow, rectangle, ellipse, highlighter, text |
+| **C** | Colour |
+| Mouse wheel | Line thickness / text size |
+| **Shift** while drawing | Line/arrow in 45° steps, square, circle; pen and highlighter draw a straight horizontal or vertical line from the point where Shift was pressed |
+| **Ctrl+Z** | Undo |
+| **Esc** / right click | Drop the tool / close |
 
-Без выбранного инструмента рамку можно двигать и тянуть за маркеры. При выделении и растягивании за угол **Shift** делает область квадратной, **Ctrl** округляет стороны до кратных 10 или до степени двойки, если она ближе (254 → 256, 247 → 250). Разметка, вылезающая за рамку, видна полупрозрачной и в снимок не попадает.
+With no tool selected, the frame can be moved and resized by its handles. While selecting, or when resizing by a corner, **Shift** keeps the region square and **Ctrl** rounds the sides to multiples of 10, or to a power of two when that is closer (254 → 256, 247 → 250). Markup that sticks out of the frame is shown semi-transparent and is not included in the screenshot.
 
-### Правка нарисованного
-
-| | |
-|---|---|
-| Клик по фигуре (без инструмента, **Esc** снимает инструмент) | Выделить фигуру и сразу тащить её целиком |
-| Кружки на концах линии и стрелки | Тянуть начало и конец; **Shift** — шаг 45° |
-| Кружки в углах прямоугольника и эллипса | Менять размер; **Shift** — квадрат / круг |
-| Кружки на линии пера и маркера | Тянуть точку, соседние участки плавно следуют за ней |
-| Текст: рамка / кружок над ним | Тащить текст / вращать (**Shift** — шаг 15°); работает и пока текст набирается |
-| Цвет / колесо мыши при выделенной фигуре | Перекрасить фигуру / сменить толщину |
-| **Delete** / **Backspace** | Удалить выделенную фигуру |
-| **Ctrl+Z** | Отменяет и рисование, и правки |
-
-Только что нарисованная фигура (линия, стрелка, прямоугольник, эллипс, линия пера или маркера) сразу показывает свои кружки, так что её можно поправить, не меняя инструмент. Новая линия пера начинается, если нажать мимо кружков.
-
-## Запись видео
-
-Как в «Ножницах»: выделяешь область, нажимаешь «Запись», останавливаешь, получаешь MP4.
-
-1. **Shift+PrtScr** (или меню трея → «Записать видео области», или кнопка-камера на панели обычного снимка, **Ctrl+R**).
-2. Выдели область, рамку можно подвинуть и потянуть за маркеры. Кнопками рядом с «Запись» включи или выключи звук: динамик — системный звук (то, что играет в колонках, **S**), микрофон (**M**). Выбор запоминается. Потом **Enter**, двойной клик или кнопка «Запись».
-3. Через 3 секунды начинается запись. Область обведена красной рамкой, под ней панель: время, пауза, «Стоп», корзина (удалить запись). Панель можно перетащить.
-4. Остановить: «Стоп», ещё раз **Shift+PrtScr** или клик по значку в трее.
-
-Видео сохраняется в `Видео\HyperShot\Video_дата_время.mp4` и сразу кладётся в буфер обмена как файл: **Ctrl+V** вставит его в чат, письмо или папку. Клик по уведомлению показывает файл в проводнике.
-
-Формат: MP4, H.264, 30 кадров/с, с курсором мыши; звук AAC 48 кГц стерео (если включён). Системный звук и микрофон можно писать вместе, они смешиваются. Кодирует встроенный в Windows Media Foundation, ничего докачивать не нужно. Рамка и панель записи в видео не попадают. Слишком большая область (больше 4096×2304) уменьшается до этого размера.
-
-Всё это меняется в окне настроек (вкладка «Видео»).
-
-В Windows N/KN нет Media Foundation: поставь «Пакет компонентов мультимедиа» (Media Feature Pack) в дополнительных компонентах.
-
-## Текст поверх снимка
-
-После распознавания каждая строка перерисовывается на своём месте распознанным текстом, в цветах оригинала. Отдельного окна больше нет.
+### Editing markup
 
 | | |
 |---|---|
-| Протянуть мышью | Выделить фрагмент, он сразу копируется |
-| Двойной клик | Скопировать одно слово |
-| **Ctrl+A** / **Ctrl+C**, **Enter** | Выделить всё / скопировать выделенное (или всё) |
-| **Пробел** (удерживать) / кнопка-глаз | Показать оригинал под текстом, для сверки |
-| **J** / кнопка ¶ | Склеивать строки в абзацы при копировании |
-| **L** / глобус | Язык распознавания (перераспознаёт сразу) |
-| **Backspace** / стрелка | Назад к рисованию |
-| **Esc** | Снять выделение / закрыть |
+| Click a shape (with no tool; **Esc** drops the tool) | Select the shape and drag it right away |
+| Circles at the ends of a line or arrow | Drag the start and end; **Shift** for 45° steps |
+| Circles at the corners of a rectangle or ellipse | Resize; **Shift** for square / circle |
+| Circles on a pen or highlighter stroke | Drag a point; the neighbouring parts follow smoothly |
+| Text: the frame / the circle above it | Drag the text / rotate it (**Shift** for 15° steps); works while typing too |
+| Colour / mouse wheel with a shape selected | Recolour the shape / change its thickness |
+| **Delete** / **Backspace** | Delete the selected shape |
+| **Ctrl+Z** | Undoes both drawing and edits |
 
-## Если PrtScr не срабатывает
+A shape you have just drawn (line, arrow, rectangle, ellipse, pen or highlighter stroke) shows its circles at once, so it can be adjusted without switching tools. A new pen stroke starts when you press away from the circles.
 
-В Windows 11 клавишу PrtScr по умолчанию забирает «Ножницы». Отключи это здесь: **Параметры → Специальные возможности → Клавиатура → «Использовать клавишу Print Screen для запуска функции создания фрагмента экрана»**. Потом в меню трея выбери «Перечитать настройки».
-Можно назначить и любые другие клавиши: меню трея → «Настройки…» → «Общие», щёлкнуть в поле и нажать сочетание.
+## Video recording
 
-## Настройки
+Like the Snipping Tool: select a region, press "Record", stop, get an MP4.
 
-Меню трея → **«Настройки…»**. Вкладки: «Основные» (горячие клавиши, язык и тема интерфейса, автозапуск), «Снимки» (куда и как сохранять), «Распознавание» (язык, движок), «Видео» (папка, кадры в секунду, отсчёт, курсор, звук). Всё хранится в том же `settings.ini`; редкие параметры (поисковики по картинке) правятся в нём, ссылка есть внизу окна.
+1. **Shift+PrtScr** (or tray menu → "Record region video", or the camera button on the screenshot toolbar, **Ctrl+R**).
+2. Select the region; the frame can be moved and resized by its handles. The buttons next to "Record" turn sound on or off: the speaker is system sound (what the speakers play, **S**), the microphone is **M**. The choice is remembered. Then press **Enter**, double click or the "Record" button.
+3. Recording starts after 3 seconds. The region gets a red frame, with a bar below it: time, pause, "Stop", bin (discard the recording). The bar can be dragged.
+4. To stop: "Stop", **Shift+PrtScr** again, or a click on the tray icon.
 
-## Тема оформления
+The video is saved to `Videos\HyperShot\Video_date_time.mp4` and put on the clipboard as a file: **Ctrl+V** pastes it into a chat, an email or a folder. Clicking the notification shows the file in Explorer.
 
-Панели, меню, подсказки и окно настроек бывают тёмными и светлыми. По умолчанию тема следует теме приложений Windows; выбрать вручную: «Настройки → Основные → Тема» или `Theme=system|dark|light` в `settings.ini`. Значок в трее подстраивается под цвет панели задач, во время записи на нём красная точка. Оформление сделано по макетам из `docs/design/` (Claude Design); иконки собраны из `docs/design/icons/*.svg` скриптом `tools/svg2cs.py` в `src/Icons.Data.cs`.
+Format: MP4, H.264, 30 fps, with the mouse pointer; AAC 48 kHz stereo sound (if turned on). System sound and the microphone can be recorded together; they are mixed. Encoding uses Media Foundation, which is built into Windows, so nothing has to be downloaded. The frame and the recording bar do not appear in the video. A region larger than 4096×2304 is scaled down to that size.
 
-## Движки распознавания
+All of this can be changed in the settings window ("Video" page).
 
-По умолчанию работают два офлайн-движка, и для каждого слова выбирается лучший вариант:
+Windows N/KN editions have no Media Foundation: install the Media Feature Pack from the optional features.
 
-- **PaddleOCR (PP-OCRv5)** через ONNX Runtime. Это нейросеть, которая заметно лучше читает мелкий текст, код и тёмные темы, а также знает стрелки `→ ← ↑ ↓ ⇒`, `~`, `«»`, `—`. Внутри две модели: русская (кириллица и латиница) и английская (второе мнение для латиницы, запускается только на строках с латиницей или цифрами).
-- **Встроенный OCR Windows** со всеми установленными языками.
+## Text over the screenshot
 
-Ещё выбор по словам приводит похожие буквы к одному алфавиту (`Windоws` с кириллической «о» → `Windows`), учитывает голоса: вариант, прочитанный одинаково разными движками, побеждает, и отбраковывает невозможные для русского сочетания (`ь` после гласной).
+After recognition, every line is redrawn in place with the recognised text, in the colours of the original. There is no separate window.
 
-Файлы PaddleOCR (~30 МБ) и ONNX Runtime (`onnxruntime.dll`, ~11 МБ) уже лежат в архиве. `build.bat` при каждой сборке сверяет их контрольные суммы и докачивает недостающее. Источники: модели PP-OCRv5 (Apache-2.0) в ONNX-версии проекта oar-ocr на GitHub, ONNX Runtime 1.20.1 (MIT) с официальной страницы релизов Microsoft. Контрольная сумма SHA-256 проверяется у каждого файла. Если скачать не удалось, HyperShot работает только с движком Windows.
+| | |
+|---|---|
+| Drag with the mouse | Select a fragment; it is copied at once |
+| Double click | Copy one word |
+| **Ctrl+A** / **Ctrl+C**, **Enter** | Select all / copy the selection (or everything) |
+| **Space** (hold) / eye button | Show the original under the text, to compare; with the eye button on, holding Space shows the text |
+| **J** / ¶ button | Join lines into paragraphs when copying |
+| **L** / globe | Recognition language (recognises again at once) |
+| **Backspace** / arrow | Back to drawing |
+| **Esc** | Clear the selection / close |
 
-Выбрать движок: меню трея → «Движок распознавания», «Настройки → Распознавание» или `OcrEngines=auto|paddle|windows|google` в `settings.ini`.
+## If PrtScr does nothing
 
-**Онлайн-распознавание (в том числе рукописного текста).** В «Настройки → Распознавание» можно выбрать **Google Cloud Vision** и вставить свой ключ API (Google Cloud Console → включить Cloud Vision API → «Учётные данные» → ключ API; есть бесплатный месячный лимит, дальше платно, см. https://cloud.google.com/vision/pricing). Тогда выделенная область отправляется в Google (`DOCUMENT_TEXT_DETECTION`), и результат показывается поверх снимка так же, как офлайн. Если ключа нет, нет сети или Google вернул ошибку, текст распознаётся офлайн-движками, а во всплывающей подсказке сказано, почему. Ключ хранится только в `%APPDATA%\HyperShot\settings.ini` (`OnlineOcrKey=`).
+In Windows 11 the Snipping Tool takes the PrtScr key by default. Turn that off here: **Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"**. Then choose "Reload settings" in the tray menu.
+Any other keys can be assigned too: tray menu → "Settings…" → "General", click the field and press the combination.
 
-Для `onnxruntime.dll` нужен Microsoft Visual C++ Redistributable 2015–2022 (x64). Обычно он уже установлен, иначе HyperShot скажет об этом в меню движков.
+## Settings
 
-## Языки распознавания
+Tray menu → **"Settings…"**. Pages: "General" (hotkeys, interface language and theme, autostart), "Screenshots" (where and how to save), "Recognition" (language, engine), "Video" (folder, frames per second, countdown, pointer, sound). Language and theme apply as soon as they are chosen. Everything is stored in the same `settings.ini`; rarely used options (image search engines) are edited there, and there is a link to it at the bottom of the window.
 
-Используются языки OCR, установленные в Windows. По умолчанию включён режим **«Авто — все языки сразу»**: картинка распознаётся всеми установленными языками одновременно (до 4), и для каждого слова берётся самый правдоподобный вариант. Отбраковываются варианты с латиницей вперемешку с кириллицей в одном слове, с цифрами внутри слов (`d11`, `0CR`, `bui1d`), с лишними символами и странным регистром. Слова, которые в обоих алфавитах выглядят одинаково (`Все` / `Bce`, `МАХ` / `MAX`), определяются по соседним словам. Пробелы восстанавливаются по реальным расстояниям между словами, поэтому `( System .dll )` становится `(System.dll)`.
+## Theme
 
-Можно выбрать и один язык, это немного быстрее. В меню трея, кнопкой-глобусом поверх текста или в `settings.ini` (`OcrLanguage=ru`, `OcrLanguage=ru+en-US`). Если нужного языка нет, в PowerShell от администратора:
+Toolbars, menus, tooltips and the settings window come in dark and light. By default the theme follows the Windows app theme; to choose it yourself: "Settings → General → Theme" or `Theme=system|dark|light` in `settings.ini`. The tray icon matches the taskbar colour and shows a red dot while recording. The look follows the mock-ups in `docs/design/` (Claude Design); the icons are built from `docs/design/icons/*.svg` into `src/Icons.Data.cs` by `tools/svg2cs.py`.
+
+## Recognition engines
+
+By default two offline engines run, and the best reading is chosen for every word:
+
+- **PaddleOCR (PP-OCRv5)** via ONNX Runtime. This neural network reads small text, code and dark themes noticeably better, and knows the arrows `→ ← ↑ ↓ ⇒`, `~`, `«»`, `—`. It has two models: Russian (Cyrillic and Latin) and English (a second opinion for Latin, run only on lines with Latin letters or digits).
+- **The built-in Windows OCR** with all installed languages.
+
+Word-by-word selection also brings look-alike letters to one alphabet (`Windоws` with a Cyrillic "о" → `Windows`), counts votes (a reading that different engines agree on wins) and rejects letter combinations that are impossible in Russian (`ь` after a vowel).
+
+The PaddleOCR files (~30 MB) and ONNX Runtime (`onnxruntime.dll`, ~11 MB) come with the release archive. On every build, `build.bat` checks their checksums and downloads whatever is missing. Sources: the PP-OCRv5 models (Apache-2.0) in the ONNX version from the oar-ocr project on GitHub, and ONNX Runtime 1.20.1 (MIT) from Microsoft's official releases page. The SHA-256 checksum of every file is verified. If the download fails, HyperShot works with the Windows engine only.
+
+To choose the engine: tray menu → "Recognition engine", "Settings → Recognition", or `OcrEngines=auto|paddle|windows|google` in `settings.ini`.
+
+**Online recognition (including handwriting).** In "Settings → Recognition" you can choose **Google Cloud Vision** and paste your own API key (Google Cloud Console → enable the Cloud Vision API → Credentials → API key; there is a free monthly quota, after that it is paid, see https://cloud.google.com/vision/pricing). The selected region is then sent to Google (`DOCUMENT_TEXT_DETECTION`), and the result is shown over the screenshot just like offline results. If there is no key, no network, or Google returns an error, the text is recognised by the offline engines and a pop-up says why. The key is stored only in `%APPDATA%\HyperShot\settings.ini` (`OnlineOcrKey=`).
+
+`onnxruntime.dll` needs the Microsoft Visual C++ Redistributable 2015–2022 (x64). It is usually installed already; otherwise HyperShot says so in the engine menu.
+
+## Recognition languages
+
+The OCR languages installed in Windows are used. The default mode is **"Auto — all languages at once"**: the image is recognised with all installed languages at the same time (up to 4), and the most plausible reading is taken for every word. Readings are rejected if they mix Latin and Cyrillic within one word, have digits inside words (`d11`, `0CR`, `bui1d`), stray symbols or odd casing. Words that look the same in both alphabets (`Все` / `Bce`, `МАХ` / `MAX`) are decided by the neighbouring words. Spaces are restored from the real distances between words, so `( System .dll )` becomes `(System.dll)`.
+
+You can also choose a single language, which is a little faster: in the tray menu, with the globe button over the text, or in `settings.ini` (`OcrLanguage=ru`, `OcrLanguage=ru+en-US`). If a language is missing, run PowerShell as administrator:
 
 ```powershell
 Add-WindowsCapability -Online -Name "Language.OCR~~~ru-RU~0.0.1.0"
 Add-WindowsCapability -Online -Name "Language.OCR~~~en-US~0.0.1.0"
 ```
 
-**Подготовка картинки:** перед распознаванием снимок переводится в оттенки серого и растягивается по контрасту. Тёмные темы (IDE, терминал, чат) инвертируются: движок Windows заметно лучше читает тёмный текст на светлом. Если на картинке есть и светлые, и тёмные участки, она читается в обоих вариантах, и лучшее выбирается по словам.
+**Image preparation:** before recognition the screenshot is converted to greyscale and its contrast is stretched. Dark themes (IDE, terminal, chat) are inverted, because the Windows engine reads dark text on a light background noticeably better. If the image has both light and dark areas, it is read both ways and the best reading is chosen per word.
 
-**Мелкий текст:** первый проход измеряет высоту букв. Если текст мелкий, картинка нарезается полосами по промежуткам между строк, и эти полосы перечитываются с увеличением до 5×.
+**Small text:** the first pass measures the letter height. If the text is small, the image is cut into strips along the gaps between lines, and these strips are read again enlarged up to 5×.
 
-Кнопка «¶» (склеить строки) убирает переносы строк и дефисы при копировании, это удобно для текста из PDF и статей.
+The "¶" button (join lines) removes line breaks and hyphens when copying, which is handy for text from PDFs and articles.
 
-## Поиск по картинке
+## Image search
 
-Снимок отправляется на страницу загрузки выбранного поисковика через твой браузер. Кроме онлайн-распознавания (если его включить), это единственная функция, которой нужен интернет. Адреса и поля форм записаны в `settings.ini` (строки `SearchEngine=`). Если поисковик поменяет форму, их можно поправить без пересборки, а также добавить свои поисковики.
+The screenshot is sent to the upload page of the chosen search engine through your browser. Apart from online recognition (if you turn it on), this is the only feature that needs the internet. The addresses and form fields are in `settings.ini` (the `SearchEngine=` lines). If a search engine changes its form, they can be fixed without rebuilding, and you can add your own search engines.
 
-## Файлы
+## Files
 
-- `%APPDATA%\HyperShot\settings.ini`: настройки
-- `models\`: модели PaddleOCR и лицензии
+- `%APPDATA%\HyperShot\settings.ini`: settings
+- `models\`: PaddleOCR models and licences
 - `onnxruntime.dll`: ONNX Runtime
-- `tools\fetch-models.ps1`: загрузка моделей (вызывается из build.bat)
-- `src\`: исходники (C# 5 + WinForms + WinRT OCR + ONNX Runtime C API)
-- `src\res\`: значки трея и картинка для страницы поиска (встраиваются в exe)
-- `docs\design\`: описание дизайна и иконки SVG
+- `tools\fetch-models.ps1`: downloads the models (called from build.bat)
+- `src\`: source code (C# 5 + WinForms + WinRT OCR + ONNX Runtime C API)
+- `src\res\`: tray icons and the picture for the search page (embedded into the exe)
+- `docs\design\`: design spec and SVG icons
+- `CHANGES-video.md`: what changed in each version
