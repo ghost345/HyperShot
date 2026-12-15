@@ -6,42 +6,47 @@ using System.Windows.Forms;
 
 namespace HyperShot
 {
-    /// <summary>Settings window: hotkeys, screenshots, recognition, video. Writes into the same settings.ini.</summary>
+    /// <summary>
+    /// Settings window (spec 5.8): navigation on the left, custom-drawn rows on the right, footer with OK / Cancel.
+    /// Writes into the same settings.ini.
+    /// </summary>
     internal sealed class SettingsForm : Form
     {
         private readonly Settings settings;
         private readonly float S;
         private readonly Font uiFont;
+        private readonly List<Panel> pages = new List<Panel>();
+        private Panel page;
+        private int y;
 
-        private HotkeyBox hkCapture, hkText, hkVideo;
-        private CheckBox cbAutostart;
-        private ComboBox cbUiLang;
-        private CheckBox cbAsk;
-        private TextBox tbFolder, tbPattern;
-        private NumericUpDown nuPen;
-        private ComboBox cbLang, cbEngine;
-        private CheckBox cbTextKeep, cbUpscale, cbJoin;
-        private TextBox tbVFolder, tbVPattern;
-        private NumericUpDown nuFps, nuCountdown;
-        private CheckBox cbCursor, cbSysAudio, cbMic;
+        private SHotkey hkCapture, hkText, hkVideo;
+        private SToggle cbAutostart;
+        private SCombo cbUiLang, cbTheme;
+        private SCheck cbAsk;
+        private SField tbFolder, tbPattern, nuPen;
+        private SCombo cbLang;
+        private SCheck rbAuto, rbPaddle, rbWindows, rbOnline;
+        private SField tbOnlineKey;
+        private SCheck cbTextKeep, cbUpscale, cbJoin;
+        private SField tbVFolder, tbVPattern, nuFps, nuCountdown;
+        private SCheck cbCursor, cbSysAudio, cbMic;
 
         /// <summary>Autostart value chosen in the window (applied by the caller).</summary>
         public bool Autostart { get { return cbAutostart.Checked; } }
 
-        private sealed class Item
-        {
-            public readonly string Value, Text;
-            public Item(string value, string text) { Value = value; Text = text; }
-            public override string ToString() { return Text; }
-        }
+        private const int LabelW = 140, Gap = 12, ControlW = 240, Left0 = 24;
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
         public SettingsForm(Settings settings, bool autostart)
         {
             this.settings = settings;
             S = Native.ScaleAt(Cursor.Position);
-            uiFont = new Font("Segoe UI", 12f * S, GraphicsUnit.Pixel);
+            uiFont = Ui.Font(13 * S, false);
+            Theme t = Theme.Current;
 
-            Text = L.T("HyperShot — settings", "HyperShot — настройки");
+            Text = L.T("HyperShot Settings", "Настройки HyperShot");
             Font = uiFont;
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -49,115 +54,158 @@ namespace HyperShot
             MinimizeBox = false;
             ShowInTaskbar = true;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(Px(580), Px(400));
+            ClientSize = new Size(Px(600), Px(440));
+            BackColor = t.PanelOpaque;
+            ForeColor = t.Text;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
-            TabControl tabs = new TabControl();
-            tabs.Dock = DockStyle.Fill;
-            tabs.Padding = new Point(Px(12), Px(5));
+            SNav nav = new SNav(S);
+            nav.Dock = DockStyle.Left;
+            nav.Width = Px(160);
+            nav.Add("capture", L.T("General", "Основные"));
+            nav.Add("save", L.T("Screenshots", "Снимки"));
+            nav.Add("ocr", L.T("Recognition", "Распознавание"));
+            nav.Add("video", L.T("Video", "Видео"));
 
             // ---- general
-            TableLayoutPanel t = NewTable(tabs, L.T("General", "Общие"));
-            hkCapture = new HotkeyBox(settings.HotkeyCapture);
-            hkText = new HotkeyBox(settings.HotkeyText);
-            hkVideo = new HotkeyBox(settings.HotkeyVideo);
-            AddRow(t, L.T("Capture region", "Снимок области"), hkCapture);
-            AddRow(t, L.T("Recognise text", "Распознать текст"), hkText);
-            AddRow(t, L.T("Record video", "Запись видео"), hkVideo);
-            AddNote(t, L.T("Click a box and press the key combination. Backspace removes the key.", "Щёлкните в поле и нажмите сочетание клавиш. Backspace — убрать клавишу."));
-            cbUiLang = Combo();
-            cbUiLang.Items.Add(new Item("en", "English"));
-            cbUiLang.Items.Add(new Item("ru", "Русский"));
-            Select(cbUiLang, settings.UiLanguage);
-            AddRow(t, L.T("Interface language", "Язык интерфейса"), cbUiLang);
-            cbAutostart = AddCheck(t, L.T("Start with Windows", "Запускать вместе с Windows"), autostart);
+            NewPage();
+            Section(L.T("Hotkeys", "Горячие клавиши"));
+            hkCapture = new SHotkey(S, settings.HotkeyCapture, Px(ControlW));
+            hkText = new SHotkey(S, settings.HotkeyText, Px(ControlW));
+            hkVideo = new SHotkey(S, settings.HotkeyVideo, Px(ControlW));
+            Row(L.T("Capture region", "Снимок области"), hkCapture);
+            Row(L.T("Recognise text", "Распознать текст"), hkText);
+            Row(L.T("Record video", "Запись видео"), hkVideo);
+            Note(L.T("Click a field and press the keys. Backspace clears the field.", "Щёлкните в поле и нажмите клавиши. Backspace очищает поле."));
+            Section(L.T("Interface", "Интерфейс"));
+            cbUiLang = new SCombo(S, Px(ControlW));
+            cbUiLang.Add("en", "English");
+            cbUiLang.Add("ru", "Русский");
+            cbUiLang.Select(settings.UiLanguage);
+            Row(L.T("Language", "Язык"), cbUiLang);
+            cbTheme = new SCombo(S, Px(ControlW));
+            cbTheme.Add("system", L.T("System", "Как в Windows"));
+            cbTheme.Add("dark", L.T("Dark", "Тёмная"));
+            cbTheme.Add("light", L.T("Light", "Светлая"));
+            cbTheme.Select(settings.Theme);
+            Row(L.T("Theme", "Тема"), cbTheme);
+            cbAutostart = new SToggle(S, autostart);
+            Row(L.T("Start with Windows", "Запускать с Windows"), cbAutostart);
 
             // ---- screenshots
-            t = NewTable(tabs, L.T("Screenshots", "Снимки"));
-            cbAsk = AddCheck(t, L.T("Ask where to save (otherwise save straight to the folder)", "Спрашивать, куда сохранять (иначе сразу в папку)"), settings.AskWhereToSave);
-            tbFolder = new TextBox();
-            tbFolder.Text = settings.EffectiveSaveFolder;
-            AddRow(t, L.T("Folder", "Папка"), FolderPicker(tbFolder));
-            tbPattern = new TextBox();
-            tbPattern.Text = settings.FileNamePattern;
-            AddRow(t, L.T("File name", "Имя файла"), tbPattern);
-            AddNote(t, L.T("{0:yyyy-MM-dd_HH-mm-ss} is replaced with the date and time.", "{0:yyyy-MM-dd_HH-mm-ss} заменяется датой и временем."));
-            nuPen = Num(0, 60, settings.PenWidth);
-            AddRow(t, L.T("Line thickness, px", "Толщина линии, px"), nuPen);
-            AddNote(t, L.T("0 — chosen from the monitor scale.", "0 — подбирается по масштабу монитора."));
+            NewPage();
+            Section(L.T("Saving", "Сохранение"));
+            cbAsk = Check(L.T("Ask where to save (otherwise save straight to the folder)", "Спрашивать, куда сохранять (иначе сразу в папку)"), settings.AskWhereToSave);
+            tbFolder = FolderRow(L.T("Folder", "Папка"), settings.EffectiveSaveFolder);
+            tbPattern = new SField(S, settings.FileNamePattern, Px(ControlW));
+            Row(L.T("File name", "Имя файла"), tbPattern);
+            Note(L.T("{0:yyyy-MM-dd_HH-mm-ss} becomes the date and time.", "{0:yyyy-MM-dd_HH-mm-ss} заменяется датой и временем."));
+            Section(L.T("Drawing", "Рисование"));
+            nuPen = new SField(S, settings.PenWidth.ToString(), Px(80));
+            Row(L.T("Line thickness, px", "Толщина линии, px"), nuPen);
+            Note(L.T("0 — chosen from the monitor scale.", "0 — по масштабу монитора."));
 
             // ---- recognition
-            t = NewTable(tabs, L.T("Recognition", "Распознавание"));
-            cbLang = Combo();
-            cbLang.Items.Add(new Item("auto", OcrService.AutoLabel()));
-            foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) cbLang.Items.Add(new Item(l.Tag, l.Name));
-            Select(cbLang, settings.OcrLanguage);
-            AddRow(t, L.T("Language", "Язык"), cbLang);
-            cbEngine = Combo();
-            cbEngine.Items.Add(new Item("auto", L.T("PaddleOCR + Windows (recommended)", "PaddleOCR + Windows (рекомендуется)")));
-            cbEngine.Items.Add(new Item("paddle", L.T("PaddleOCR only", "Только PaddleOCR")));
-            cbEngine.Items.Add(new Item("windows", L.T("Windows OCR only", "Только Windows OCR")));
-            Select(cbEngine, settings.OcrEngines);
-            AddRow(t, L.T("Engine", "Движок"), cbEngine);
-            if (OcrService.PaddleStatus != null) AddNote(t, L.T("PaddleOCR is unavailable: ", "PaddleOCR недоступен: ") + OcrService.PaddleStatus);
-            cbTextKeep = AddCheck(t, L.T("Show recognised text over the screenshot (", "Показывать распознанный текст поверх снимка (") + settings.HotkeyText + ")", settings.TextModeKeepOpen);
-            cbUpscale = AddCheck(t, L.T("Enlarge small text before recognition", "Увеличивать мелкий текст перед распознаванием"), settings.OcrUpscale);
-            cbJoin = AddCheck(t, L.T("Join lines into paragraphs when copying", "Склеивать строки в абзацы при копировании"), settings.OcrJoinLines);
+            NewPage();
+            Section(L.T("Recognition", "Распознавание"));
+            cbLang = new SCombo(S, Px(ControlW));
+            cbLang.Add("auto", OcrService.AutoLabel());
+            foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) cbLang.Add(l.Tag, l.Name);
+            cbLang.Select(settings.OcrLanguage);
+            Row(L.T("Language", "Язык"), cbLang);
+            List<SCheck> engines = new List<SCheck>();
+            bool paddleOk = OcrService.PaddleStatus == null;
+            string eng = (settings.OcrEngines ?? "auto").ToLowerInvariant();
+            rbAuto = Radio(engines, "PaddleOCR + Windows", L.T("more accurate", "точнее"), eng == "auto");
+            rbPaddle = Radio(engines, L.T("PaddleOCR only", "Только PaddleOCR"), null, eng == "paddle");
+            rbWindows = Radio(engines, L.T("Windows only", "Только Windows"), L.T("faster", "быстрее"), eng == "windows");
+            rbOnline = Radio(engines, "Google Cloud Vision", L.T("online", "онлайн"), eng == OnlineOcr.Mode);
+            if (!paddleOk) { rbAuto.Enabled = rbPaddle.Enabled = false; }
+            RadioRows(L.T("Engine", "Движок"), engines);
+            if (!paddleOk) Note(L.T("PaddleOCR is unavailable: ", "PaddleOCR недоступен: ") + OcrService.PaddleStatus);
+            tbOnlineKey = new SField(S, settings.OnlineOcrKey, Px(ControlW));
+            tbOnlineKey.Box.UseSystemPasswordChar = true;
+            Row(L.T("API key", "Ключ API"), tbOnlineKey);
+            Note0(L.T("Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.",
+                "Читает и рукописный текст. Выделенная область отправляется в Google; при ошибке работает офлайн-движок. Ключ хранится в settings.ini."), Left0);
+            Section(L.T("Behaviour", "Поведение"));
+            cbTextKeep = Check(L.T("Show the text over the screenshot (", "Показывать текст поверх снимка (") + TrayApp.KeyName(settings.HotkeyText) + ")", settings.TextModeKeepOpen);
+            cbUpscale = Check(L.T("Enlarge small text before recognition", "Увеличивать мелкий текст перед распознаванием"), settings.OcrUpscale);
+            cbJoin = Check(L.T("Join lines when copying", "Склеивать строки при копировании"), settings.OcrJoinLines);
 
             // ---- video
-            t = NewTable(tabs, L.T("Video", "Видео"));
-            tbVFolder = new TextBox();
-            tbVFolder.Text = settings.EffectiveVideoFolder;
-            AddRow(t, L.T("Folder", "Папка"), FolderPicker(tbVFolder));
-            tbVPattern = new TextBox();
-            tbVPattern.Text = settings.VideoFileNamePattern;
-            AddRow(t, L.T("File name", "Имя файла"), tbVPattern);
-            nuFps = Num(5, 60, settings.VideoFps);
-            AddRow(t, L.T("Frames per second", "Кадров в секунду"), nuFps);
-            nuCountdown = Num(0, 10, settings.VideoCountdown);
-            AddRow(t, L.T("Countdown before recording, s", "Отсчёт перед записью, с"), nuCountdown);
-            cbCursor = AddCheck(t, L.T("Show the mouse pointer", "Показывать курсор мыши"), settings.VideoCursor);
-            cbSysAudio = AddCheck(t, L.T("Record system sound (what the speakers play)", "Записывать системный звук (то, что играет в колонках)"), settings.VideoSystemAudio);
-            cbMic = AddCheck(t, L.T("Record the microphone", "Записывать микрофон"), settings.VideoMicrophone);
-            AddNote(t, L.T("Sound can also be switched on and off with the buttons shown before recording.", "Звук можно включать и выключать кнопками на панели перед началом записи."));
+            NewPage();
+            Section(L.T("File", "Файл"));
+            tbVFolder = FolderRow(L.T("Folder", "Папка"), settings.EffectiveVideoFolder);
+            tbVPattern = new SField(S, settings.VideoFileNamePattern, Px(ControlW));
+            Row(L.T("File name", "Имя файла"), tbVPattern);
+            Section(L.T("Recording", "Запись"));
+            nuFps = new SField(S, settings.VideoFps.ToString(), Px(80));
+            Row(L.T("Frames per second", "Кадров в секунду"), nuFps);
+            nuCountdown = new SField(S, settings.VideoCountdown.ToString(), Px(80));
+            Row(L.T("Countdown, s", "Отсчёт, с"), nuCountdown);
+            cbCursor = Check(L.T("Show the mouse pointer", "Показывать курсор мыши"), settings.VideoCursor);
+            cbSysAudio = Check(L.T("Record system sound (what the speakers play)", "Записывать звук системы (то, что играет в колонках)"), settings.VideoSystemAudio);
+            cbMic = Check(L.T("Record the microphone", "Записывать микрофон"), settings.VideoMicrophone);
+            Note0(L.T("Sound can also be switched with the buttons shown before recording.", "Звук можно переключать и кнопками перед началом записи."), Left0);
 
-            // ---- buttons
-            Panel bottom = new Panel();
-            bottom.Dock = DockStyle.Bottom;
-            bottom.Height = Px(48);
-            bottom.Padding = new Padding(Px(10));
-            Button ok = new Button();
-            ok.Text = "OK";
-            ok.Width = Px(96);
-            ok.Dock = DockStyle.Right;
+            // ---- footer
+            Footer footer = new Footer(S);
+            footer.Dock = DockStyle.Bottom;
+            footer.Height = Px(52);
+            SButton ok = new SButton(S, "OK", true);
+            SButton cancel = new SButton(S, L.T("Cancel", "Отмена"), false);
+            cancel.Location = new Point(Px(600) - Px(16) - cancel.Width, (footer.Height - cancel.Height) / 2);
+            ok.Location = new Point(cancel.Left - Px(8) - ok.Width, cancel.Top);
             ok.Click += delegate { if (Apply()) { DialogResult = DialogResult.OK; Close(); } };
-            Button cancel = new Button();
-            cancel.Text = L.T("Cancel", "Отмена");
-            cancel.Width = Px(96);
-            cancel.Dock = DockStyle.Right;
-            cancel.DialogResult = DialogResult.Cancel;
-            Panel spacer = new Panel();
-            spacer.Width = Px(8);
-            spacer.Dock = DockStyle.Right;
+            cancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             LinkLabel ini = new LinkLabel();
-            ini.Text = L.T("Open settings.ini (search engines and more)", "Открыть settings.ini (поисковики и прочее)");
+            ini.Text = L.T("Open settings.ini (search engines and more)", "Открыть settings.ini (поисковики и др.)");
+            ini.Font = Ui.Font(12 * S, false);
             ini.AutoSize = true;
-            ini.Dock = DockStyle.Left;
-            ini.Padding = new Padding(0, Px(6), 0, 0);
+            ini.LinkBehavior = LinkBehavior.HoverUnderline;
+            ini.LinkColor = ini.ActiveLinkColor = ini.VisitedLinkColor = t.SelectedText;
+            ini.BackColor = t.PanelOpaque;
+            ini.Location = new Point(Px(16), (footer.Height - ini.PreferredHeight) / 2);
             ini.LinkClicked += delegate
             {
                 settings.Save();
                 try { System.Diagnostics.Process.Start("notepad.exe", "\"" + Settings.FilePath + "\""); } catch (Exception) { }
             };
-            bottom.Controls.Add(ini);
-            bottom.Controls.Add(ok);
-            bottom.Controls.Add(spacer);
-            bottom.Controls.Add(cancel);
-            AcceptButton = ok;
-            CancelButton = cancel;
+            footer.Controls.Add(ini);
+            footer.Controls.Add(ok);
+            footer.Controls.Add(cancel);
 
-            Controls.Add(tabs);
-            Controls.Add(bottom);
+            foreach (Panel pg in pages) Controls.Add(pg);
+            Controls.Add(nav);
+            Controls.Add(footer);
+            nav.SelectedChanged += ShowPage;
+            ShowPage(0);
+            KeyPreview = true;
+            ActiveControl = nav;
+        }
+
+        private void ShowPage(int i)
+        {
+            for (int k = 0; k < pages.Count; k++) pages[k].Visible = k == i;
+            pages[i].BringToFront();
+        }
+
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); return true; }
+            return base.ProcessDialogKey(keyData);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                int dark = Theme.Current.Light ? 0 : 1;
+                DwmSetWindowAttribute(Handle, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, 4);
+            }
+            catch (Exception) { }
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -168,47 +216,192 @@ namespace HyperShot
 
         private int Px(float v) { return (int)Math.Round(v * S); }
 
+        /// <summary>Footer: 1 px border on top.</summary>
+        private sealed class Footer : Panel
+        {
+            private readonly float s;
+            public Footer(float scale) { s = scale; DoubleBuffered = true; BackColor = Theme.Current.PanelOpaque; }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+                using (SolidBrush b = new SolidBrush(Theme.Current.PanelBorder))
+                    e.Graphics.FillRectangle(b, 0, 0, Width, Math.Max(1, (int)Math.Floor(s)));
+            }
+        }
+
+        // ------------------------------------------------------------------ page builders
+
+        private void NewPage()
+        {
+            page = new Panel();
+            page.Dock = DockStyle.Fill;
+            page.AutoScroll = true;
+            page.BackColor = Theme.Current.PanelOpaque;
+            page.Visible = false;
+            pages.Add(page);
+            y = Px(16);
+        }
+
+        private void Section(string title)
+        {
+            if (y > Px(20)) y += Px(8);
+            Label l = new Label();
+            l.Text = title.ToUpper();
+            l.Font = Ui.Font(11 * S, true);
+            l.ForeColor = Theme.Current.TextSecondary;
+            l.AutoSize = true;
+            l.Location = new Point(Px(Left0), y);
+            page.Controls.Add(l);
+            y += Px(26);
+        }
+
+        private Label RowLabel(string text, int controlHeight)
+        {
+            Label l = new Label();
+            l.Text = text;
+            l.Font = uiFont;
+            l.ForeColor = Theme.Current.Text;
+            l.AutoSize = false;
+            l.AutoEllipsis = true;
+            l.Size = new Size(Px(LabelW), Px(30));
+            l.TextAlign = ContentAlignment.MiddleLeft;
+            l.Location = new Point(Px(Left0), y + (controlHeight - Px(30)) / 2);
+            page.Controls.Add(l);
+            return l;
+        }
+
+        private void Row(string label, Control c)
+        {
+            int h = Math.Max(c.Height, Px(30));
+            RowLabel(label, h);
+            c.Location = new Point(Px(Left0 + LabelW + Gap), y + (h - c.Height) / 2);
+            page.Controls.Add(c);
+            y += h + Px(10);
+        }
+
+        private SField FolderRow(string label, string value)
+        {
+            SButton browse = new SButton(S, L.T("Browse…", "Обзор…"), false);
+            browse.Height = Px(30);
+            int fw = Px(ControlW) - Px(8) - browse.Width;
+            SField f = new SField(S, value, fw);
+            RowLabel(label, Px(30));
+            int x = Px(Left0 + LabelW + Gap);
+            f.Location = new Point(x, y);
+            browse.Location = new Point(x + fw + Px(8), y);
+            browse.Click += delegate
+            {
+                using (FolderBrowserDialog d = new FolderBrowserDialog())
+                {
+                    d.SelectedPath = f.Text;
+                    d.ShowNewFolderButton = true;
+                    if (d.ShowDialog(this) == DialogResult.OK) f.Text = d.SelectedPath;
+                }
+            };
+            page.Controls.Add(f);
+            page.Controls.Add(browse);
+            y += Px(40);
+            return f;
+        }
+
+        private SCheck Check(string text, bool value)
+        {
+            SCheck c = new SCheck(S, text, value, false, null);
+            c.Location = new Point(Px(Left0), y);
+            page.Controls.Add(c);
+            y += c.Height + Px(8);
+            return c;
+        }
+
+        private SCheck Radio(List<SCheck> group, string text, string hint, bool value)
+        {
+            SCheck c = new SCheck(S, text, value, true, hint);
+            c.Group = group;
+            group.Add(c);
+            return c;
+        }
+
+        private void RadioRows(string label, List<SCheck> group)
+        {
+            bool any = false;
+            foreach (SCheck c in group) any |= c.Checked;
+            if (!any) group[0].Checked = true;
+            RowLabel(label, Px(24));
+            foreach (SCheck c in group)
+            {
+                c.Location = new Point(Px(Left0 + LabelW + Gap), y);
+                page.Controls.Add(c);
+                y += Px(26);
+            }
+            y += Px(6);
+        }
+
+        private void Note(string text) { Note0(text, Left0 + LabelW + Gap); }
+
+        private void Note0(string text, int x)
+        {
+            Label l = new Label();
+            l.Text = text;
+            l.Font = Ui.Font(12 * S, false);
+            l.ForeColor = Theme.Current.TextSecondary;
+            l.AutoSize = false;
+            int w = Px(440 - 24 - 8) - Px(x);
+            Size sz = TextRenderer.MeasureText(text, l.Font, new Size(w, 0), TextFormatFlags.WordBreak);
+            l.Size = new Size(w, sz.Height + Px(2));
+            l.Location = new Point(Px(x), y - Px(6));
+            page.Controls.Add(l);
+            y += l.Height + Px(6);
+        }
+
         // ------------------------------------------------------------------ apply
 
         private bool Apply()
         {
-            HotkeyBox[] boxes = new HotkeyBox[] { hkCapture, hkText, hkVideo };
+            SHotkey[] boxes = new SHotkey[] { hkCapture, hkText, hkVideo };
             string[] names = new string[] { L.T("Capture region", "Снимок области"), L.T("Recognise text", "Распознать текст"), L.T("Record video", "Запись видео") };
             for (int i = 0; i < boxes.Length; i++)
             {
-                if (boxes[i].Text.Length == 0)
+                if (boxes[i].Value.Length == 0)
                 {
                     if (i < 2) { Warn(L.T("“", "Для «") + names[i] + L.T("” needs a key.", "» нужна клавиша.")); return false; }
                     continue;
                 }
                 for (int j = 0; j < i; j++)
-                    if (string.Equals(boxes[i].Text, boxes[j].Text, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(boxes[i].Value, boxes[j].Value, StringComparison.OrdinalIgnoreCase))
                     {
                         Warn("«" + names[i] + L.T("” and “", "» и «") + names[j] + L.T("” use the same key.", "» назначены на одну клавишу."));
                         return false;
                     }
             }
-            settings.HotkeyCapture = hkCapture.Text;
-            settings.HotkeyText = hkText.Text;
-            settings.HotkeyVideo = hkVideo.Text;
-            settings.UiLanguage = ((Item)cbUiLang.SelectedItem).Value;
+            if (rbOnline.Checked && tbOnlineKey.Text.Trim().Length == 0)
+            {
+                Warn(L.T("Online recognition needs a Google Cloud Vision API key.", "Для онлайн-распознавания нужен ключ API Google Cloud Vision."));
+                return false;
+            }
+            settings.HotkeyCapture = hkCapture.Value;
+            settings.HotkeyText = hkText.Value;
+            settings.HotkeyVideo = hkVideo.Value;
+            settings.UiLanguage = cbUiLang.Value ?? "en";
             L.Ru = settings.UiLanguage == "ru";
+            settings.Theme = cbTheme.Value ?? "system";
+            Theme.Apply(settings.Theme);
 
             settings.AskWhereToSave = cbAsk.Checked;
             settings.SaveFolder = SameAsDefault(tbFolder.Text.Trim(), System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "HyperShot"));
             if (tbPattern.Text.Trim().Length > 0) settings.FileNamePattern = tbPattern.Text.Trim();
-            settings.PenWidth = (int)nuPen.Value;
+            settings.PenWidth = nuPen.IntValue(0, 60, settings.PenWidth);
 
-            settings.OcrLanguage = ((Item)cbLang.SelectedItem).Value;
-            settings.OcrEngines = ((Item)cbEngine.SelectedItem).Value;
+            settings.OcrLanguage = cbLang.Value ?? "auto";
+            settings.OcrEngines = rbOnline.Checked ? OnlineOcr.Mode : rbWindows.Checked ? "windows" : rbPaddle.Checked ? "paddle" : "auto";
+            settings.OnlineOcrKey = tbOnlineKey.Text.Trim();
             settings.TextModeKeepOpen = cbTextKeep.Checked;
             settings.OcrUpscale = cbUpscale.Checked;
             settings.OcrJoinLines = cbJoin.Checked;
 
             settings.VideoFolder = SameAsDefault(tbVFolder.Text.Trim(), System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "HyperShot"));
             if (tbVPattern.Text.Trim().Length > 0) settings.VideoFileNamePattern = tbVPattern.Text.Trim();
-            settings.VideoFps = (int)nuFps.Value;
-            settings.VideoCountdown = (int)nuCountdown.Value;
+            settings.VideoFps = nuFps.IntValue(5, 60, settings.VideoFps);
+            settings.VideoCountdown = nuCountdown.IntValue(0, 10, settings.VideoCountdown);
             settings.VideoCursor = cbCursor.Checked;
             settings.VideoSystemAudio = cbSysAudio.Checked;
             settings.VideoMicrophone = cbMic.Checked;
@@ -225,183 +418,6 @@ namespace HyperShot
         private void Warn(string text)
         {
             MessageBox.Show(this, text, "HyperShot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
-        // ------------------------------------------------------------------ layout helpers
-
-        private TableLayoutPanel NewTable(TabControl tabs, string title)
-        {
-            TabPage page = new TabPage(title);
-            page.UseVisualStyleBackColor = true;
-            TableLayoutPanel t = new TableLayoutPanel();
-            t.Dock = DockStyle.Fill;
-            t.AutoScroll = true;
-            t.Padding = new Padding(Px(14), Px(12), Px(14), Px(8));
-            t.ColumnCount = 2;
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            page.Controls.Add(t);
-            tabs.TabPages.Add(page);
-            return t;
-        }
-
-        private void AddRow(TableLayoutPanel t, string label, Control c)
-        {
-            Label l = new Label();
-            l.Text = label;
-            l.AutoSize = true;
-            l.Anchor = AnchorStyles.Left;
-            l.Margin = new Padding(0, Px(6), Px(14), Px(6));
-            c.Anchor = c is NumericUpDown ? AnchorStyles.Left : AnchorStyles.Left | AnchorStyles.Right;
-            c.Margin = new Padding(0, Px(4), 0, Px(4));
-            int row = t.RowCount;
-            t.RowCount = row + 1;
-            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            t.Controls.Add(l, 0, row);
-            t.Controls.Add(c, 1, row);
-        }
-
-        private void AddWide(TableLayoutPanel t, Control c)
-        {
-            int row = t.RowCount;
-            t.RowCount = row + 1;
-            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            t.Controls.Add(c, 0, row);
-            t.SetColumnSpan(c, 2);
-        }
-
-        private CheckBox AddCheck(TableLayoutPanel t, string text, bool value)
-        {
-            CheckBox cb = new CheckBox();
-            cb.Text = text;
-            cb.Checked = value;
-            cb.AutoSize = true;
-            cb.Margin = new Padding(0, Px(6), 0, Px(4));
-            AddWide(t, cb);
-            return cb;
-        }
-
-        private void AddNote(TableLayoutPanel t, string text)
-        {
-            Label l = new Label();
-            l.Text = text;
-            l.AutoSize = true;
-            l.MaximumSize = new Size(Px(520), 0);
-            l.ForeColor = SystemColors.GrayText;
-            l.Margin = new Padding(0, 0, 0, Px(8));
-            AddWide(t, l);
-        }
-
-        private NumericUpDown Num(int min, int max, int value)
-        {
-            NumericUpDown n = new NumericUpDown();
-            n.Minimum = min;
-            n.Maximum = max;
-            n.Value = Math.Max(min, Math.Min(max, value));
-            n.Width = Px(80);
-            return n;
-        }
-
-        private ComboBox Combo()
-        {
-            ComboBox c = new ComboBox();
-            c.DropDownStyle = ComboBoxStyle.DropDownList;
-            return c;
-        }
-
-        private static void Select(ComboBox c, string value)
-        {
-            for (int i = 0; i < c.Items.Count; i++)
-                if (string.Equals(((Item)c.Items[i]).Value, value, StringComparison.OrdinalIgnoreCase)) { c.SelectedIndex = i; return; }
-            if (c.Items.Count > 0) c.SelectedIndex = 0;
-        }
-
-        private Control FolderPicker(TextBox tb)
-        {
-            TableLayoutPanel p = new TableLayoutPanel();
-            p.ColumnCount = 2;
-            p.RowCount = 1;
-            p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            p.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            p.AutoSize = true;
-            p.Margin = Padding.Empty;
-            tb.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            tb.Margin = new Padding(0, 0, Px(6), 0);
-            Button b = new Button();
-            b.Text = L.T("Browse…", "Обзор…");
-            b.AutoSize = true;
-            b.Margin = Padding.Empty;
-            b.Click += delegate
-            {
-                using (FolderBrowserDialog d = new FolderBrowserDialog())
-                {
-                    d.SelectedPath = tb.Text;
-                    d.ShowNewFolderButton = true;
-                    if (d.ShowDialog(this) == DialogResult.OK) tb.Text = d.SelectedPath;
-                }
-            };
-            p.Controls.Add(tb, 0, 0);
-            p.Controls.Add(b, 1, 0);
-            return p;
-        }
-    }
-
-    /// <summary>Text box that records a key combination, in the format Settings.TryParseHotkey reads.</summary>
-    internal sealed class HotkeyBox : TextBox
-    {
-        [DllImport("user32.dll")]
-        private static extern short GetAsyncKeyState(int vk);
-
-        public HotkeyBox(string value)
-        {
-            Text = value ?? "";
-            ShortcutsEnabled = false;
-            ReadOnly = true;
-            BackColor = SystemColors.Window;
-            Cursor = Cursors.Hand;
-        }
-
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-        {
-            Keys key = keyData & Keys.KeyCode;
-            Keys mods = keyData & Keys.Modifiers;
-            if ((key == Keys.Tab && mods == Keys.None) || (key == Keys.Escape && mods == Keys.None) || (key == Keys.Enter && mods == Keys.None))
-                return base.ProcessCmdKey(ref msg, keyData);
-            if (msg.Msg == 0x0100 /* WM_KEYDOWN */ || msg.Msg == 0x0104 /* WM_SYSKEYDOWN */)
-            {
-                Record(keyData);
-                return true;
-            }
-            return base.ProcessCmdKey(ref msg, keyData);
-        }
-
-        protected override void OnKeyUp(KeyEventArgs e)
-        {
-            // PrintScreen never arrives as a key-down
-            if (e.KeyCode == Keys.PrintScreen) { Record(e.KeyData); e.Handled = true; }
-            base.OnKeyUp(e);
-        }
-
-        private void Record(Keys keyData)
-        {
-            Keys key = keyData & Keys.KeyCode;
-            Keys mods = keyData & Keys.Modifiers;
-            if ((key == Keys.Back || key == Keys.Delete) && mods == Keys.None) { Text = ""; return; }
-            if (key == Keys.ShiftKey || key == Keys.ControlKey || key == Keys.Menu || key == Keys.LWin || key == Keys.RWin) return;
-            Text = Format(key, (mods & Keys.Control) != 0, (mods & Keys.Alt) != 0, (mods & Keys.Shift) != 0,
-                GetAsyncKeyState(0x5B) < 0 || GetAsyncKeyState(0x5C) < 0);
-            SelectionLength = 0;
-        }
-
-        internal static string Format(Keys key, bool ctrl, bool alt, bool shift, bool win)
-        {
-            List<string> parts = new List<string>();
-            if (ctrl) parts.Add("Ctrl");
-            if (alt) parts.Add("Alt");
-            if (shift) parts.Add("Shift");
-            if (win) parts.Add("Win");
-            parts.Add(key == Keys.PrintScreen ? "PrintScreen" : key.ToString());
-            return string.Join("+", parts.ToArray());
         }
     }
 }

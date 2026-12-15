@@ -59,7 +59,8 @@ namespace HyperShot
             hotkeys.HotkeyPressed += OnHotkey;
 
             tray = new NotifyIcon();
-            tray.Icon = appIcon;
+            tray.Icon = TrayIcon(false);
+            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
             tray.Text = "HyperShot";
             tray.Visible = true;
             tray.MouseClick += delegate(object s, MouseEventArgs e)
@@ -74,16 +75,65 @@ namespace HyperShot
                 if (p == null) return;
                 try { Process.Start("explorer.exe", "/select,\"" + p + "\""); } catch (Exception) { }
             };
-            tray.ContextMenuStrip = new ContextMenuStrip();
+            tray.ContextMenuStrip = ThemedMenu.Create();
             tray.ContextMenuStrip.Opening += delegate { BuildMenu(); };
             BuildMenu();
 
-            string failed = RegisterHotkeys();
-            if (failed != null)
-                Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
-            else
-                Balloon(L.T("HyperShot is running", "HyperShot запущен"), settings.HotkeyCapture + L.T(" — capture a region\r\n", " — снимок области\r\n") + settings.HotkeyText + L.T(" — recognise text\r\n", " — распознать текст\r\n") + settings.HotkeyVideo + L.T(" — record video", " — запись видео"), ToolTipIcon.Info);
+            if (!ReportHotkeys(RegisterHotkeys()))
+                Balloon(L.T("HyperShot is running", "HyperShot запущен"), KeyName(settings.HotkeyCapture) + L.T(" — screenshot · ", " — снимок · ") + KeyName(settings.HotkeyText) + L.T(" — text", " — текст")
+                    + (settings.HotkeyVideo.Length > 0 ? " · " + KeyName(settings.HotkeyVideo) + L.T(" — video", " — видео") : ""), ToolTipIcon.Info);
         }
+
+        /// <summary>Hotkey as shown to the user: PrintScreen is written PrtScr.</summary>
+        public static string KeyName(string hotkey)
+        {
+            return (hotkey ?? "").Replace("PrintScreen", "PrtScr");
+        }
+
+        // ------------------------------------------------------------------ tray icon and theme
+
+        private bool trayRecording;
+
+        /// <summary>Monochrome glyph matching the taskbar theme; with a red dot while recording.</summary>
+        private static Icon TrayIcon(bool rec)
+        {
+            string name = "HyperShot.tray-" + (Theme.TaskbarLight ? "light" : "dark") + (rec ? "-rec" : "") + ".ico";
+            try
+            {
+                using (Stream st = typeof(TrayApp).Assembly.GetManifestResourceStream(name))
+                    if (st != null) return new Icon(st, SystemInformation.SmallIconSize);
+            }
+            catch (Exception) { }
+            return SystemIcons.Application;
+        }
+
+        private void SetTrayRecording(bool rec)
+        {
+            trayRecording = rec;
+            Icon old = tray.Icon;
+            tray.Icon = TrayIcon(rec);
+            if (old != null && old != SystemIcons.Application) old.Dispose();
+            tray.Text = rec ? L.T("HyperShot — recording (click to stop)", "HyperShot — идёт запись (нажмите, чтобы остановить)") : "HyperShot";
+        }
+
+        private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            // WM_SETTINGCHANGE "ImmersiveColorSet": light/dark mode of Windows or of the taskbar changed
+            if (e.Category != UserPreferenceCategory.General && e.Category != UserPreferenceCategory.Color) return;
+            Theme.Apply(settings.Theme);
+            SetTrayRecording(trayRecording);
+        }
+
+        /// <summary>Shows the «key is taken» notification; returns true if there was a problem.</summary>
+        private bool ReportHotkeys(string failed)
+        {
+            if (failed == null) return false;
+            Balloon(failed + L.T(" is used by another app", " занята другой программой"),
+                L.T("Choose another key in Settings → General.", "Выберите другую клавишу: Настройки → Основные.") + hotkeyHint, ToolTipIcon.Warning);
+            return true;
+        }
+
+        private string hotkeyHint = "";
 
         // ------------------------------------------------------------------ hotkeys
 
@@ -96,11 +146,11 @@ namespace HyperShot
             RegisterOne(HotkeyCaptureId, settings.HotkeyCapture, problems);
             RegisterOne(HotkeyTextId, settings.HotkeyText, problems);
             if (!string.IsNullOrEmpty(settings.HotkeyVideo)) RegisterOne(HotkeyVideoId, settings.HotkeyVideo, problems);
+            hotkeyHint = "";
             if (problems.Count == 0) return null;
-            string msg = string.Join(", ", problems.ToArray()) + L.T(" could not be registered.", " не удалось назначить.");
-            if (settings.HotkeyCapture.ToLowerInvariant().Contains("print") || settings.HotkeyText.ToLowerInvariant().Contains("print")
-                || settings.HotkeyVideo.ToLowerInvariant().Contains("print"))
-                msg += L.T("\r\nTurn off in Windows: Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then choose “Reload settings”.", "\r\nОтключите в Windows: Параметры → Специальные возможности → Клавиатура → «Использовать клавишу Print Screen для запуска функции создания фрагмента экрана», затем «Перечитать настройки».");
+            string msg = string.Join(", ", problems.ToArray());
+            if (msg.Contains("PrtScr"))
+                hotkeyHint = L.T("\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.", "\r\nИли отключите в Windows: Специальные возможности → Клавиатура → «Использовать клавишу Print Screen…».");
             return msg;
         }
 
@@ -110,11 +160,11 @@ namespace HyperShot
             Keys key;
             if (!Settings.TryParseHotkey(text, out mods, out key))
             {
-                problems.Add("«" + text + L.T("» (not recognised)", "» (не распознано)"));
+                problems.Add(KeyName(text) + L.T(" (not recognised)", " (не распознано)"));
                 return;
             }
             if (!Native.RegisterHotKey(hotkeys.Handle, id, mods | Native.MOD_NOREPEAT, (uint)key))
-                problems.Add("«" + text + "»");
+                problems.Add(KeyName(text));
         }
 
         private void OnHotkey(int id)
@@ -137,7 +187,7 @@ namespace HyperShot
         {
             if (recording != null)
             {
-                Balloon(L.T("Already recording", "Запись уже идёт"), L.T("Stop it with the Stop button or ", "Остановите её кнопкой «Стоп» или ") + settings.HotkeyVideo, ToolTipIcon.Info);
+                Balloon(L.T("Already recording", "Запись уже идёт"), L.T("Stop it with the Stop button or ", "Остановите её кнопкой «Стоп» или ") + KeyName(settings.HotkeyVideo), ToolTipIcon.Info);
                 return;
             }
             // the H.264 encoder needs a sensible minimum size
@@ -165,17 +215,18 @@ namespace HyperShot
 
             recording = new RecordingSession(r, path, settings);
             recording.Completed += OnRecordingCompleted;
-            tray.Text = L.T("HyperShot — recording (click to stop)", "HyperShot — идёт запись (клик — стоп)");
+            RecordingBar.VideoHotkey = settings.HotkeyVideo;
+            SetTrayRecording(true);
             recording.Start();
         }
 
         private void OnRecordingCompleted(RecordingSession s, string path, Exception error)
         {
             if (recording == s) recording = null;
-            tray.Text = "HyperShot";
+            SetTrayRecording(false);
             if (error != null)
             {
-                Balloon(L.T("Video was not recorded", "Видео не записано"), error.Message, ToolTipIcon.Error);
+                Balloon(L.T("Couldn’t save the video", "Не удалось сохранить видео"), error.Message.TrimEnd('.') + L.T(". Nothing was deleted.", ". Ничего не удалено."), ToolTipIcon.Error);
                 return;
             }
             if (path == null) return; // cancelled
@@ -189,8 +240,12 @@ namespace HyperShot
             }
             catch (Exception) { }
             string warn = s.Warnings;
-            Balloon(L.T("Video saved", "Видео сохранено"), Path.GetFileName(path) + (warn.Length > 0 ? L.T("\r\nSound not recorded: ", "\r\nЗвук не записан: ") + warn : "") + (copied ? L.T("\r\nThe file is on the clipboard: Ctrl+V pastes it into a chat or folder.", "\r\nФайл в буфере обмена: Ctrl+V вставит его в чат или папку.") : "")
-                + L.T("\r\nClick to show it in its folder.", "\r\nНажмите, чтобы показать в папке."), ToolTipIcon.Info);
+            TimeSpan d = s.Duration;
+            string len = string.Format("{0:00}:{1:00}:{2:00}", (int)d.TotalHours, d.Minutes, d.Seconds);
+            Balloon(L.T("Video saved · ", "Видео сохранено · ") + len,
+                (copied ? L.T("The file is on the clipboard — paste it into a chat. ", "Файл в буфере обмена — вставьте его в чат. ") : Path.GetFileName(path) + ". ")
+                + L.T("Click to open the folder.", "Нажмите, чтобы открыть папку.")
+                + (warn.Length > 0 ? L.T("\r\nSound not recorded: ", "\r\nЗвук не записан: ") + warn : ""), ToolTipIcon.Info);
             balloonClickPath = path;
         }
 
@@ -280,7 +335,8 @@ namespace HyperShot
                     Directory.CreateDirectory(folder);
                     string path = UniquePath(Path.Combine(folder, name + ".png"));
                     bmp.Save(path, ImageFormat.Png);
-                    Balloon(L.T("Screenshot saved", "Снимок сохранён"), path, ToolTipIcon.Info);
+                    Balloon(L.T("Screenshot saved", "Снимок сохранён"), Path.GetFileName(path) + L.T(". Click to open the folder.", ". Нажмите, чтобы открыть папку."), ToolTipIcon.Info);
+                    balloonClickPath = path;
                     return true;
                 }
                 catch (Exception ex)
@@ -394,23 +450,23 @@ namespace HyperShot
         {
             ContextMenuStrip m = tray.ContextMenuStrip;
             m.Items.Clear();
+            m.MinimumSize = new Size(ScalePx(340), 0);
             if (recording != null)
             {
-                ToolStripMenuItem stop = new ToolStripMenuItem(L.T("Stop recording", "Остановить запись"), null, delegate { if (recording != null) recording.Stop(); });
-                stop.ShortcutKeyDisplayString = settings.HotkeyVideo;
-                stop.Font = new Font(stop.Font, FontStyle.Bold);
+                ToolStripMenuItem stop = new ToolStripMenuItem(L.T("Stop recording", "Остановить запись"), ThemedMenu.RecDot(), delegate { if (recording != null) recording.Stop(); });
+                stop.ShortcutKeyDisplayString = KeyName(settings.HotkeyVideo);
+                stop.Font = new Font(m.Font, FontStyle.Bold);
                 m.Items.Add(stop);
                 m.Items.Add(new ToolStripSeparator());
             }
             ToolStripMenuItem cap = new ToolStripMenuItem(L.T("Capture region", "Снимок области"), null, delegate { StartCapture(false); });
-            cap.ShortcutKeyDisplayString = settings.HotkeyCapture;
-            cap.Font = new Font(cap.Font, FontStyle.Bold);
+            cap.ShortcutKeyDisplayString = KeyName(settings.HotkeyCapture);
             m.Items.Add(cap);
             ToolStripMenuItem txt = new ToolStripMenuItem(L.T("Recognise text", "Распознать текст"), null, delegate { StartCapture(true); });
-            txt.ShortcutKeyDisplayString = settings.HotkeyText;
+            txt.ShortcutKeyDisplayString = KeyName(settings.HotkeyText);
             m.Items.Add(txt);
-            ToolStripMenuItem vid = new ToolStripMenuItem(L.T("Record region video", "Записать видео области"), null, delegate { ToggleVideo(); });
-            vid.ShortcutKeyDisplayString = settings.HotkeyVideo;
+            ToolStripMenuItem vid = new ToolStripMenuItem(L.T("Record region video", "Видео области"), null, delegate { ToggleVideo(); });
+            vid.ShortcutKeyDisplayString = KeyName(settings.HotkeyVideo);
             vid.Enabled = recording == null;
             m.Items.Add(vid);
             m.Items.Add(new ToolStripSeparator());
@@ -437,7 +493,7 @@ namespace HyperShot
             }
             m.Items.Add(engMenu);
 
-            ToolStripMenuItem textWin = new ToolStripMenuItem(settings.HotkeyText + L.T(": show text over the screenshot", ": показывать текст поверх снимка"));
+            ToolStripMenuItem textWin = new ToolStripMenuItem(KeyName(settings.HotkeyText) + L.T(": show text over the screenshot", ": текст поверх снимка"));
             textWin.Checked = settings.TextModeKeepOpen;
             textWin.Click += delegate { settings.TextModeKeepOpen = !settings.TextModeKeepOpen; settings.Save(); };
             m.Items.Add(textWin);
@@ -446,28 +502,13 @@ namespace HyperShot
             ask.Checked = settings.AskWhereToSave;
             ask.Click += delegate { settings.AskWhereToSave = !settings.AskWhereToSave; settings.Save(); };
             m.Items.Add(ask);
-
-            m.Items.Add(L.T("Open screenshots folder", "Открыть папку со снимками"), null, delegate
-            {
-                try
-                {
-                    Directory.CreateDirectory(settings.EffectiveSaveFolder);
-                    Process.Start("explorer.exe", "\"" + settings.EffectiveSaveFolder + "\"");
-                }
-                catch (Exception) { }
-            });
-            m.Items.Add(L.T("Open videos folder", "Открыть папку с видео"), null, delegate
-            {
-                try
-                {
-                    Directory.CreateDirectory(settings.EffectiveVideoFolder);
-                    Process.Start("explorer.exe", "\"" + settings.EffectiveVideoFolder + "\"");
-                }
-                catch (Exception) { }
-            });
             m.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem auto = new ToolStripMenuItem(L.T("Start with Windows", "Запускать вместе с Windows"));
+            m.Items.Add(L.T("Open screenshots folder", "Открыть папку снимков"), null, delegate { OpenFolder(settings.EffectiveSaveFolder); });
+            m.Items.Add(L.T("Open videos folder", "Открыть папку видео"), null, delegate { OpenFolder(settings.EffectiveVideoFolder); });
+            m.Items.Add(new ToolStripSeparator());
+
+            ToolStripMenuItem auto = new ToolStripMenuItem(L.T("Start with Windows", "Запускать с Windows"));
             auto.Checked = IsAutostart();
             auto.Click += delegate { SetAutostart(!IsAutostart()); };
             m.Items.Add(auto);
@@ -475,12 +516,28 @@ namespace HyperShot
             m.Items.Add(L.T("Reload settings", "Перечитать настройки"), null, delegate
             {
                 settings = Settings.Load();
-                string failed = RegisterHotkeys();
-                if (failed != null) Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
-                else Balloon(L.T("Settings applied", "Настройки применены"), settings.HotkeyCapture + " / " + settings.HotkeyText + " / " + settings.HotkeyVideo, ToolTipIcon.Info);
+                SetTrayRecording(trayRecording);
+                if (!ReportHotkeys(RegisterHotkeys()))
+                    Balloon(L.T("Settings applied", "Настройки применены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText) + " / " + KeyName(settings.HotkeyVideo), ToolTipIcon.Info);
             });
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(L.T("Exit", "Выход"), null, delegate { ExitThread(); });
+        }
+
+        private static void OpenFolder(string folder)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                Process.Start("explorer.exe", "\"" + folder + "\"");
+            }
+            catch (Exception) { }
+        }
+
+        private static int ScalePx(int v)
+        {
+            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero))
+                return (int)Math.Round(v * g.DpiX / 96f);
         }
 
         private SettingsForm settingsForm;
@@ -497,10 +554,10 @@ namespace HyperShot
             {
                 bool ok = settingsForm.ShowDialog() == DialogResult.OK;
                 if (ok && settingsForm.Autostart != wasAuto) SetAutostart(settingsForm.Autostart);
-                string failed = RegisterHotkeys();
-                if (failed != null) Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
-                else if (ok) Balloon(L.T("Settings saved", "Настройки сохранены"), settings.HotkeyCapture + " / " + settings.HotkeyText
-                    + (settings.HotkeyVideo.Length > 0 ? " / " + settings.HotkeyVideo : ""), ToolTipIcon.Info);
+                if (ok) SetTrayRecording(trayRecording); // theme may have changed
+                if (!ReportHotkeys(RegisterHotkeys()) && ok)
+                    Balloon(L.T("Settings saved", "Настройки сохранены"), KeyName(settings.HotkeyCapture) + " / " + KeyName(settings.HotkeyText)
+                        + (settings.HotkeyVideo.Length > 0 ? " / " + KeyName(settings.HotkeyVideo) : ""), ToolTipIcon.Info);
             }
             settingsForm = null;
         }
@@ -586,6 +643,7 @@ namespace HyperShot
             Native.UnregisterHotKey(hotkeys.Handle, HotkeyTextId);
             Native.UnregisterHotKey(hotkeys.Handle, HotkeyVideoId);
             hotkeys.Dispose();
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             tray.Visible = false;
             tray.Dispose();
             settings.Save();

@@ -28,6 +28,9 @@ namespace HyperShot
         private DateTime countdownEnd;
         public State Current { get; private set; }
 
+        /// <summary>Length of the recorded video so far.</summary>
+        public TimeSpan Duration { get { return recorder == null ? TimeSpan.Zero : recorder.Elapsed; } }
+
         /// <summary>Non-fatal problems of the last recording (e.g. no microphone), empty if none.</summary>
         public string Warnings
         {
@@ -41,7 +44,7 @@ namespace HyperShot
             this.settings = settings;
             frame = new RecordingFrame(region);
             bar = new RecordingBar(this, region);
-            timer.Interval = 200;
+            timer.Interval = 100;
             timer.Tick += delegate { Tick(); };
         }
 
@@ -80,7 +83,7 @@ namespace HyperShot
             {
                 TimeSpan e = recorder.Elapsed;
                 bar.Status = string.Format("{0:00}:{1:00}:{2:00}", (int)e.TotalHours, e.Minutes, e.Seconds);
-                bar.Blink = Current == State.Recording && DateTime.UtcNow.Millisecond < 600;
+                bar.Blink = Current == State.Recording && DateTime.UtcNow.Millisecond < 500;
             }
             bar.Invalidate();
         }
@@ -100,6 +103,7 @@ namespace HyperShot
             if (Current != State.Recording && Current != State.Paused) return;
             Current = State.Finishing;
             bar.Status = L.T("Saving…", "Сохранение…");
+            timer.Interval = 33; // spinner
             bar.Invalidate();
             frame.Hide();
             recorder.Stop();
@@ -166,6 +170,20 @@ namespace HyperShot
             }
             catch (Exception) { }
         }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        /// <summary>Windows 11 rounded corners (DWMWA_WINDOW_CORNER_PREFERENCE). Returns false where unsupported.</summary>
+        public static bool RoundCorners(IntPtr hwnd, bool small)
+        {
+            try
+            {
+                int v = small ? 3 : 2;
+                return DwmSetWindowAttribute(hwnd, 33, ref v, 4) == 0;
+            }
+            catch (Exception) { return false; }
+        }
     }
 
     /// <summary>Thin red frame drawn just outside the recorded region (so it is not in the video).</summary>
@@ -182,7 +200,7 @@ namespace HyperShot
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = Color.FromArgb(61, 155, 255);
+            BackColor = Theme.Accent;
             Rectangle outer = Rectangle.Inflate(region, t, t);
             Bounds = outer;
             using (GraphicsPath p = new GraphicsPath())
@@ -196,7 +214,7 @@ namespace HyperShot
 
         public void SetRecording(bool on)
         {
-            BackColor = on ? Color.FromArgb(235, 45, 45) : Color.FromArgb(61, 155, 255);
+            BackColor = on ? Theme.Record : Theme.Accent;
             Invalidate();
         }
 
@@ -226,26 +244,100 @@ namespace HyperShot
         }
     }
 
-    /// <summary>Control bar: ● timer | pause | stop | discard. Does not take focus, can be dragged.</summary>
+    /// <summary>Small themed tooltip window (spec «Tooltip») for the windows that are not the overlay.</summary>
+    internal sealed class TipWindow : Form
+    {
+        private Ui.Rich rich;
+        private float S = 1f;
+
+        public TipWindow()
+        {
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            TopMost = true;
+            StartPosition = FormStartPosition.Manual;
+            AutoScaleMode = AutoScaleMode.None;
+            DoubleBuffered = true;
+        }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= RecWin.WS_EX_TOOLWINDOW | RecWin.WS_EX_TOPMOST | RecWin.WS_EX_NOACTIVATE | RecWin.WS_EX_TRANSPARENT;
+                return cp;
+            }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            RecWin.ExcludeFromCapture(Handle);
+            RecWin.RoundCorners(Handle, true);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x02E0 /* WM_DPICHANGED */) { m.Result = IntPtr.Zero; return; }
+            if (m.Msg == 0x0084 /* WM_NCHITTEST */) { m.Result = new IntPtr(-1); return; }
+            base.WndProc(ref m);
+        }
+
+        /// <summary>Shows the markup below <paramref name="anchor"/> (screen coords), or above it if there is no room.</summary>
+        public void ShowAt(string markup, Rectangle anchor, Rectangle panel, float scale)
+        {
+            S = scale;
+            rich = new Ui.Rich(markup, 12);
+            SizeF sz;
+            using (Bitmap b = new Bitmap(1, 1))
+            using (Graphics g = Graphics.FromImage(b))
+                sz = Ui.BoxSize(g, rich, 28, 10, S, Theme.Current);
+            Rectangle mon = Screen.FromRectangle(panel).WorkingArea;
+            int gap = (int)Math.Round(6 * S);
+            Rectangle r = new Rectangle(anchor.Left, panel.Bottom + gap, (int)sz.Width, (int)sz.Height);
+            if (r.Bottom > mon.Bottom) r.Y = panel.Top - gap - r.Height;
+            r.X = Math.Max(mon.Left, Math.Min(r.X, mon.Right - r.Width));
+            Bounds = r;
+            BackColor = Theme.Current.TooltipFill;
+            if (!Visible) Show();
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (rich == null) return;
+            Theme t = Theme.Current;
+            Graphics g = e.Graphics;
+            Ui.SetQuality(g);
+            using (Pen p = new Pen(t.TooltipBorder))
+                g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+            rich.Layout(g, 10 * S, Height / 2f, S, t, t.Text, t.TextSecondary, false, true);
+        }
+    }
+
+    /// <summary>
+    /// Control bar (spec 5.6): indicator slot | pause | Stop | separator | delete. Same width in every state.
+    /// Does not take focus, can be dragged.
+    /// </summary>
     internal sealed class RecordingBar : Form
     {
         private enum Hit { None, Pause, Stop, Discard }
 
         private readonly RecordingSession session;
         private readonly float S;
-        private Rectangle rPause, rStop, rDiscard;
+        private Rectangle rPause, rStop, rDiscard, rSep;
         private Hit hover = Hit.None;
+        private Hit pressed = Hit.None;
         private Point dragFrom;
         private bool dragging;
-        private readonly ToolTip tip = new ToolTip();
+        private readonly TipWindow tip = new TipWindow();
+        private readonly Timer tipTimer = new Timer();
         public string Status = "";
 
         public bool Blink = true;
-
-        private static readonly Color Bg = Color.FromArgb(30, 31, 36);
-        private static readonly Color Border = Color.FromArgb(58, 60, 68);
-        private static readonly Color Fg = Color.FromArgb(232, 234, 240);
-        private static readonly Color Red = Color.FromArgb(235, 45, 45);
 
         public RecordingBar(RecordingSession session, Rectangle region)
         {
@@ -256,20 +348,23 @@ namespace HyperShot
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = Bg;
+            BackColor = Theme.Current.PanelOpaque;
             DoubleBuffered = true;
             Text = L.T("HyperShot — recording", "HyperShot — запись");
-            tip.ShowAlways = true;
+            tipTimer.Interval = 400;
+            tipTimer.Tick += delegate { tipTimer.Stop(); ShowTip(); };
 
-            int b = (int)Math.Round(32 * S), pad = (int)Math.Round(5 * S);
-            int statusW = (int)Math.Round(150 * S);
-            int stopW = (int)Math.Round(88 * S);
-            int w = pad + statusW + b + pad + stopW + pad + b + pad;
-            int h = b + pad * 2;
+            int b = (int)Math.Round(32 * S), pad = (int)Math.Round(4 * S), gap2 = (int)Math.Round(2 * S);
+            int statusW = (int)Math.Round(148 * S);
+            int stopW = (int)Math.Round(96 * S);
+            int line = Math.Max(1, (int)Math.Floor(S)), m = (int)Math.Round(3 * S);
             int x = pad + statusW;
-            rPause = new Rectangle(x, pad, b, b); x += b + pad;
-            rStop = new Rectangle(x, pad, stopW, b); x += stopW + pad;
-            rDiscard = new Rectangle(x, pad, b, b);
+            rPause = new Rectangle(x, pad, b, b); x += b + gap2;
+            rStop = new Rectangle(x, pad, stopW, b); x += stopW;
+            rSep = new Rectangle(x + m, pad + (b - (int)Math.Round(20 * S)) / 2, line, (int)Math.Round(20 * S)); x += line + 2 * m;
+            rDiscard = new Rectangle(x, pad, b, b); x += b;
+            int w = x + pad;
+            int h = b + pad * 2;
 
             Rectangle mon = Screen.FromRectangle(region).Bounds;
             int gap = (int)Math.Round(10 * S);
@@ -279,8 +374,6 @@ namespace HyperShot
             if (by < mon.Top) by = region.Bottom - h - gap; // full-screen region: inside, hidden from capture by display affinity
             bx = Math.Max(mon.Left + gap, Math.Min(bx, mon.Right - w - gap));
             Bounds = new Rectangle(bx, by, w, h);
-            using (GraphicsPath p = RoundRect(new Rectangle(0, 0, w, h), 8 * S))
-                base.Region = new Region(p);
         }
 
         protected override bool ShowWithoutActivation { get { return true; } }
@@ -299,6 +392,10 @@ namespace HyperShot
         {
             base.OnHandleCreated(e);
             RecWin.ExcludeFromCapture(Handle);
+            // Windows 11 rounds the window (with its own soft shadow); older Windows get a clipped region
+            if (!RecWin.RoundCorners(Handle, false))
+                using (GraphicsPath p = Ui.Round(new RectangleF(0, 0, Width, Height), 8 * S))
+                    base.Region = new Region(p);
         }
 
         protected override void WndProc(ref Message m)
@@ -310,13 +407,19 @@ namespace HyperShot
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            tipTimer.Dispose();
+            tip.Close();
             tip.Dispose();
             base.OnFormClosed(e);
         }
 
+        private RecordingSession.State St { get { return session.Current; } }
+        private bool PauseEnabled { get { return St == RecordingSession.State.Recording || St == RecordingSession.State.Paused; } }
+        private bool StopEnabled { get { return St != RecordingSession.State.Finishing && St != RecordingSession.State.Done; } }
+
         private Hit HitTest(Point p)
         {
-            if (rPause.Contains(p) && session.Current != RecordingSession.State.Countdown) return Hit.Pause;
+            if (rPause.Contains(p)) return Hit.Pause;
             if (rStop.Contains(p)) return Hit.Stop;
             if (rDiscard.Contains(p)) return Hit.Discard;
             return Hit.None;
@@ -328,10 +431,38 @@ namespace HyperShot
             if (e.Button != MouseButtons.Left) return;
             Hit h = HitTest(e.Location);
             if (h == Hit.None) { dragging = true; dragFrom = e.Location; return; }
-            if (session.Current == RecordingSession.State.Finishing) return;
-            if (h == Hit.Pause) session.TogglePause();
+            if (!StopEnabled) return;
+            pressed = h;
+            Invalidate();
+            if (h == Hit.Pause) { if (PauseEnabled) session.TogglePause(); }
             else if (h == Hit.Stop) session.Stop();
             else if (h == Hit.Discard) session.Cancel();
+        }
+
+        private string TipText(Hit h)
+        {
+            bool countdown = St == RecordingSession.State.Countdown;
+            if (h == Hit.Pause) return St == RecordingSession.State.Paused ? L.T("Resume", "Продолжить") : L.T("Pause", "Пауза");
+            if (h == Hit.Stop) return countdown ? L.T("Cancel", "Отмена") : L.T("Stop", "Стоп") + " [" + HotkeyName() + "]";
+            if (h == Hit.Discard) return L.T("Stop and delete the file", "Остановить и удалить файл");
+            return null;
+        }
+
+        /// <summary>Video hotkey for the Stop tooltip; set by the tray app.</summary>
+        public static string VideoHotkey = "Shift+PrintScreen";
+
+        private static string HotkeyName()
+        {
+            return VideoHotkey.Replace("PrintScreen", "PrtScr");
+        }
+
+        private void ShowTip()
+        {
+            string t = TipText(hover);
+            if (t == null) { tip.Hide(); return; }
+            Rectangle a = hover == Hit.Pause ? rPause : hover == Hit.Stop ? rStop : rDiscard;
+            a.Offset(Location);
+            tip.ShowAt(t, a, Bounds, S);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -347,13 +478,9 @@ namespace HyperShot
             {
                 hover = h;
                 Cursor = h == Hit.None ? Cursors.SizeAll : Cursors.Hand;
-                string t = null;
-                bool countdown = session.Current == RecordingSession.State.Countdown;
-                if (h == Hit.Pause) t = session.Current == RecordingSession.State.Paused ? L.T("Resume recording", "Продолжить запись") : L.T("Pause", "Пауза");
-                else if (h == Hit.Stop) t = countdown ? L.T("Cancel recording", "Отменить запись") : L.T("Stop and save (the same key that started recording)", "Остановить и сохранить (та же клавиша, что и для начала записи)");
-                else if (h == Hit.Discard) t = L.T("Delete recording", "Удалить запись");
-                if (t != null) tip.Show(t, this, e.X, Height + (int)(4 * S), 3000);
-                else tip.Hide(this);
+                tip.Hide();
+                tipTimer.Stop();
+                if (h != Hit.None) tipTimer.Start();
                 Invalidate();
             }
         }
@@ -362,103 +489,90 @@ namespace HyperShot
         {
             base.OnMouseUp(e);
             dragging = false;
+            if (pressed != Hit.None) { pressed = Hit.None; Invalidate(); }
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
             hover = Hit.None;
-            tip.Hide(this);
+            tipTimer.Stop();
+            tip.Hide();
             Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using (Pen bp = new Pen(Border, 1))
-            using (GraphicsPath p = RoundRect(new Rectangle(0, 0, Width - 1, Height - 1), 8 * S))
+            Theme t = Theme.Current;
+            Ui.SetQuality(g);
+            using (Pen bp = new Pen(t.PanelBorder, 1))
+            using (GraphicsPath p = Ui.Round(new RectangleF(0.5f, 0.5f, Width - 1, Height - 1), 8 * S))
                 g.DrawPath(bp, p);
 
-            RecordingSession.State st = session.Current;
-            int pad = (int)Math.Round(5 * S);
-            // status: dot + time
-            float d = 10 * S;
+            RecordingSession.State st = St;
             float cy = Height / 2f;
-            Color dot = st == RecordingSession.State.Recording ? (Blink ? Red : Color.FromArgb(120, Red))
-                : st == RecordingSession.State.Countdown ? Color.FromArgb(61, 155, 255) : Color.FromArgb(150, 150, 150);
-            using (SolidBrush db = new SolidBrush(dot))
-                g.FillEllipse(db, pad + 6 * S, cy - d / 2, d, d);
-            using (Font f = new Font("Segoe UI Semibold", 13 * S, FontStyle.Regular, GraphicsUnit.Pixel))
-            using (SolidBrush fb = new SolidBrush(Fg))
-            using (StringFormat sf = new StringFormat())
-            {
-                sf.LineAlignment = StringAlignment.Center;
-                sf.Trimming = StringTrimming.EllipsisCharacter;
-                sf.FormatFlags = StringFormatFlags.NoWrap;
-                string s = st == RecordingSession.State.Paused ? Status + L.T("  paused", "  пауза") : Status;
-                g.DrawString(s, f, fb, new RectangleF(pad + 6 * S + d + 7 * S, 0, rPause.Left - (pad + 6 * S + d + 7 * S), Height), sf);
+            float x = (int)Math.Round(4 * S) + 10 * S;
 
-                // pause / resume
-                bool pauseEnabled = st == RecordingSession.State.Recording || st == RecordingSession.State.Paused;
-                DrawButtonBg(g, rPause, hover == Hit.Pause && pauseEnabled, false);
-                Color pc = pauseEnabled ? Fg : Color.FromArgb(90, Fg);
-                using (SolidBrush pb = new SolidBrush(pc))
+            // indicator
+            using (Font f = Ui.Font(13 * S, true))
+            using (Font fr = Ui.Font(13 * S, false))
+            {
+                if (st == RecordingSession.State.Finishing || st == RecordingSession.State.Done)
                 {
-                    float u = rPause.Height / 24f, ox = rPause.Left + rPause.Width / 2f - 12 * u, oy = rPause.Top + rPause.Height / 2f - 12 * u;
-                    if (st == RecordingSession.State.Paused)
-                        g.FillPolygon(pb, new PointF[] { new PointF(ox + 8 * u, oy + 6 * u), new PointF(ox + 18 * u, oy + 12 * u), new PointF(ox + 8 * u, oy + 18 * u) });
+                    Ui.Spinner(g, new RectangleF(x - 3 * S, cy - 7 * S, 14 * S, 14 * S), t.TextSecondary);
+                    Ui.Text(g, Status, f, t.Text, x + 16 * S, cy);
+                }
+                else
+                {
+                    float d = 8 * S;
+                    Color dot = st == RecordingSession.State.Countdown ? Theme.Accent : st == RecordingSession.State.Paused ? Theme.PausedDot : t.RecDot;
+                    bool on = st != RecordingSession.State.Recording || Blink;
+                    if (on)
+                    {
+                        if (st == RecordingSession.State.Recording)
+                            using (SolidBrush hb = new SolidBrush(Theme.Alpha(dot, 0.25)))
+                                g.FillEllipse(hb, x - 3 * S, cy - d / 2 - 3 * S, d + 6 * S, d + 6 * S);
+                        using (SolidBrush db = new SolidBrush(dot))
+                            g.FillEllipse(db, x, cy - d / 2, d, d);
+                    }
+                    float tx = x + d + 8 * S;
+                    if (st == RecordingSession.State.Countdown) Ui.Text(g, Status, f, t.Text, tx, cy);
                     else
                     {
-                        g.FillRectangle(pb, ox + 7.5f * u, oy + 6 * u, 3 * u, 12 * u);
-                        g.FillRectangle(pb, ox + 13.5f * u, oy + 6 * u, 3 * u, 12 * u);
+                        tx += Ui.MonoDigits(g, Status, f, t.Text, tx, cy, true);
+                        if (st == RecordingSession.State.Paused) Ui.Text(g, " " + L.T("paused", "пауза"), fr, t.TextSecondary, tx, cy);
                     }
                 }
 
-                // stop
-                DrawButtonBg(g, rStop, hover == Hit.Stop, true);
-                float su = rStop.Height / 24f;
-                using (SolidBrush wb = new SolidBrush(Color.White))
-                {
-                    g.FillRectangle(wb, rStop.Left + 9 * su, rStop.Top + 7.5f * su, 9 * su, 9 * su);
-                    RectangleF tr = new RectangleF(rStop.Left + 22 * su, rStop.Top, rStop.Right - (rStop.Left + 22 * su), rStop.Height);
-                    g.DrawString(st == RecordingSession.State.Countdown ? L.T("Cancel", "Отмена") : L.T("Stop", "Стоп"), f, wb, tr, sf);
-                }
+                // pause / resume
+                bool pauseOk = PauseEnabled;
+                if (pauseOk && hover == Hit.Pause) Ui.Fill(g, rPause, 6 * S, pressed == Hit.Pause ? t.Pressed : t.Hover);
+                Color pc = pauseOk ? t.Icon : Theme.Alpha(t.Icon, 0.35);
+                Icons.Draw(g, st == RecordingSession.State.Paused ? "resume" : "pause", IconBox(rPause), pc, pc);
 
-                // discard
-                DrawButtonBg(g, rDiscard, hover == Hit.Discard, false);
-                float u2 = rDiscard.Height / 24f, x0 = rDiscard.Left + rDiscard.Width / 2f - 12 * u2, y0 = rDiscard.Top + rDiscard.Height / 2f - 12 * u2;
-                using (Pen xp = new Pen(Fg, 1.8f * u2))
-                {
-                    xp.StartCap = xp.EndCap = LineCap.Round;
-                    // trash can
-                    g.DrawLine(xp, x0 + 6 * u2, y0 + 7 * u2, x0 + 18 * u2, y0 + 7 * u2);
-                    g.DrawLine(xp, x0 + 10 * u2, y0 + 5 * u2, x0 + 14 * u2, y0 + 5 * u2);
-                    g.DrawLines(xp, new PointF[] { new PointF(x0 + 7.5f * u2, y0 + 7 * u2), new PointF(x0 + 8.5f * u2, y0 + 19 * u2), new PointF(x0 + 15.5f * u2, y0 + 19 * u2), new PointF(x0 + 16.5f * u2, y0 + 7 * u2) });
-                }
+                // stop (cancel during the countdown)
+                bool stopOk = StopEnabled;
+                Color sc = !stopOk ? Theme.Alpha(Theme.Record, 0.4) : pressed == Hit.Stop ? Theme.RecordPressed : hover == Hit.Stop ? Theme.RecordHover : Theme.Record;
+                Ui.Fill(g, rStop, 6 * S, sc);
+                Color wc = stopOk ? Color.White : Color.FromArgb(102, 255, 255, 255);
+                Icons.Draw(g, "stop", new RectangleF(rStop.X + 9 * S, rStop.Y + (rStop.Height - 20 * S) / 2f, 20 * S, 20 * S), wc, wc);
+                Ui.Text(g, st == RecordingSession.State.Countdown ? L.T("Cancel", "Отмена") : L.T("Stop", "Стоп"), f, wc, rStop.X + 35 * S, cy);
             }
+
+            using (SolidBrush sb = new SolidBrush(t.Separator))
+                g.FillRectangle(sb, rSep);
+
+            // delete
+            bool delOk = StopEnabled;
+            if (delOk && hover == Hit.Discard) Ui.Fill(g, rDiscard, 6 * S, pressed == Hit.Discard ? t.Pressed : t.Hover);
+            Color dc = delOk ? t.Icon : Theme.Alpha(t.Icon, 0.35);
+            Icons.Draw(g, "delete", IconBox(rDiscard), dc, dc);
         }
 
-        private void DrawButtonBg(Graphics g, Rectangle r, bool hot, bool red)
+        private RectangleF IconBox(Rectangle r)
         {
-            if (!hot && !red) return;
-            Rectangle inner = Rectangle.Inflate(r, -(int)(1 * S), -(int)(1 * S));
-            using (GraphicsPath p = RoundRect(inner, 5 * S))
-            using (SolidBrush b = new SolidBrush(red ? (hot ? Color.FromArgb(255, 80, 80) : Red) : Color.FromArgb(60, 255, 255, 255)))
-                g.FillPath(b, p);
-        }
-
-        private static GraphicsPath RoundRect(Rectangle r, float radius)
-        {
-            float d = radius * 2;
-            GraphicsPath p = new GraphicsPath();
-            p.AddArc(r.Left, r.Top, d, d, 180, 90);
-            p.AddArc(r.Right - d, r.Top, d, d, 270, 90);
-            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            p.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
-            p.CloseFigure();
-            return p;
+            return new RectangleF(r.X + (r.Width - 20 * S) / 2f, r.Y + (r.Height - 20 * S) / 2f, 20 * S, 20 * S);
         }
     }
 }

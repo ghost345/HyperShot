@@ -92,18 +92,33 @@ namespace HyperShot
                 }
             }
 
+            // page of spec 5.4: app icon, spinner + title, a thumbnail, and a «send again» button; theme by prefers-color-scheme
             StringBuilder sb = new StringBuilder();
-            sb.Append("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>HyperShot → " + Html(engine.Name) + "</title>\n");
-            sb.Append("<style>body{background:#1e1f24;color:#e8eaf0;font:15px 'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;height:90vh}</style></head>\n<body>\n");
-            sb.Append(L.T("<div id=\"msg\">Sending the screenshot to ", "<div id=\"msg\">Отправляю снимок в ") + Html(engine.Name) + "…</div>\n");
+            sb.Append("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\">\n<title>HyperShot → " + Html(engine.Name) + "</title>\n<style>\n");
+            sb.Append(":root{--bg:#F4F5F7;--text:#1E2025;--second:#5A5F6A;--border:#C9CDD5;--accent:#3D9BFF;--hover:rgba(0,0,0,.06)}\n");
+            sb.Append("@media (prefers-color-scheme:dark){:root{--bg:#16171A;--text:#E9EBF0;--second:#A9ADB8;--border:#40424A;--hover:rgba(255,255,255,.1)}}\n");
+            sb.Append("html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:13px 'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;justify-content:center}\n");
+            sb.Append(".c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px}\n");
+            sb.Append(".logo{width:56px;height:56px;margin-bottom:8px}.t{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600}\n");
+            sb.Append(".sp{width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);border-top-color:transparent;border-right-color:transparent;box-sizing:border-box;animation:r .8s linear infinite;flex:none}\n");
+            sb.Append("@keyframes r{to{transform:rotate(360deg)}}.s{color:var(--second)}\n");
+            sb.Append(".th{max-width:240px;max-height:180px;border-radius:8px;border:1px solid var(--border);margin:8px 0}\n");
+            sb.Append("button{font:600 13px 'Segoe UI',system-ui,sans-serif;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:6px;height:32px;padding:0 14px;cursor:pointer}\n");
+            sb.Append("button:hover{background:var(--hover)}\n</style></head>\n<body><div class=\"c\">\n");
+            string logo = LogoBase64();
+            if (logo != null) sb.Append("<img class=\"logo\" alt=\"\" src=\"data:image/png;base64,").Append(logo).Append("\">\n");
+            sb.Append("<div class=\"t\"><div class=\"sp\"></div><span id=\"msg\">" + Html(L.T("Sending the screenshot to ", "Отправляем снимок в ") + engine.Name + "…") + "</span></div>\n");
+            sb.Append("<div class=\"s\">" + Html(L.T("The results open in this tab in a moment.", "Результаты откроются в этой вкладке через секунду.")) + "</div>\n");
+            sb.Append("<img class=\"th\" alt=\"\" src=\"data:image/png;base64,").Append(b64).Append("\">\n");
+            sb.Append("<button type=\"button\" onclick=\"send()\">" + Html(L.T("Nothing happening? Send again", "Ничего не происходит? Отправить ещё раз")) + "</button>\n");
             sb.Append("<form id=\"f\" method=\"POST\" enctype=\"multipart/form-data\" action=\"" + Html(action) + "\">\n");
             sb.Append(extra.ToString());
             if (engine.Base64)
                 sb.Append("<input type=\"hidden\" name=\"" + Html(engine.Field) + "\" id=\"data\">\n");
             else
                 sb.Append("<input type=\"file\" name=\"" + Html(engine.Field) + "\" id=\"file\" style=\"display:none\">\n");
-            sb.Append("</form>\n<script>\nvar b64='").Append(b64).Append("';\n");
-            sb.Append("try{\n");
+            sb.Append("</form></div>\n<script>\nvar b64='").Append(b64).Append("';\n");
+            sb.Append("function send(){try{\n");
             if (engine.Base64)
             {
                 sb.Append(" document.getElementById('data').value=b64;\n");
@@ -115,13 +130,30 @@ namespace HyperShot
                 sb.Append(" var dt=new DataTransfer();dt.items.add(file);document.getElementById('file').files=dt.files;\n");
             }
             sb.Append(" document.getElementById('f').submit();\n");
-            sb.Append(L.T("}catch(e){document.getElementById('msg').textContent='Could not send the screenshot: '+e;}\n</script>\n</body></html>", "}catch(e){document.getElementById('msg').textContent='Не удалось отправить снимок: '+e;}\n</script>\n</body></html>"));
+            sb.Append("}catch(e){document.getElementById('msg').textContent='" + L.T("Could not send the screenshot: ", "Не удалось отправить снимок: ") + "'+e;}}\nsend();\n</script>\n</body></html>");
 
             string path = Path.Combine(dir, "search_" + ts + ".html");
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
             ProcessStartInfo psi = new ProcessStartInfo(path);
             psi.UseShellExecute = true;
             Process.Start(psi);
+        }
+
+        private static string LogoBase64()
+        {
+            try
+            {
+                using (Stream st = typeof(ImageSearch).Assembly.GetManifestResourceStream("HyperShot.app-112.png"))
+                {
+                    if (st == null) return null;
+                    using (MemoryStream ms = new MemoryStream())
+                    {
+                        st.CopyTo(ms);
+                        return Convert.ToBase64String(ms.ToArray());
+                    }
+                }
+            }
+            catch (Exception) { return null; }
         }
 
         private static Bitmap Downscale(Bitmap src, int maxSide)
