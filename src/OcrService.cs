@@ -45,8 +45,8 @@ namespace HyperShot
         {
             List<string> tags = new List<string>();
             foreach (OcrEngine e in CreateEngines("auto")) tags.Add(e.RecognizerLanguage.LanguageTag);
-            if (tags.Count <= 1) return "Авто (язык Windows)";
-            return "Авто — все языки сразу (" + string.Join(" + ", tags.ToArray()) + ")";
+            if (tags.Count <= 1) return L.T("Auto (Windows language)", "Авто (язык Windows)");
+            return L.T("Auto — all languages at once (", "Авто — все языки сразу (") + string.Join(" + ", tags.ToArray()) + ")";
         }
 
         /// <summary>
@@ -153,7 +153,7 @@ namespace HyperShot
         {
             get
             {
-                if (!PaddleOcr.FilesPresent()) return "не установлен (запустите build.bat)";
+                if (!PaddleOcr.FilesPresent()) return L.T("not installed (run build.bat)", "не установлен (запустите build.bat)");
                 string err;
                 PaddleOcr p = PaddleOcr.Get(out err);
                 return p != null ? null : err;
@@ -232,9 +232,9 @@ namespace HyperShot
             {
                 if (paddleError != null) throw new InvalidOperationException("PaddleOCR: " + paddleError);
                 throw new InvalidOperationException(
-                    "Нет ни одного движка распознавания.\r\n\r\n" +
-                    "PaddleOCR: " + (PaddleStatus ?? "не подходит для выбранного языка") + ".\r\n" +
-                    "Windows OCR: не установлен ни один язык. Установите его в PowerShell от администратора:\r\n" +
+                    L.T("No recognition engine is available.\r\n\r\n", "Нет ни одного движка распознавания.\r\n\r\n") +
+                    "PaddleOCR: " + (PaddleStatus ?? L.T("does not fit the chosen language", "не подходит для выбранного языка")) + ".\r\n" +
+                    L.T("Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n", "Windows OCR: не установлен ни один язык. Установите его в PowerShell от администратора:\r\n") +
                     "Add-WindowsCapability -Online -Name \"Language.OCR~~~ru-RU~0.0.1.0\"");
             }
             OcrDoc doc = OcrFusion.Combine(all.Runs, all.Cyrillic.ToArray(), all.Family.ToArray());

@@ -108,14 +108,14 @@ namespace HyperShot
                     if (IsWindows)
                     {
                         string dll = Path.Combine(dllFolder, "onnxruntime.dll");
-                        if (!File.Exists(dll)) throw new FileNotFoundException("onnxruntime.dll не найден рядом с HyperShot.exe — запустите build.bat ещё раз, он скачает модели.");
+                        if (!File.Exists(dll)) throw new FileNotFoundException(L.T("onnxruntime.dll was not found next to HyperShot.exe — run build.bat again, it downloads the models.", "onnxruntime.dll не найден рядом с HyperShot.exe — запустите build.bat ещё раз, он скачает модели."));
                         // load our copy explicitly so a different onnxruntime.dll elsewhere on the system is never picked up
                         if (LoadLibraryW(dll) == IntPtr.Zero)
                         {
                             int code = Marshal.GetLastWin32Error();
                             if (code == 126)
-                                throw new DllNotFoundException("onnxruntime.dll не загрузился: нет Microsoft Visual C++ Redistributable 2015–2022 (x64). Установите его с сайта Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).");
-                            throw new DllNotFoundException("Не удалось загрузить " + dll + " (код " + code + ")");
+                                throw new DllNotFoundException(L.T("onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).", "onnxruntime.dll не загрузился: нет Microsoft Visual C++ Redistributable 2015–2022 (x64). Установите его с сайта Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe)."));
+                            throw new DllNotFoundException(L.T("Could not load ", "Не удалось загрузить ") + dll + L.T(" (code ", " (код ") + code + ")");
                         }
                     }
                     IntPtr apiBase = OrtGetApiBase();
@@ -123,7 +123,7 @@ namespace HyperShot
                     GetVersionStringFn getVersion = (GetVersionStringFn)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(apiBase, IntPtr.Size), typeof(GetVersionStringFn));
                     Version = Marshal.PtrToStringAnsi(getVersion());
                     IntPtr api = getApi(ApiVersion);
-                    if (api == IntPtr.Zero) throw new InvalidOperationException("ONNX Runtime " + Version + " слишком старый (нужен 1.20+)");
+                    if (api == IntPtr.Zero) throw new InvalidOperationException("ONNX Runtime " + Version + L.T(" is too old (1.20+ needed)", " слишком старый (нужен 1.20+)"));
 
                     getErrorMessage = Fn<GetErrorMessageFn>(api, I_GetErrorMessage);
                     releaseStatus = Fn<ReleaseFn>(api, I_ReleaseStatus);

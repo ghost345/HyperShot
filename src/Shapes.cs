@@ -24,6 +24,52 @@ namespace HyperShot
         public abstract void Draw(Graphics g);
         public abstract Rectangle Bounds { get; }
 
+        /// <summary>Deep copy (used for undo history and for editing from a fixed original).</summary>
+        public abstract Shape Clone();
+
+        /// <summary>Distance from p to the visible stroke of the shape (0 inside text).</summary>
+        public abstract float DistanceTo(PointF p);
+
+        /// <summary>Points the user can drag to reshape the figure (may be empty).</summary>
+        public abstract PointF[] Handles();
+
+        /// <summary>
+        /// Rebuilds this shape from <paramref name="orig"/> with handle <paramref name="handle"/> moved by (dx, dy);
+        /// handle -1 moves the whole shape. Shift snaps lines to 45° and rectangles to squares.
+        /// </summary>
+        public abstract void EditFrom(Shape orig, int handle, float dx, float dy, bool shift);
+
+        protected void CopyStyleTo(Shape s)
+        {
+            s.Color = Color;
+            s.Width = Width;
+        }
+
+        internal static float SegDist(PointF p, PointF a, PointF b)
+        {
+            float vx = b.X - a.X, vy = b.Y - a.Y;
+            float len2 = vx * vx + vy * vy;
+            float t = len2 <= 0 ? 0 : ((p.X - a.X) * vx + (p.Y - a.Y) * vy) / len2;
+            t = Math.Max(0, Math.Min(1, t));
+            float cx = a.X + vx * t - p.X, cy = a.Y + vy * t - p.Y;
+            return (float)Math.Sqrt(cx * cx + cy * cy);
+        }
+
+        internal static PointF Snap(PointF a, PointF b, bool square)
+        {
+            float dx = b.X - a.X, dy = b.Y - a.Y;
+            if (square)
+            {
+                float m = Math.Max(Math.Abs(dx), Math.Abs(dy));
+                return new PointF(a.X + Math.Sign(dx) * m, a.Y + Math.Sign(dy) * m);
+            }
+            double ang = Math.Atan2(dy, dx);
+            double stepA = Math.PI / 4;
+            ang = Math.Round(ang / stepA) * stepA;
+            double len = Math.Sqrt(dx * dx + dy * dy);
+            return new PointF(a.X + (float)(Math.Cos(ang) * len), a.Y + (float)(Math.Sin(ang) * len));
+        }
+
         protected static Rectangle Inflate(RectangleF r, float by)
         {
             Rectangle rr = Rectangle.Round(r);
@@ -37,6 +83,119 @@ namespace HyperShot
     {
         public readonly List<PointF> Points = new List<PointF>();
         public bool IsMarker;
+        /// <summary>Indices into Points that are shown as draggable handles (built when the stroke is finished).</summary>
+        public readonly List<int> Anchors = new List<int>();
+
+        public override Shape Clone()
+        {
+            StrokeShape s = new StrokeShape();
+            CopyStyleTo(s);
+            s.IsMarker = IsMarker;
+            s.Points.AddRange(Points);
+            s.Anchors.AddRange(Anchors);
+            return s;
+        }
+
+        public override float DistanceTo(PointF p)
+        {
+            if (Points.Count == 0) return float.MaxValue;
+            float best = Shape.SegDist(p, Points[0], Points[0]);
+            for (int i = 1; i < Points.Count; i++) best = Math.Min(best, Shape.SegDist(p, Points[i - 1], Points[i]));
+            return Math.Max(0, best - (IsMarker ? Width * 2f : Width / 2f));
+        }
+
+        public override PointF[] Handles()
+        {
+            PointF[] h = new PointF[Anchors.Count];
+            for (int i = 0; i < h.Length; i++) h[i] = Points[Anchors[i]];
+            return h;
+        }
+
+        /// <summary>
+        /// Picks the handle points: Ramer–Douglas–Peucker keeps the corners and bends of the stroke
+        /// (tolerance <paramref name="tolerance"/> px), then handles closer than <paramref name="minGap"/> px
+        /// along the stroke are dropped so they never pile up.
+        /// </summary>
+        public void BuildAnchors(float tolerance, float minGap)
+        {
+            Anchors.Clear();
+            int n = Points.Count;
+            if (n == 0) return;
+            if (n == 1) { Anchors.Add(0); return; }
+            bool[] keep = new bool[n];
+            keep[0] = keep[n - 1] = true;
+            Stack<int[]> st = new Stack<int[]>();
+            st.Push(new int[] { 0, n - 1 });
+            while (st.Count > 0)
+            {
+                int[] r = st.Pop();
+                int a = r[0], b = r[1], idx = -1;
+                float max = tolerance;
+                for (int i = a + 1; i < b; i++)
+                {
+                    float d = Shape.SegDist(Points[i], Points[a], Points[b]);
+                    if (d > max) { max = d; idx = i; }
+                }
+                if (idx < 0) continue;
+                keep[idx] = true;
+                st.Push(new int[] { a, idx });
+                st.Push(new int[] { idx, b });
+            }
+            float[] arc = ArcLengths(Points);
+            float total = arc[n - 1];
+            Anchors.Add(0);
+            for (int i = 1; i < n - 1; i++)
+            {
+                if (!keep[i]) continue;
+                if (arc[i] - arc[Anchors[Anchors.Count - 1]] < minGap) continue;
+                if (total - arc[i] < minGap) continue;
+                Anchors.Add(i);
+            }
+            if (n - 1 != 0) Anchors.Add(n - 1);
+        }
+
+        private static float[] ArcLengths(List<PointF> pts)
+        {
+            float[] arc = new float[pts.Count];
+            for (int i = 1; i < pts.Count; i++)
+            {
+                float dx = pts[i].X - pts[i - 1].X, dy = pts[i].Y - pts[i - 1].Y;
+                arc[i] = arc[i - 1] + (float)Math.Sqrt(dx * dx + dy * dy);
+            }
+            return arc;
+        }
+
+        public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
+        {
+            StrokeShape o = (StrokeShape)orig;
+            Points.Clear();
+            if (handle < 0 || handle >= o.Anchors.Count)
+            {
+                foreach (PointF p in o.Points) Points.Add(new PointF(p.X + dx, p.Y + dy));
+                return;
+            }
+            // The dragged handle moves fully; the stroke on both sides follows it with a smooth falloff
+            // that reaches zero at the neighbouring handles, so the hand-drawn detail is kept.
+            int k = o.Anchors[handle];
+            int lo = handle > 0 ? o.Anchors[handle - 1] : k;
+            int hi = handle < o.Anchors.Count - 1 ? o.Anchors[handle + 1] : k;
+            float[] arc = ArcLengths(o.Points);
+            for (int i = 0; i < o.Points.Count; i++)
+            {
+                float w = 0;
+                if (i == k) w = 1;
+                else if (i > lo && i < k) w = Smooth((arc[i] - arc[lo]) / Math.Max(1e-3f, arc[k] - arc[lo]));
+                else if (i > k && i < hi) w = Smooth((arc[hi] - arc[i]) / Math.Max(1e-3f, arc[hi] - arc[k]));
+                PointF p = o.Points[i];
+                Points.Add(new PointF(p.X + dx * w, p.Y + dy * w));
+            }
+        }
+
+        private static float Smooth(float t)
+        {
+            t = Math.Max(0, Math.Min(1, t));
+            return t * t * (3 - 2 * t);
+        }
 
         public override void Draw(Graphics g)
         {
@@ -81,6 +240,69 @@ namespace HyperShot
         public PointF A, B;
         public bool IsArrow;
         public bool IsRect;
+
+        public override Shape Clone()
+        {
+            LineShape s = new LineShape();
+            CopyStyleTo(s);
+            s.A = A; s.B = B; s.IsArrow = IsArrow; s.IsRect = IsRect;
+            return s;
+        }
+
+        private static PointF[] Corners(PointF a, PointF b)
+        {
+            return new PointF[] { a, new PointF(b.X, a.Y), b, new PointF(a.X, b.Y) };
+        }
+
+        public override float DistanceTo(PointF p)
+        {
+            float d;
+            if (IsRect)
+            {
+                PointF[] c = Corners(A, B);
+                d = float.MaxValue;
+                for (int i = 0; i < 4; i++) d = Math.Min(d, Shape.SegDist(p, c[i], c[(i + 1) % 4]));
+            }
+            else d = Shape.SegDist(p, A, B);
+            return Math.Max(0, d - Width / 2f);
+        }
+
+        public override PointF[] Handles()
+        {
+            return IsRect ? Corners(A, B) : new PointF[] { A, B };
+        }
+
+        public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
+        {
+            LineShape o = (LineShape)orig;
+            A = o.A; B = o.B;
+            if (handle < 0)
+            {
+                A = new PointF(o.A.X + dx, o.A.Y + dy);
+                B = new PointF(o.B.X + dx, o.B.Y + dy);
+                return;
+            }
+            if (IsRect)
+            {
+                PointF[] c = Corners(o.A, o.B);
+                PointF fixedPt = c[(handle + 2) % 4];
+                PointF moved = new PointF(c[handle].X + dx, c[handle].Y + dy);
+                if (shift) moved = Shape.Snap(fixedPt, moved, true);
+                A = fixedPt;
+                B = moved;
+                return;
+            }
+            if (handle == 0)
+            {
+                PointF moved = new PointF(o.A.X + dx, o.A.Y + dy);
+                A = shift ? Shape.Snap(o.B, moved, false) : moved;
+            }
+            else
+            {
+                PointF moved = new PointF(o.B.X + dx, o.B.Y + dy);
+                B = shift ? Shape.Snap(o.A, moved, false) : moved;
+            }
+        }
 
         public override void Draw(Graphics g)
         {
@@ -131,6 +353,33 @@ namespace HyperShot
         public PointF Location;
         public string Text = "";
         public float FontPx;
+
+        public override Shape Clone()
+        {
+            TextShape s = new TextShape();
+            CopyStyleTo(s);
+            s.Location = Location; s.Text = Text; s.FontPx = FontPx;
+            return s;
+        }
+
+        public override float DistanceTo(PointF p)
+        {
+            Rectangle b = Bounds;
+            float dx = Math.Max(0, Math.Max(b.Left - p.X, p.X - b.Right));
+            float dy = Math.Max(0, Math.Max(b.Top - p.Y, p.Y - b.Bottom));
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        public override PointF[] Handles()
+        {
+            return new PointF[0];
+        }
+
+        public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
+        {
+            TextShape o = (TextShape)orig;
+            Location = new PointF(o.Location.X + dx, o.Location.Y + dy);
+        }
 
         public static Font MakeFont(float px)
         {

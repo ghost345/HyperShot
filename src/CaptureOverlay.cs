@@ -28,7 +28,11 @@ namespace HyperShot
         TJoin,
         TLang,
         TOrig,
-        TBack
+        TBack,
+        Video,
+        Record,
+        Sound,
+        Mic
     }
 
     /// <summary>Interface used by the overlay to hand results back to the application.</summary>
@@ -38,12 +42,13 @@ namespace HyperShot
         bool SaveImage(Bitmap bmp);
         void Notify(string title, string text);
         void SearchImage(Bitmap bmp, SearchEngine engine);
+        void StartRecording(Rectangle screenRect);
     }
 
     /// <summary>Full-virtual-screen frozen overlay: select an area, annotate it, copy / save / OCR it.</summary>
     internal sealed partial class CaptureOverlay : Form
     {
-        private enum Drag { None, NewSel, Move, Resize, Draw }
+        private enum Drag { None, NewSel, Move, Resize, Draw, Edit }
 
         private static readonly Color Accent = Color.FromArgb(61, 155, 255);
         private static readonly Color PanelBg = Color.FromArgb(240, 30, 31, 36);
@@ -57,7 +62,7 @@ namespace HyperShot
         };
 
         private static readonly Btn[] ToolButtons = new Btn[] { Btn.Pen, Btn.Line, Btn.Arrow, Btn.Rect, Btn.Marker, Btn.Text, Btn.Color, Btn.Undo };
-        private static readonly Btn[] ActionButtons = new Btn[] { Btn.Ocr, Btn.Search, Btn.Copy, Btn.Save, Btn.Close };
+        private static readonly Btn[] ActionButtons = new Btn[] { Btn.Ocr, Btn.Search, Btn.Video, Btn.Copy, Btn.Save, Btn.Close };
 
         private readonly IOverlayHost host;
         private readonly Settings settings;
@@ -65,6 +70,10 @@ namespace HyperShot
         private readonly Bitmap dimmed;
         private readonly Rectangle virtualBounds;
         private bool textMode;
+        private bool videoMode;                     // selection for a screen recording
+
+        /// <summary>Set before Show(): the selection is for a video, the toolbar is only «Запись».</summary>
+        public bool VideoMode { get { return videoMode; } set { videoMode = value; } }
 
         private Rectangle sel = Rectangle.Empty;
         private bool hasSel;
@@ -79,6 +88,16 @@ namespace HyperShot
         private readonly List<Shape> shapes = new List<Shape>();
         private Shape current;
         private Rectangle lastShapeBounds = Rectangle.Empty;
+        private int strokeShiftAnchor = -1;         // pen/highlighter: index of the point where Shift was pressed
+
+        // editing of finished shapes
+        private Shape selShape;                     // shape with visible handles, or null
+        private Shape editOrig;                     // copy of selShape taken when the drag started
+        private int editHandle = -1;                // dragged handle, -1 = whole shape
+        private Point editStart;
+        private bool editChanged;
+        private bool styleUndoPushed;               // one undo step per selected shape for colour/width changes
+        private readonly List<List<Shape>> history = new List<List<Shape>>();
 
         private TextBox textBox;
         private TextShape pendingText;
@@ -245,6 +264,7 @@ namespace HyperShot
                 if (current != null) current.Draw(g);
                 g.Clip = oldClip;
             }
+            if (selShape != null && drag != Drag.NewSel) DrawShapeSelection(g, selShape);
 
             // selection frame
             using (Pen p = new Pen(Accent, Math.Max(1f, (float)Math.Round(S))))
@@ -277,15 +297,17 @@ namespace HyperShot
         private void DrawHint(Graphics g)
         {
             string hint = textMode
-                ? "Выделите область с текстом — он будет распознан и скопирован  ·  Esc — отмена"
-                : "Выделите область  ·  Esc — отмена";
+                ? L.T("Select an area with text — it will be recognised and copied  ·  Esc — cancel", "Выделите область с текстом — он будет распознан и скопирован  ·  Esc — отмена")
+                : videoMode
+                ? L.T("Select an area to record  ·  Esc — cancel", "Выделите область для записи видео  ·  Esc — отмена")
+                : L.T("Select an area  ·  Esc — cancel", "Выделите область  ·  Esc — отмена");
             Point screenPt = new Point(mouse.X + virtualBounds.X, mouse.Y + virtualBounds.Y);
             Rectangle mon = Screen.FromPoint(screenPt).Bounds;
             mon.Offset(-virtualBounds.X, -virtualBounds.Y);
             Rectangle r = PillRect(g, hint);
             r.X = mon.X + (mon.Width - r.Width) / 2;
             r.Y = mon.Y + (int)(40 * S);
-            DrawPillAt(g, hint, r, textMode);
+            DrawPillAt(g, hint, r, textMode || videoMode);
         }
 
         private Font UiFont(float pt)
@@ -376,6 +398,7 @@ namespace HyperShot
             if (!hasSel) return;
             if (InTextView) { LayoutTextToolbar(); return; }
             if (textMode) return;
+            if (videoMode) { LayoutVideoToolbar(); return; }
 
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
             Rectangle mon = MonitorOf(sel);
@@ -437,6 +460,28 @@ namespace HyperShot
             }
         }
 
+        private int RecordBtnWidth { get { return (int)Math.Round(112 * S); } }
+
+        private void LayoutVideoToolbar()
+        {
+            S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
+            Rectangle mon = MonitorOf(sel);
+            int b = BtnSize, pad = Pad, gap = (int)(8 * S);
+            int aw = b * 2 + pad + RecordBtnWidth + b + pad * 4;
+            int ah = b + pad * 2;
+            int ax = sel.Right - aw;
+            int ay = sel.Bottom + gap;
+            if (ay + ah > mon.Bottom) ay = sel.Top - gap - ah;
+            if (ay < mon.Top) ay = sel.Bottom - ah - gap;
+            ax = Math.Max(mon.Left + gap, Math.Min(ax, mon.Right - aw - gap));
+            actionsPanel = new Rectangle(ax, ay, aw, ah);
+            int x = ax + pad;
+            buttons[Btn.Sound] = new Rectangle(x, ay + pad, b, b); x += b;
+            buttons[Btn.Mic] = new Rectangle(x, ay + pad, b, b); x += b + pad * 2;
+            buttons[Btn.Record] = new Rectangle(x, ay + pad, RecordBtnWidth, b); x += RecordBtnWidth + pad;
+            buttons[Btn.Close] = new Rectangle(x, ay + pad, b, b);
+        }
+
         private void LayoutTextToolbar()
         {
             S = Native.ScaleAt(new Point(sel.X + sel.Width / 2 + virtualBounds.X, sel.Y + sel.Height / 2 + virtualBounds.Y));
@@ -472,7 +517,8 @@ namespace HyperShot
                 Btn btn = kv.Key;
                 Rectangle r = kv.Value;
                 bool active = (ToolOf(btn) != Tool.None && ToolOf(btn) == tool)
-                    || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal);
+                    || (btn == Btn.TJoin && settings.OcrJoinLines) || (btn == Btn.TOrig && showOriginal)
+                    || (btn == Btn.Sound && settings.VideoSystemAudio) || (btn == Btn.Mic && settings.VideoMicrophone);
                 bool hot = btn == hover;
                 Rectangle inner = Rectangle.Inflate(r, -(int)(2 * S), -(int)(2 * S));
                 if (btn == Btn.Ocr || btn == Btn.TCopy)
@@ -481,13 +527,19 @@ namespace HyperShot
                     using (SolidBrush bg = new SolidBrush(hot ? Color.FromArgb(90, 175, 255) : Accent))
                         g.FillPath(bg, p);
                 }
+                else if (btn == Btn.Record)
+                {
+                    using (GraphicsPath p = RoundRect(inner, 5 * S))
+                    using (SolidBrush bg = new SolidBrush(hot ? Color.FromArgb(255, 80, 80) : Color.FromArgb(235, 45, 45)))
+                        g.FillPath(bg, p);
+                }
                 else if (active || hot)
                 {
                     using (GraphicsPath p = RoundRect(inner, 5 * S))
                     using (SolidBrush bg = new SolidBrush(active ? Color.FromArgb(200, 61, 155, 255) : Color.FromArgb(60, 255, 255, 255)))
                         g.FillPath(bg, p);
                 }
-                if (btn == Btn.Undo && shapes.Count == 0)
+                if (btn == Btn.Undo && history.Count == 0)
                     DrawIcon(g, btn, r, Color.FromArgb(110, IconFg));
                 else
                     DrawIcon(g, btn, r, IconFg);
@@ -548,28 +600,32 @@ namespace HyperShot
             DrawPillAt(g, tip, r, false);
         }
 
-        private static string TooltipOf(Btn b)
+        private string TooltipOf(Btn b)
         {
             switch (b)
             {
-                case Btn.Pen: return "Карандаш (P)";
-                case Btn.Line: return "Линия (L)";
-                case Btn.Arrow: return "Стрелка (A)";
-                case Btn.Rect: return "Прямоугольник (R)";
-                case Btn.Marker: return "Маркер (M)";
-                case Btn.Text: return "Текст (T)";
-                case Btn.Color: return "Цвет (C) · колесо мыши — толщина";
-                case Btn.Undo: return "Отменить (Ctrl+Z)";
-                case Btn.Ocr: return "Распознать текст офлайн (Ctrl+T)";
-                case Btn.Search: return "Найти похожие картинки (Ctrl+F)";
-                case Btn.Copy: return "Копировать (Ctrl+C, двойной клик)";
-                case Btn.Save: return "Сохранить (Ctrl+S)";
-                case Btn.Close: return "Закрыть (Esc)";
-                case Btn.TCopy: return "Копировать выделенное или весь текст (Ctrl+C)";
-                case Btn.TJoin: return "Склеивать строки в абзацы при копировании (J)";
-                case Btn.TLang: return "Язык распознавания (L)";
-                case Btn.TOrig: return "Показать оригинал (удерживайте пробел)";
-                case Btn.TBack: return "Назад к рисованию (Backspace)";
+                case Btn.Pen: return L.T("Pen (P) · Shift — straight line", "Карандаш (P) · Shift — ровная линия");
+                case Btn.Line: return L.T("Line (L)", "Линия (L)");
+                case Btn.Arrow: return L.T("Arrow (A)", "Стрелка (A)");
+                case Btn.Rect: return L.T("Rectangle (R)", "Прямоугольник (R)");
+                case Btn.Marker: return L.T("Highlighter (M) · Shift — straight line", "Маркер (M) · Shift — ровная линия");
+                case Btn.Text: return L.T("Text (T)", "Текст (T)");
+                case Btn.Color: return L.T("Colour (C) · mouse wheel — thickness", "Цвет (C) · колесо мыши — толщина");
+                case Btn.Undo: return L.T("Undo (Ctrl+Z)", "Отменить (Ctrl+Z)");
+                case Btn.Ocr: return L.T("Recognise text offline (Ctrl+T)", "Распознать текст офлайн (Ctrl+T)");
+                case Btn.Search: return L.T("Search similar images (Ctrl+F)", "Найти похожие картинки (Ctrl+F)");
+                case Btn.Copy: return L.T("Copy (Ctrl+C, double-click)", "Копировать (Ctrl+C, двойной клик)");
+                case Btn.Save: return L.T("Save (Ctrl+S)", "Сохранить (Ctrl+S)");
+                case Btn.Close: return L.T("Close (Esc)", "Закрыть (Esc)");
+                case Btn.TCopy: return L.T("Copy the selection or all text (Ctrl+C)", "Копировать выделенное или весь текст (Ctrl+C)");
+                case Btn.TJoin: return L.T("Join lines into paragraphs when copying (J)", "Склеивать строки в абзацы при копировании (J)");
+                case Btn.TLang: return L.T("Recognition language (L)", "Язык распознавания (L)");
+                case Btn.TOrig: return L.T("Show the original (hold Space)", "Показать оригинал (удерживайте пробел)");
+                case Btn.TBack: return L.T("Back to drawing (Backspace)", "Назад к рисованию (Backspace)");
+                case Btn.Video: return L.T("Record video of this area (Ctrl+R)", "Записать видео этой области (Ctrl+R)");
+                case Btn.Record: return L.T("Start recording (Enter)", "Начать запись (Enter)");
+                case Btn.Sound: return settings.VideoSystemAudio ? L.T("System sound: on (S)", "Системный звук: записывается (S)") : L.T("System sound: off (S)", "Системный звук: выключен (S)");
+                case Btn.Mic: return settings.VideoMicrophone ? L.T("Microphone: on (M)", "Микрофон: записывается (M)") : L.T("Microphone: off (M)", "Микрофон: выключен (M)");
             }
             return "";
         }
@@ -594,7 +650,7 @@ namespace HyperShot
             float cx = r.Left + r.Width / 2f, cy = r.Top + r.Height / 2f;
             float u = s / 24f; // icon grid 24x24 centred in the button
             float ox = cx - 12 * u, oy = cy - 12 * u;
-            if (btn == Btn.Ocr || btn == Btn.TCopy) { ox = r.Left + 10 * S - 1 * u; }
+            if (btn == Btn.Ocr || btn == Btn.TCopy || btn == Btn.Record) { ox = r.Left + 10 * S - 1 * u; }
             float lw = 1.8f * u;
             using (Pen p = new Pen(fg, lw))
             using (SolidBrush br = new SolidBrush(fg))
@@ -653,7 +709,7 @@ namespace HyperShot
                         {
                             sf.LineAlignment = StringAlignment.Center;
                             RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
-                            g.DrawString("Текст", f, br, tr, sf);
+                            g.DrawString(L.T("Text", "Текст"), f, br, tr, sf);
                         }
                         break;
                     case Btn.Search:
@@ -677,7 +733,7 @@ namespace HyperShot
                         {
                             sf.LineAlignment = StringAlignment.Center;
                             RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
-                            g.DrawString("Копировать", f, br, tr, sf);
+                            g.DrawString(L.T("Copy", "Копировать"), f, br, tr, sf);
                         }
                         break;
                     case Btn.TJoin:
@@ -705,6 +761,47 @@ namespace HyperShot
                     case Btn.TBack:
                         g.DrawLine(p, P(ox, oy, u, 5, 12), P(ox, oy, u, 19, 12));
                         g.DrawLines(p, new PointF[] { P(ox, oy, u, 11, 6), P(ox, oy, u, 5, 12), P(ox, oy, u, 11, 18) });
+                        break;
+                    case Btn.Video:
+                        // video camera
+                        using (GraphicsPath cam = RoundRect(Rectangle.Round(new RectangleF(ox + 3 * u, oy + 7 * u, 12.5f * u, 10 * u)), 2 * u))
+                            g.DrawPath(p, cam);
+                        g.DrawLines(p, new PointF[] { P(ox, oy, u, 15.5f, 10.5f), P(ox, oy, u, 21, 7.5f), P(ox, oy, u, 21, 16.5f), P(ox, oy, u, 15.5f, 13.5f) });
+                        break;
+                    case Btn.Sound:
+                        g.FillPolygon(br, new PointF[] { P(ox, oy, u, 4, 9.5f), P(ox, oy, u, 7.5f, 9.5f), P(ox, oy, u, 12, 5.5f), P(ox, oy, u, 12, 18.5f), P(ox, oy, u, 7.5f, 14.5f), P(ox, oy, u, 4, 14.5f) });
+                        if (settings.VideoSystemAudio)
+                        {
+                            g.DrawArc(p, ox + 10 * u, oy + 8.5f * u, 6 * u, 7 * u, -50, 100);
+                            g.DrawArc(p, ox + 10 * u, oy + 5.5f * u, 10 * u, 13 * u, -50, 100);
+                        }
+                        else
+                        {
+                            g.DrawLine(p, P(ox, oy, u, 15, 9.5f), P(ox, oy, u, 20, 14.5f));
+                            g.DrawLine(p, P(ox, oy, u, 20, 9.5f), P(ox, oy, u, 15, 14.5f));
+                        }
+                        break;
+                    case Btn.Mic:
+                        using (GraphicsPath cap = RoundRect(Rectangle.Round(new RectangleF(ox + 9 * u, oy + 3.5f * u, 6 * u, 11 * u)), 3 * u))
+                            g.DrawPath(p, cap);
+                        g.DrawArc(p, ox + 6 * u, oy + 7 * u, 12 * u, 10.5f * u, 0, 180);
+                        g.DrawLine(p, P(ox, oy, u, 12, 17.5f), P(ox, oy, u, 12, 20.5f));
+                        g.DrawLine(p, P(ox, oy, u, 9, 20.5f), P(ox, oy, u, 15, 20.5f));
+                        if (!settings.VideoMicrophone)
+                            g.DrawLine(p, P(ox, oy, u, 4.5f, 4), P(ox, oy, u, 19.5f, 20));
+                        break;
+                    case Btn.Record:
+                        using (SolidBrush wb = new SolidBrush(Color.White))
+                        {
+                            g.FillEllipse(wb, ox + 6 * u, oy + 6 * u, 12 * u, 12 * u);
+                            using (Font f = new Font("Segoe UI Semibold", 13 * S, FontStyle.Regular, GraphicsUnit.Pixel))
+                            using (StringFormat sf = new StringFormat())
+                            {
+                                sf.LineAlignment = StringAlignment.Center;
+                                RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
+                                g.DrawString(L.T("Record", "Запись"), f, wb, tr, sf);
+                            }
+                        }
                         break;
                     case Btn.Close:
                         g.DrawLine(p, P(ox, oy, u, 7, 7), P(ox, oy, u, 17, 17));
@@ -821,7 +918,8 @@ namespace HyperShot
                             color = Palette[i];
                             settings.PenColor = color;
                             paletteOpen = false;
-                            if (tool == Tool.None) tool = Tool.Pen;
+                            if (selShape != null) RestyleSelected(true, false);
+                            else if (tool == Tool.None) tool = Tool.Pen;
                             InvalidateDecor();
                             return;
                         }
@@ -831,6 +929,28 @@ namespace HyperShot
                     InvalidateDecor();
                     if (inPalette) return;
                 }
+            }
+
+            if (hasSel && !textMode)
+            {
+                // handles of the selected shape win over everything else, in any tool
+                if (selShape != null)
+                {
+                    int sh = HitShapeHandle(selShape, p);
+                    if (sh >= 0) { BeginEdit(sh, p); return; }
+                }
+                // without a tool, a click on a shape selects it and starts moving it
+                if (tool == Tool.None)
+                {
+                    Shape hit = HitShape(p);
+                    if (hit != null)
+                    {
+                        SelectShape(hit);
+                        BeginEdit(-1, p);
+                        return;
+                    }
+                }
+                SelectShape(null);
             }
 
             if (hasSel && tool != Tool.None && !textMode)
@@ -863,6 +983,8 @@ namespace HyperShot
 
             // new selection
             shapes.Clear();
+            history.Clear();
+            selShape = null;
             drag = Drag.NewSel;
             dragStart = p;
             sel = new Rectangle(p, Size.Empty);
@@ -916,6 +1038,9 @@ namespace HyperShot
                 case Drag.Draw:
                     UpdateShape(p);
                     return;
+                case Drag.Edit:
+                    UpdateEdit(p);
+                    return;
             }
 
             if (!string.IsNullOrEmpty(flashText))
@@ -954,6 +1079,12 @@ namespace HyperShot
                 FinishShape();
                 return;
             }
+            if (d == Drag.Edit)
+            {
+                EndEdit();
+                UpdateCursor(e.Location);
+                return;
+            }
             if (d == Drag.NewSel || d == Drag.Resize)
             {
                 if (sel.Width < 3 || sel.Height < 3)
@@ -976,17 +1107,24 @@ namespace HyperShot
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
-            if (e.Button == MouseButtons.Left && hasSel && !textMode && !InTextView && tool == Tool.None && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None)
+            if (videoMode)
+            {
+                if (e.Button == MouseButtons.Left && hasSel && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None) StartVideo();
+                return;
+            }
+            if (e.Button == MouseButtons.Left && hasSel && !textMode && !InTextView && tool == Tool.None && sel.Contains(e.Location) && HitButton(e.Location) == Btn.None
+                && HitShape(e.Location) == null && (selShape == null || HitShapeHandle(selShape, e.Location) < 0))
                 DoCopy();
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (!hasSel || textMode || InTextView) return;
+            if (!hasSel || textMode || videoMode || InTextView) return;
             float step = Math.Max(1f, (float)Math.Round(S));
             width = Math.Max(1f, Math.Min(60f, width + (e.Delta > 0 ? step : -step)));
             settings.PenWidth = (int)width;
+            if (selShape != null) RestyleSelected(false, true);
             if (textBox != null && pendingText != null)
             {
                 pendingText.FontPx = FontPxFor(width);
@@ -995,13 +1133,15 @@ namespace HyperShot
                 old.Dispose();
                 ResizeTextBox();
             }
-            Flash("Толщина: " + (int)width + " px");
+            Flash(L.T("Thickness: ", "Толщина: ") + (int)width + " px");
         }
 
         private void UpdateCursor(Point p)
         {
             if (!hasSel || textMode) { Cursor = Cursors.Cross; return; }
             if (HitButton(p) != Btn.None || palettePanel.Contains(p)) { Cursor = Cursors.Hand; return; }
+            if (selShape != null && HitShapeHandle(selShape, p) >= 0) { Cursor = Cursors.Hand; return; }
+            if (tool == Tool.None && HitShape(p) != null) { Cursor = Cursors.SizeAll; return; }
             if (tool != Tool.None)
             {
                 Cursor = sel.Contains(p) ? (tool == Tool.Text ? Cursors.IBeam : Cursors.Cross) : Cursors.Default;
@@ -1033,16 +1173,29 @@ namespace HyperShot
             {
                 case Keys.Escape:
                     if (paletteOpen) { paletteOpen = false; InvalidateDecor(); return true; }
+                    if (selShape != null && drag == Drag.None) { SelectShape(null); return true; }
                     if (tool != Tool.None) { tool = Tool.None; InvalidateDecor(); return true; }
                     Close();
                     return true;
             }
             if (!hasSel || textMode || drag != Drag.None) return base.ProcessCmdKey(ref msg, keyData);
+            if (videoMode)
+            {
+                if (keyData == Keys.Enter || keyData == Keys.R || keyData == (Keys.Control | Keys.R)) { StartVideo(); return true; }
+                if (keyData == Keys.S) { ClickButton(Btn.Sound); return true; }
+                if (keyData == Keys.M) { ClickButton(Btn.Mic); return true; }
+                return base.ProcessCmdKey(ref msg, keyData);
+            }
             switch (keyData)
             {
+                case Keys.Control | Keys.R: StartVideo(); return true;
                 case Keys.Control | Keys.C: DoCopy(); return true;
                 case Keys.Control | Keys.S: DoSave(); return true;
                 case Keys.Control | Keys.Z: Undo(); return true;
+                case Keys.Delete:
+                case Keys.Back:
+                    if (selShape != null) { DeleteSelected(); return true; }
+                    break;
                 case Keys.Control | Keys.T: DoOcr(); return true;
                 case Keys.Control | Keys.F: ShowSearchMenu(); return true;
                 case Keys.Enter: DoCopy(); return true;
@@ -1081,7 +1234,21 @@ namespace HyperShot
                 case Btn.TLang: ShowLanguageMenu(); break;
                 case Btn.TOrig: ToggleOriginal(); break;
                 case Btn.TBack: ExitTextView(); break;
+                case Btn.Video:
+                case Btn.Record: StartVideo(); break;
+                case Btn.Sound: settings.VideoSystemAudio = !settings.VideoSystemAudio; settings.Save(); InvalidateDecor(); break;
+                case Btn.Mic: settings.VideoMicrophone = !settings.VideoMicrophone; settings.Save(); InvalidateDecor(); break;
             }
+        }
+
+        /// <summary>Closes the frozen overlay and hands the selected screen rectangle to the recorder.</summary>
+        private void StartVideo()
+        {
+            if (!hasSel || sel.Width < 3 || sel.Height < 3) return;
+            Rectangle r = sel;
+            r.Offset(virtualBounds.X, virtualBounds.Y);
+            Close();
+            host.StartRecording(r);
         }
 
         // ------------------------------------------------------------------ selection helpers
@@ -1149,6 +1316,7 @@ namespace HyperShot
             }
             current.Color = color;
             current.Width = width;
+            strokeShiftAnchor = -1;
             lastShapeBounds = current.Bounds;
             Invalidate(lastShapeBounds);
         }
@@ -1161,16 +1329,33 @@ namespace HyperShot
             Rectangle dirty;
             if (st != null)
             {
-                PointF last = st.Points[st.Points.Count - 1];
-                st.Points.Add(pf);
                 float w = st.IsMarker ? width * 4 : width;
-                dirty = Rectangle.Round(RectangleF.FromLTRB(Math.Min(last.X, pf.X), Math.Min(last.Y, pf.Y), Math.Max(last.X, pf.X), Math.Max(last.Y, pf.Y)));
+                if ((ModifierKeys & Keys.Shift) != 0)
+                {
+                    // Shift: a straight horizontal or vertical segment from the point where Shift was pressed
+                    if (strokeShiftAnchor < 0) strokeShiftAnchor = st.Points.Count - 1;
+                    PointF a = st.Points[strokeShiftAnchor];
+                    PointF old = st.Points[st.Points.Count - 1];
+                    if (st.Points.Count > strokeShiftAnchor + 1) st.Points.RemoveRange(strokeShiftAnchor + 1, st.Points.Count - strokeShiftAnchor - 1);
+                    PointF b = Math.Abs(pf.X - a.X) >= Math.Abs(pf.Y - a.Y) ? new PointF(pf.X, a.Y) : new PointF(a.X, pf.Y);
+                    st.Points.Add(b);
+                    dirty = Rectangle.Round(RectangleF.FromLTRB(
+                        Math.Min(Math.Min(a.X, b.X), old.X), Math.Min(Math.Min(a.Y, b.Y), old.Y),
+                        Math.Max(Math.Max(a.X, b.X), old.X), Math.Max(Math.Max(a.Y, b.Y), old.Y)));
+                }
+                else
+                {
+                    strokeShiftAnchor = -1; // released: continue freehand from the end of the straight part
+                    PointF last = st.Points[st.Points.Count - 1];
+                    st.Points.Add(pf);
+                    dirty = Rectangle.Round(RectangleF.FromLTRB(Math.Min(last.X, pf.X), Math.Min(last.Y, pf.Y), Math.Max(last.X, pf.X), Math.Max(last.Y, pf.Y)));
+                }
                 dirty.Inflate((int)w + 3, (int)w + 3);
             }
             else
             {
                 LineShape ls = (LineShape)current;
-                if ((ModifierKeys & Keys.Shift) != 0) pf = Snap(ls.A, pf, ls.IsRect);
+                if ((ModifierKeys & Keys.Shift) != 0) pf = Shape.Snap(ls.A, pf, ls.IsRect);
                 ls.B = pf;
                 Rectangle nb = current.Bounds;
                 dirty = Rectangle.Union(lastShapeBounds, nb);
@@ -1179,37 +1364,183 @@ namespace HyperShot
             Invalidate(Rectangle.Intersect(dirty, Rectangle.Inflate(sel, 2, 2)));
         }
 
-        private static PointF Snap(PointF a, PointF b, bool square)
-        {
-            float dx = b.X - a.X, dy = b.Y - a.Y;
-            if (square)
-            {
-                float m = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                return new PointF(a.X + Math.Sign(dx) * m, a.Y + Math.Sign(dy) * m);
-            }
-            double ang = Math.Atan2(dy, dx);
-            double stepA = Math.PI / 4;
-            ang = Math.Round(ang / stepA) * stepA;
-            double len = Math.Sqrt(dx * dx + dy * dy);
-            return new PointF(a.X + (float)(Math.Cos(ang) * len), a.Y + (float)(Math.Sin(ang) * len));
-        }
-
         private void FinishShape()
         {
             if (current == null) return;
-            shapes.Add(current);
-            Invalidate(Rectangle.Inflate(current.Bounds, 2, 2));
+            PushHistory();
+            Shape done = current;
             current = null;
+            StrokeShape st = done as StrokeShape;
+            if (st != null) st.BuildAnchors(3f * S, 22f * S);
+            shapes.Add(done);
+            Invalidate(Rectangle.Inflate(done.Bounds, 2, 2));
+            // every finished figure shows its handles right away, so it can be adjusted without changing the tool
+            SelectShape(done);
             InvalidateDecor(); // Undo button state
         }
 
         private void Undo()
         {
-            if (shapes.Count == 0) return;
-            Shape s = shapes[shapes.Count - 1];
-            shapes.RemoveAt(shapes.Count - 1);
-            Invalidate(Rectangle.Inflate(s.Bounds, 2, 2));
+            if (history.Count == 0) return;
+            Rectangle dirty = ShapesArea();
+            List<Shape> prev = history[history.Count - 1];
+            history.RemoveAt(history.Count - 1);
+            selShape = null;
+            shapes.Clear();
+            shapes.AddRange(prev);
+            dirty = Rectangle.Union(dirty, ShapesArea());
+            if (!dirty.IsEmpty) Invalidate(dirty);
             InvalidateDecor();
+        }
+
+        // ------------------------------------------------------------------ editing finished shapes
+
+        private void PushHistory()
+        {
+            List<Shape> snap = new List<Shape>(shapes.Count);
+            foreach (Shape s in shapes) snap.Add(s.Clone());
+            history.Add(snap);
+            if (history.Count > 200) history.RemoveAt(0);
+        }
+
+        private float HandleRadius { get { return Math.Max(4f, 5f * S); } }
+
+        /// <summary>Area covered by the shape together with its selection handles.</summary>
+        private Rectangle EditBounds(Shape s)
+        {
+            Rectangle r = s.Bounds;
+            int m = (int)Math.Ceiling(HandleRadius + 2 * S) + 2;
+            foreach (PointF h in s.Handles())
+                r = Rectangle.Union(r, new Rectangle((int)h.X - m, (int)h.Y - m, 2 * m, 2 * m));
+            r.Inflate(m, m);
+            return r;
+        }
+
+        private Rectangle ShapesArea()
+        {
+            Rectangle r = Rectangle.Empty;
+            foreach (Shape s in shapes) r = r.IsEmpty ? EditBounds(s) : Rectangle.Union(r, EditBounds(s));
+            return r;
+        }
+
+        private Shape HitShape(Point p)
+        {
+            if (!sel.Contains(p)) return null;
+            float tol = 6f * S;
+            for (int i = shapes.Count - 1; i >= 0; i--)
+                if (shapes[i].DistanceTo(p) <= tol) return shapes[i];
+            return null;
+        }
+
+        private int HitShapeHandle(Shape s, Point p)
+        {
+            PointF[] hs = s.Handles();
+            // while the pen or marker is active, a new stroke may start right next to the previous one,
+            // so only a click right on a handle grabs it
+            bool drawing = tool == Tool.Pen || tool == Tool.Marker;
+            float r = drawing ? HandleRadius + 1f * S : HandleRadius + 4f * S;
+            int best = -1;
+            float bestD = r * r;
+            for (int i = 0; i < hs.Length; i++)
+            {
+                float dx = hs[i].X - p.X, dy = hs[i].Y - p.Y;
+                float d = dx * dx + dy * dy;
+                if (d <= bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        private void SelectShape(Shape s)
+        {
+            if (s == selShape) return;
+            if (selShape != null) Invalidate(EditBounds(selShape));
+            selShape = s;
+            styleUndoPushed = false;
+            if (selShape != null) Invalidate(EditBounds(selShape));
+        }
+
+        private void BeginEdit(int handle, Point p)
+        {
+            drag = Drag.Edit;
+            editHandle = handle;
+            editStart = p;
+            editOrig = selShape.Clone();
+            editChanged = false;
+            lastShapeBounds = EditBounds(selShape);
+            PushHistory();
+        }
+
+        private void UpdateEdit(Point p)
+        {
+            if (selShape == null || editOrig == null) return;
+            int dx = p.X - editStart.X, dy = p.Y - editStart.Y;
+            if (!editChanged && dx == 0 && dy == 0) return;
+            editChanged = true;
+            selShape.EditFrom(editOrig, editHandle, dx, dy, (ModifierKeys & Keys.Shift) != 0);
+            Rectangle nb = EditBounds(selShape);
+            Invalidate(Rectangle.Union(lastShapeBounds, nb));
+            lastShapeBounds = nb;
+        }
+
+        private void EndEdit()
+        {
+            if (!editChanged && history.Count > 0) history.RemoveAt(history.Count - 1);
+            editOrig = null;
+            editHandle = -1;
+            InvalidateDecor();
+        }
+
+        private void DeleteSelected()
+        {
+            if (selShape == null) return;
+            PushHistory();
+            Rectangle r = EditBounds(selShape);
+            shapes.Remove(selShape);
+            selShape = null;
+            Invalidate(r);
+            InvalidateDecor();
+        }
+
+        /// <summary>Applies the current colour and/or width to the selected shape.</summary>
+        private void RestyleSelected(bool applyColor, bool applyWidth)
+        {
+            if (selShape == null) return;
+            if (!styleUndoPushed) { PushHistory(); styleUndoPushed = true; }
+            Rectangle before = EditBounds(selShape);
+            if (applyColor) selShape.Color = color;
+            if (applyWidth)
+            {
+                selShape.Width = width;
+                TextShape ts = selShape as TextShape;
+                if (ts != null) ts.FontPx = FontPxFor(width);
+            }
+            Invalidate(Rectangle.Union(before, EditBounds(selShape)));
+            InvalidateDecor();
+        }
+
+        private void DrawShapeSelection(Graphics g, Shape s)
+        {
+            float lw = Math.Max(1f, 1.5f * S);
+            if (s is TextShape)
+            {
+                using (Pen dp = new Pen(Accent, lw))
+                {
+                    dp.DashStyle = DashStyle.Dash;
+                    Rectangle b = s.Bounds;
+                    g.DrawRectangle(dp, b.X, b.Y, b.Width - 1, b.Height - 1);
+                }
+                return;
+            }
+            float r = HandleRadius;
+            if (s is StrokeShape) r = Math.Max(3.5f, 4f * S);
+            using (Pen hp = new Pen(Accent, lw))
+            {
+                foreach (PointF h in s.Handles())
+                {
+                    g.FillEllipse(Brushes.White, h.X - r, h.Y - r, 2 * r, 2 * r);
+                    g.DrawEllipse(hp, h.X - r, h.Y - r, 2 * r, 2 * r);
+                }
+            }
         }
 
         private float FontPxFor(float w)
@@ -1259,6 +1590,7 @@ namespace HyperShot
             if (!string.IsNullOrEmpty(t) && t.Trim().Length > 0)
             {
                 pendingText.Text = t;
+                PushHistory();
                 shapes.Add(pendingText);
                 Invalidate(pendingText.Bounds);
             }
@@ -1334,7 +1666,7 @@ namespace HyperShot
             foreach (SearchEngine se in settings.SearchEngines)
             {
                 SearchEngine engine = se;
-                menu.Items.Add("Искать в " + engine.Name, null, delegate { DoSearch(engine); });
+                menu.Items.Add(L.T("Search in ", "Искать в ") + engine.Name, null, delegate { DoSearch(engine); });
             }
             menu.Closed += delegate { BeginInvoke(new MethodInvoker(menu.Dispose)); };
             Rectangle br;

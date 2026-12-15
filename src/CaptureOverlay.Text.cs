@@ -73,7 +73,7 @@ namespace HyperShot
             int version = ++ocrVersion;
             textArea = sel;
             textState = TextState.Busy;
-            busyText = "Распознаю текст…";
+            busyText = L.T("Recognising text…", "Распознаю текст…");
             tool = Tool.None;
             paletteOpen = false;
             ClearTextViews();
@@ -100,7 +100,7 @@ namespace HyperShot
             {
                 textState = TextState.None;
                 InvalidateAll();
-                MessageBox.Show(this, error, "HyperShot — распознавание текста", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, error, L.T("HyperShot — text recognition", "HyperShot — распознавание текста"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -112,7 +112,7 @@ namespace HyperShot
             if (all.Trim().Length == 0)
             {
                 InvalidateAll();
-                Flash("Текст не найден");
+                Flash(L.T("No text found", "Текст не найден"));
                 return;
             }
             string toCopy = settings.OcrJoinLines ? OcrDoc.JoinLines(all) : all;
@@ -120,12 +120,12 @@ namespace HyperShot
 
             if (textMode && !settings.TextModeKeepOpen)
             {
-                host.Notify("Текст скопирован (" + toCopy.Length + " симв.)", Preview(toCopy));
+                host.Notify(L.T("Text copied (", "Текст скопирован (") + toCopy.Length + L.T(" chars)", " симв.)"), Preview(toCopy));
                 Close();
                 return;
             }
             InvalidateAll();
-            Flash("Весь текст скопирован · выделите мышью, чтобы скопировать часть");
+            Flash(L.T("All text copied · drag to copy a part", "Весь текст скопирован · выделите мышью, чтобы скопировать часть"));
         }
 
         private static string Preview(string t)
@@ -182,6 +182,9 @@ namespace HyperShot
                         // measure the real glyphs in the screenshot; fall back to the word boxes
                         if (!MetricsFromPixels(px, ln, textArea, capRatio, xRatio, out baselines[li], out sizes[li]))
                             LineMetrics(ln, h0, capRatio, xRatio, out baselines[li], out sizes[li]);
+                        // Segoe UI is usually wider than the font on the screen. Squeezing the letters sideways made the
+                        // text look condensed, so instead the whole line gets a smaller size with normal proportions.
+                        sizes[li] *= WidthFit(mg, ff, ln, sizes[li]);
                         allSizes.Add(sizes[li]);
                     }
                     float common = allSizes.Count > 0 ? Median(new List<float>(allSizes)) : 0;
@@ -211,7 +214,8 @@ namespace HyperShot
                             r.Offset(textArea.X, textArea.Y);
                             sv.Rect = r;
                             SizeF m = mg.MeasureString(span.Text, lv.Font, PointF.Empty, StringFormat.GenericTypographic);
-                            sv.ScaleX = m.Width > 1 ? Math.Max(0.55f, Math.Min(1.8f, r.Width * 0.97f / m.Width)) : 1f;
+                            // only a light horizontal correction, so the letters keep their normal shape
+                            sv.ScaleX = m.Width > 1 ? Math.Max(0.85f, Math.Min(1.1f, r.Width * 0.97f / m.Width)) : 1f;
                             // every word of the line sits on one baseline
                             sv.DrawY = baseline - ascent * fontPx;
                             spanViews.Add(sv);
@@ -223,6 +227,24 @@ namespace HyperShot
             {
                 px.Dispose();
             }
+        }
+
+        /// <summary>
+        /// Factor (0.72..1) by which the font size must shrink for the line's words to fit their boxes at normal width.
+        /// </summary>
+        private static float WidthFit(Graphics mg, FontFamily ff, OcrTextLine line, float fontPx)
+        {
+            float boxes = 0, natural = 0;
+            using (Font f = new Font(ff, Math.Max(4f, fontPx), FontStyle.Regular, GraphicsUnit.Pixel))
+                foreach (OcrSpan sp in line.Spans)
+                {
+                    if (string.IsNullOrEmpty(sp.Text)) continue;
+                    boxes += sp.Box.Width;
+                    natural += mg.MeasureString(sp.Text, f, PointF.Empty, StringFormat.GenericTypographic).Width;
+                }
+            if (natural < 1 || boxes < 1) return 1f;
+            float k = boxes * 0.97f / natural;
+            return Math.Max(0.72f, Math.Min(1f, k));
         }
 
         private const string TallChars = "bdfhklt0123456789бйё";
@@ -434,10 +456,20 @@ namespace HyperShot
             {
                 Region oldClip = g.Clip;
                 g.SetClip(textArea);
+                // dim the whole screenshot: recognised lines are redrawn on their own bright background,
+                // so text that the engines missed stays dark and is easy to spot
+                using (SolidBrush veil = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
+                    g.FillRectangle(veil, textArea);
                 foreach (LineView lv in lineViews)
                     using (SolidBrush b = new SolidBrush(lv.Bg))
                     using (GraphicsPath p = RoundRectF(lv.Back, Math.Min(6f * S, lv.Back.Height / 4)))
+                    {
                         g.FillPath(b, p);
+                        // on dark themes the veil hardly shows: outline the recognised lines instead
+                        if (Lum(lv.Bg) < 90)
+                            using (Pen edge = new Pen(Color.FromArgb(90, 255, 255, 255), Math.Max(1f, S)))
+                                g.DrawPath(edge, p);
+                    }
                 DrawSelection(g);
                 TextRenderingHint oldHint = g.TextRenderingHint;
                 g.TextRenderingHint = TextRenderingHint.AntiAlias;
@@ -600,7 +632,7 @@ namespace HyperShot
             if (settings.OcrJoinLines) t = OcrDoc.JoinLines(t);
             if (t.Length == 0) return;
             if (TrayApp.SetClipboardText(t))
-                Flash((selA >= 0 ? "Скопировано: " : "Весь текст скопирован: ") + t.Length + " симв.");
+                Flash((selA >= 0 ? L.T("Copied: ", "Скопировано: ") : L.T("All text copied: ", "Весь текст скопирован: ")) + t.Length + L.T(" chars", " симв."));
         }
 
         private bool TextKey(Keys keyData)
@@ -659,7 +691,7 @@ namespace HyperShot
             settings.OcrJoinLines = !settings.OcrJoinLines;
             settings.Save();
             InvalidateDecor();
-            Flash(settings.OcrJoinLines ? "Копирование: строки склеиваются в абзацы" : "Копирование: строки как на картинке");
+            Flash(settings.OcrJoinLines ? L.T("Copying: lines joined into paragraphs", "Копирование: строки склеиваются в абзацы") : L.T("Copying: lines as in the image", "Копирование: строки как на картинке"));
         }
 
         private void ShowLanguageMenu()
