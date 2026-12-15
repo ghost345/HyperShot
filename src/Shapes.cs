@@ -12,6 +12,7 @@ namespace HyperShot
         Line,
         Arrow,
         Rect,
+        Ellipse,
         Marker,
         Text
     }
@@ -23,6 +24,9 @@ namespace HyperShot
 
         public abstract void Draw(Graphics g);
         public abstract Rectangle Bounds { get; }
+
+        /// <summary>Visible extent of the figure (stroke included), for the dashed hover box.</summary>
+        public virtual RectangleF Extent { get { return Bounds; } }
 
         /// <summary>Deep copy (used for undo history and for editing from a fixed original).</summary>
         public abstract Shape Clone();
@@ -219,6 +223,22 @@ namespace HyperShot
             }
         }
 
+        public override RectangleF Extent
+        {
+            get
+            {
+                if (Points.Count == 0) return RectangleF.Empty;
+                float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+                foreach (PointF p in Points)
+                {
+                    x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y);
+                    x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y);
+                }
+                float h = (IsMarker ? Width * 4 : Width) / 2f;
+                return RectangleF.FromLTRB(x0 - h, y0 - h, x1 + h, y1 + h);
+            }
+        }
+
         public override Rectangle Bounds
         {
             get
@@ -240,12 +260,15 @@ namespace HyperShot
         public PointF A, B;
         public bool IsArrow;
         public bool IsRect;
+        public bool IsEllipse;   // ellipse inscribed in the rectangle A–B; edited like a rectangle
+
+        private bool Boxy { get { return IsRect || IsEllipse; } }
 
         public override Shape Clone()
         {
             LineShape s = new LineShape();
             CopyStyleTo(s);
-            s.A = A; s.B = B; s.IsArrow = IsArrow; s.IsRect = IsRect;
+            s.A = A; s.B = B; s.IsArrow = IsArrow; s.IsRect = IsRect; s.IsEllipse = IsEllipse;
             return s;
         }
 
@@ -257,7 +280,8 @@ namespace HyperShot
         public override float DistanceTo(PointF p)
         {
             float d;
-            if (IsRect)
+            if (IsEllipse) d = EllipseDist(p);
+            else if (IsRect)
             {
                 PointF[] c = Corners(A, B);
                 d = float.MaxValue;
@@ -269,7 +293,7 @@ namespace HyperShot
 
         public override PointF[] Handles()
         {
-            return IsRect ? Corners(A, B) : new PointF[] { A, B };
+            return Boxy ? Corners(A, B) : new PointF[] { A, B };
         }
 
         public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)
@@ -282,7 +306,7 @@ namespace HyperShot
                 B = new PointF(o.B.X + dx, o.B.Y + dy);
                 return;
             }
-            if (IsRect)
+            if (Boxy)
             {
                 PointF[] c = Corners(o.A, o.B);
                 PointF fixedPt = c[(handle + 2) % 4];
@@ -309,6 +333,12 @@ namespace HyperShot
             using (Pen p = new Pen(Color, Width))
             {
                 p.LineJoin = LineJoin.Round;
+                if (IsEllipse)
+                {
+                    RectangleF e = Box;
+                    g.DrawEllipse(p, e.X, e.Y, Math.Max(0.5f, e.Width), Math.Max(0.5f, e.Height));
+                    return;
+                }
                 if (IsRect)
                 {
                     RectangleF r = RectangleF.FromLTRB(Math.Min(A.X, B.X), Math.Min(A.Y, B.Y), Math.Max(A.X, B.X), Math.Max(A.Y, B.Y));
@@ -338,12 +368,45 @@ namespace HyperShot
             }
         }
 
+        private RectangleF Box
+        {
+            get { return RectangleF.FromLTRB(Math.Min(A.X, B.X), Math.Min(A.Y, B.Y), Math.Max(A.X, B.X), Math.Max(A.Y, B.Y)); }
+        }
+
+        /// <summary>Distance from p to the outline of the ellipse inscribed in the box (polyline approximation).</summary>
+        private float EllipseDist(PointF p)
+        {
+            RectangleF e = Box;
+            float cx = e.X + e.Width / 2f, cy = e.Y + e.Height / 2f, rx = e.Width / 2f, ry = e.Height / 2f;
+            const int N = 72;
+            float best = float.MaxValue;
+            PointF prev = new PointF(cx + rx, cy);
+            for (int i = 1; i <= N; i++)
+            {
+                double a = i * 2 * Math.PI / N;
+                PointF cur = new PointF(cx + rx * (float)Math.Cos(a), cy + ry * (float)Math.Sin(a));
+                best = Math.Min(best, Shape.SegDist(p, prev, cur));
+                prev = cur;
+            }
+            return best;
+        }
+
+        public override RectangleF Extent
+        {
+            get
+            {
+                RectangleF r = Box;
+                float h = IsArrow ? Width * 1.6f + 5f : Width / 2f;
+                r.Inflate(h, h);
+                return r;
+            }
+        }
+
         public override Rectangle Bounds
         {
             get
             {
-                RectangleF r = RectangleF.FromLTRB(Math.Min(A.X, B.X), Math.Min(A.Y, B.Y), Math.Max(A.X, B.X), Math.Max(A.Y, B.Y));
-                return Inflate(r, IsArrow ? Width * 4 + 12 : Width);
+                return Inflate(Box, IsArrow ? Width * 4 + 12 : Width);
             }
         }
     }
@@ -373,6 +436,18 @@ namespace HyperShot
         public override PointF[] Handles()
         {
             return new PointF[0];
+        }
+
+        /// <summary>Box of the typed text itself (no margin).</summary>
+        public RectangleF TextRect
+        {
+            get
+            {
+                using (Bitmap tmp = new Bitmap(1, 1))
+                using (Graphics g = Graphics.FromImage(tmp))
+                using (Font f = MakeFont(FontPx))
+                    return new RectangleF(Location, g.MeasureString(Text, f, PointF.Empty, StringFormat.GenericTypographic));
+            }
         }
 
         public override void EditFrom(Shape orig, int handle, float dx, float dy, bool shift)

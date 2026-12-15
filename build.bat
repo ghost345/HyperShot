@@ -35,7 +35,7 @@ if errorlevel 1 (
   echo.
 )
 
-set "REFS=/r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll"
+set "REFS=/r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll"
 for %%F in (System.Runtime.dll System.Runtime.WindowsRuntime.dll System.Runtime.InteropServices.WindowsRuntime.dll System.Threading.Tasks.dll) do (
   if exist "%FW%\%%F" set "REFS=!REFS! /r:"%FW%\%%F""
 )
@@ -44,6 +44,9 @@ for %%F in ("%WM%\*.winmd") do set "REFS=!REFS! /r:"%%~fF""
 echo Compiling HyperShot.exe ...
 "%FW%\csc.exe" /nologo /noconfig /target:winexe /platform:anycpu /optimize+ /codepage:65001 /utf8output ^
   /nowarn:1701,1702,0414 /win32icon:src\app.ico /win32manifest:src\app.manifest /out:HyperShot.exe ^
+  /resource:src\res\tray-dark.ico,HyperShot.tray-dark.ico /resource:src\res\tray-dark-rec.ico,HyperShot.tray-dark-rec.ico ^
+  /resource:src\res\tray-light.ico,HyperShot.tray-light.ico /resource:src\res\tray-light-rec.ico,HyperShot.tray-light-rec.ico ^
+  /resource:src\res\app-112.png,HyperShot.app-112.png ^
   !REFS! src\*.cs > build.log 2>&1
 set ERR=%ERRORLEVEL%
 type build.log | findstr /V /C:"only supports language versions up to C# 5" /C:"https://go.microsoft.com/fwlink" /C:"This compiler is provided as part of"

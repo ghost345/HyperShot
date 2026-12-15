@@ -11,6 +11,7 @@ namespace HyperShot
     internal sealed class Settings
     {
         public string UiLanguage = "en";             // en | ru
+        public string Theme = "system";              // system (follow Windows) | dark | light
         public string HotkeyCapture = "PrintScreen";
         public string HotkeyText = "Ctrl+PrintScreen";
         public string HotkeyVideo = "Shift+PrintScreen";
@@ -28,7 +29,8 @@ namespace HyperShot
         public bool TextModeKeepOpen = true;         // Ctrl+PrtScr: show the text over the screenshot, or only copy
         public bool OcrJoinLines = false;            // copy text with lines joined into paragraphs
         public bool OcrUpscale = true;               // enlarge small captures before OCR
-        public string OcrEngines = "auto";           // auto (PaddleOCR + Windows) | paddle | windows
+        public string OnlineOcrKey = "";             // Google Cloud Vision API key (OcrEngines=google), stays on this computer
+        public string OcrEngines = "auto";           // auto (PaddleOCR + Windows) | paddle | windows | google (online)
         public Color PenColor = Color.FromArgb(255, 59, 48);
         public int PenWidth = 0;                     // 0 = automatic (depends on monitor scale)
         public List<SearchEngine> SearchEngines = new List<SearchEngine>();
@@ -77,6 +79,7 @@ namespace HyperShot
                     string v = line.Substring(eq + 1).Trim();
                     switch (k)
                     {
+                        case "theme": { string t = v.ToLowerInvariant(); s.Theme = t == "dark" || t == "light" ? t : "system"; break; }
                         case "uilanguage": s.UiLanguage = v.ToLowerInvariant().StartsWith("ru") ? "ru" : "en"; break;
                         case "hotkeycapture": s.HotkeyCapture = v; break;
                         case "hotkeytext": s.HotkeyText = v; break;
@@ -101,6 +104,7 @@ namespace HyperShot
                         case "textmodekeepopen": s.TextModeKeepOpen = ParseBool(v, s.TextModeKeepOpen); break;
                         case "ocrjoinlines": s.OcrJoinLines = ParseBool(v, s.OcrJoinLines); break;
                         case "ocrupscale": s.OcrUpscale = ParseBool(v, s.OcrUpscale); break;
+                        case "onlineocrkey": s.OnlineOcrKey = v; break;
                         case "ocrengines": s.OcrEngines = v.ToLowerInvariant(); break;
                         case "pencolor":
                             try { s.PenColor = ColorTranslator.FromHtml(v); } catch (Exception) { }
@@ -119,6 +123,7 @@ namespace HyperShot
             catch (Exception) { }
             if (s.SearchEngines.Count == 0) s.SearchEngines = SearchEngine.Defaults();
             L.Ru = s.UiLanguage == "ru";
+            HyperShot.Theme.Apply(s.Theme);
             return s;
         }
 
@@ -131,6 +136,8 @@ namespace HyperShot
                 sb.AppendLine("# HyperShot settings. After editing choose \"Reload settings\" in the tray menu.");
                 sb.AppendLine("# Interface language: en | ru");
                 sb.AppendLine("UiLanguage=" + UiLanguage);
+                sb.AppendLine("# Interface theme: system (follows Windows) | dark | light");
+                sb.AppendLine("Theme=" + Theme);
                 sb.AppendLine("# Hotkey format: PrintScreen, Ctrl+PrintScreen, Ctrl+Alt+A, Shift+Win+S, F12 ...");
                 sb.AppendLine("HotkeyCapture=" + HotkeyCapture);
                 sb.AppendLine("HotkeyText=" + HotkeyText);
@@ -162,8 +169,11 @@ namespace HyperShot
                 sb.AppendLine("OcrJoinLines=" + (OcrJoinLines ? "true" : "false"));
                 sb.AppendLine("# Enlarge small captures before recognition (better for small UI text)");
                 sb.AppendLine("OcrUpscale=" + (OcrUpscale ? "true" : "false"));
-                sb.AppendLine("# auto = PaddleOCR + Windows OCR, best reading word by word; paddle = only PaddleOCR; windows = only Windows OCR");
+                sb.AppendLine("# auto = PaddleOCR + Windows OCR, best reading word by word; paddle = only PaddleOCR; windows = only Windows OCR; google = online Google Cloud Vision (see OnlineOcrKey)");
                 sb.AppendLine("OcrEngines=" + OcrEngines);
+                sb.AppendLine("# Online recognition (OcrEngines=google, also reads handwriting): your Google Cloud Vision API key.");
+                sb.AppendLine("# The selected area is sent to Google. Without a key or network the offline engines are used.");
+                sb.AppendLine("OnlineOcrKey=" + OnlineOcrKey);
                 sb.AppendLine("PenColor=" + ColorTranslator.ToHtml(Color.FromArgb(PenColor.R, PenColor.G, PenColor.B)));
                 sb.AppendLine("# 0 = automatic");
                 sb.AppendLine("PenWidth=" + PenWidth);

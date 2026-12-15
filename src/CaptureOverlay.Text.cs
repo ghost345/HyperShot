@@ -33,7 +33,7 @@ namespace HyperShot
             public Font Font;
         }
 
-        private static readonly Btn[] TextButtons = new Btn[] { Btn.TCopy, Btn.TJoin, Btn.TLang, Btn.TOrig, Btn.TBack, Btn.Close };
+        private static readonly Btn[] TextButtons = new Btn[] { Btn.TCopy, Btn.None, Btn.TJoin, Btn.TLang, Btn.TOrig, Btn.None, Btn.TBack, Btn.Close };
 
         private TextState textState = TextState.None;
         private OcrDoc doc;
@@ -60,7 +60,7 @@ namespace HyperShot
             textState = TextState.Ready;
             selA = a;
             selB = b;
-            showOriginal = original;
+            showOriginal = origLatched = original;
             LayoutToolbars();
         }
 
@@ -79,18 +79,30 @@ namespace HyperShot
             ClearTextViews();
             Cursor = Cursors.AppStarting;
             InvalidateAll();
+            StartSpinner();
 
             OcrDoc result = null;
-            string error = null;
+            string error = null, onlineError = null;
             using (Bitmap clean = Crop(false))
             {
-                try
+                bool online = string.Equals(settings.OcrEngines, OnlineOcr.Mode, StringComparison.OrdinalIgnoreCase);
+                if (online && !string.IsNullOrEmpty(settings.OnlineOcrKey))
                 {
-                    result = await OcrService.RecognizeAsync(clean, settings.OcrLanguage, settings.OcrUpscale, settings.OcrEngines);
+                    try { result = await OnlineOcr.RecognizeAsync(clean, settings.OnlineOcrKey, settings.OcrLanguage); }
+                    catch (Exception ex) { onlineError = ex.Message; }
                 }
-                catch (Exception ex)
+                else if (online) onlineError = L.T("no API key in Settings", "нет ключа API в настройках");
+                if (result == null)
                 {
-                    error = ex.Message;
+                    // offline engines: the normal choice, and the fallback when online recognition fails
+                    try
+                    {
+                        result = await OcrService.RecognizeAsync(clean, settings.OcrLanguage, settings.OcrUpscale, online ? "auto" : settings.OcrEngines);
+                    }
+                    catch (Exception ex)
+                    {
+                        error = ex.Message;
+                    }
                 }
             }
             if (IsDisposed || version != ocrVersion || textState != TextState.Busy) return;
@@ -125,7 +137,10 @@ namespace HyperShot
                 return;
             }
             InvalidateAll();
-            Flash(L.T("All text copied · drag to copy a part", "Весь текст скопирован · выделите мышью, чтобы скопировать часть"));
+            if (onlineError != null)
+                Flash(L.T("Online recognition failed (", "Онлайн-распознавание не удалось (") + Preview(onlineError) + L.T(") · offline text copied", ") · скопирован офлайн-текст"));
+            else
+                Flash(L.T("All text copied · drag to copy a part", "Весь текст скопирован · выделите, чтобы скопировать часть"));
         }
 
         private static string Preview(string t)
@@ -141,7 +156,7 @@ namespace HyperShot
             ClearTextViews();
             doc = null;
             textMode = false;
-            showOriginal = false;
+            showOriginal = origLatched = spaceHeld = false;
             Cursor = Cursors.Default;
             InvalidateAll();
         }
@@ -199,7 +214,9 @@ namespace HyperShot
                         box.Offset(textArea.X, textArea.Y);
 
                         LineView lv = new LineView();
-                        lv.Back = RectangleF.FromLTRB(box.Left - h * 0.15f, box.Top - h * 0.2f, box.Right + h * 0.15f, box.Bottom + h * 0.2f);
+                        // line backing: the OCR box plus 6 px sideways and a little vertically (spec 5.3)
+                        float padY = Math.Max(2f * S, h * 0.12f);
+                        lv.Back = RectangleF.FromLTRB(box.Left - 6f * S, box.Top - padY, box.Right + 6f * S, box.Bottom + padY);
                         SampleColors(px, lv.Back, box, out lv.Bg, out lv.Fg);
                         float baseline = baselines[li] + textArea.Y, fontPx = sizes[li];
                         lv.Font = new Font(ff, fontPx, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -456,18 +473,18 @@ namespace HyperShot
             {
                 Region oldClip = g.Clip;
                 g.SetClip(textArea);
-                // dim the whole screenshot: recognised lines are redrawn on their own bright background,
-                // so text that the engines missed stays dark and is easy to spot
-                using (SolidBrush veil = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
+                // veil over the whole area: recognised lines are redrawn on their own background on top of it,
+                // so text that the engines missed stays under the veil and is easy to spot
+                using (SolidBrush veil = new SolidBrush(Theme.TextVeil))
                     g.FillRectangle(veil, textArea);
                 foreach (LineView lv in lineViews)
                     using (SolidBrush b = new SolidBrush(lv.Bg))
-                    using (GraphicsPath p = RoundRectF(lv.Back, Math.Min(6f * S, lv.Back.Height / 4)))
+                    using (GraphicsPath p = Ui.Round(lv.Back, Math.Min(4f * S, lv.Back.Height / 3)))
                     {
                         g.FillPath(b, p);
-                        // on dark themes the veil hardly shows: outline the recognised lines instead
+                        // dark backgrounds blend with the veil: outline them (luminance < 0.35)
                         if (Lum(lv.Bg) < 90)
-                            using (Pen edge = new Pen(Color.FromArgb(90, 255, 255, 255), Math.Max(1f, S)))
+                            using (Pen edge = new Pen(Theme.ChipOutline, Math.Max(1f, (float)Math.Floor(S))))
                                 g.DrawPath(edge, p);
                     }
                 DrawSelection(g);
@@ -490,28 +507,57 @@ namespace HyperShot
             }
             else
             {
+                // original: no veil, every recognised word outlined, so the missed ones stand out
                 DrawSelection(g);
-                using (Pen p = new Pen(Color.FromArgb(150, Accent), 1f))
+                using (Pen p = new Pen(Accent, Math.Max(1f, (float)Math.Floor(S))))
                     foreach (SpanView sv in spanViews)
-                        g.DrawRectangle(p, sv.Rect.X, sv.Rect.Y, sv.Rect.Width, sv.Rect.Height);
+                        using (GraphicsPath gp = Ui.Round(RectangleF.Inflate(sv.Rect, 1, 1), 2 * S))
+                            g.DrawPath(p, gp);
             }
+        }
+
+        private Rectangle BusyRect()
+        {
+            float w;
+            using (Font f = Ui.Font(13 * S, true)) w = Ui.TextWidth(MeasureG, busyText ?? "", f);
+            int bw = (int)Math.Ceiling(12 * S + 16 * S + 8 * S + w + 14 * S), bh = (int)Math.Round(32 * S);
+            return new Rectangle(textArea.X + (textArea.Width - bw) / 2, textArea.Y + (textArea.Height - bh) / 2, bw, bh);
         }
 
         private void DrawBusy(Graphics g)
         {
-            using (SolidBrush veil = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
+            using (SolidBrush veil = new SolidBrush(Theme.TextVeil))
                 g.FillRectangle(veil, textArea);
-            Rectangle r = PillRect(g, busyText);
-            r.X = textArea.X + (textArea.Width - r.Width) / 2;
-            r.Y = textArea.Y + (textArea.Height - r.Height) / 2;
-            DrawPillAt(g, busyText, r, true);
+            Rectangle r = BusyRect();
+            Ui.Panel(g, r, 8 * S, S, T, Theme.AccentFill, Color.Transparent);
+            Ui.Spinner(g, new RectangleF(r.X + 12 * S, r.Y + (r.Height - 16 * S) / 2f, 16 * S, 16 * S), Color.White);
+            using (Font f = Ui.Font(13 * S, true))
+                Ui.Text(g, busyText, f, Color.White, r.X + 36 * S, r.Y + r.Height / 2f);
+        }
+
+        private Timer spinTimer;
+
+        /// <summary>Turns the busy spinner (one turn in 800 ms, ~30 fps) while recognition runs.</summary>
+        private void StartSpinner()
+        {
+            if (spinTimer == null)
+            {
+                spinTimer = new Timer();
+                spinTimer.Interval = 33;
+                spinTimer.Tick += delegate
+                {
+                    if (textState != TextState.Busy) { spinTimer.Stop(); return; }
+                    Invalidate(Rectangle.Inflate(BusyRect(), 2, 2));
+                };
+            }
+            spinTimer.Start();
         }
 
         private void DrawSelection(Graphics g)
         {
             if (selA < 0 || selB < 0) return;
             int a = Math.Min(selA, selB), b = Math.Max(selA, selB);
-            using (SolidBrush hl = new SolidBrush(Color.FromArgb(showOriginal ? 130 : 120, Accent)))
+            using (SolidBrush hl = new SolidBrush(Theme.TextSelection))
             {
                 for (int i = a; i <= b; i++)
                 {
@@ -526,16 +572,11 @@ namespace HyperShot
             }
         }
 
-        private static GraphicsPath RoundRectF(RectangleF r, float radius)
+        /// <summary>The selection changed: repaint the text and the main button («Copy all» / «Copy selection»).</summary>
+        private void TextSelChanged()
         {
-            GraphicsPath p = new GraphicsPath();
-            float d = Math.Max(1f, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
-            p.AddArc(r.X, r.Y, d, d, 180, 90);
-            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            p.CloseFigure();
-            return p;
+            Invalidate(textArea);
+            InvalidateDecor();
         }
 
         // ------------------------------------------------------------------ input
@@ -581,7 +622,7 @@ namespace HyperShot
             Btn b = HitButton(p);
             if (b != Btn.None) { ClickButton(b); return; }
             if (textState != TextState.Ready) return;
-            if (!textArea.Contains(p)) { if (selA >= 0) { selA = selB = -1; Invalidate(textArea); } return; }
+            if (!textArea.Contains(p)) { if (selA >= 0) { selA = selB = -1; TextSelChanged(); } return; }
             if (e.Clicks >= 2)
             {
                 int i = NearestSpan(p);
@@ -590,7 +631,7 @@ namespace HyperShot
             }
             selectingText = true;
             selA = selB = NearestSpan(p);
-            Invalidate(textArea);
+            TextSelChanged();
         }
 
         private void TextMouseMove(Point p)
@@ -602,7 +643,7 @@ namespace HyperShot
                 return;
             }
             Btn hb = HitButton(p);
-            if (hb != hover) { hover = hb; InvalidateDecor(); }
+            SetHover(hb);
             if (hb != Btn.None) Cursor = Cursors.Hand;
             else if (textState == TextState.Busy) Cursor = Cursors.AppStarting;
             else if (OverText(p)) Cursor = Cursors.IBeam;
@@ -614,14 +655,14 @@ namespace HyperShot
             if (!selectingText) return;
             selectingText = false;
             if (selA >= 0 && selB >= 0 && selA != selB) SelectRangeAndCopy(selA, selB);
-            else { selA = selB = -1; Invalidate(textArea); }
+            else { selA = selB = -1; TextSelChanged(); }
         }
 
         private void SelectRangeAndCopy(int a, int b)
         {
             selA = a;
             selB = b;
-            Invalidate(textArea);
+            TextSelChanged();
             CopyTextSelection();
         }
 
@@ -632,7 +673,7 @@ namespace HyperShot
             if (settings.OcrJoinLines) t = OcrDoc.JoinLines(t);
             if (t.Length == 0) return;
             if (TrayApp.SetClipboardText(t))
-                Flash((selA >= 0 ? L.T("Copied: ", "Скопировано: ") : L.T("All text copied: ", "Весь текст скопирован: ")) + t.Length + L.T(" chars", " симв."));
+                Flash(selA >= 0 ? L.T("Selection copied", "Выделенное скопировано") : L.T("All text copied", "Весь текст скопирован"));
         }
 
         private bool TextKey(Keys keyData)
@@ -640,7 +681,7 @@ namespace HyperShot
             switch (keyData)
             {
                 case Keys.Escape:
-                    if (selA >= 0) { selA = selB = -1; Invalidate(textArea); return true; }
+                    if (selA >= 0) { selA = selB = -1; TextSelChanged(); return true; }
                     Close();
                     return true;
                 case Keys.Control | Keys.C:
@@ -648,10 +689,17 @@ namespace HyperShot
                     CopyTextSelection();
                     return true;
                 case Keys.Control | Keys.A:
-                    if (spanViews.Count > 0) { selA = 0; selB = spanViews.Count - 1; Invalidate(textArea); CopyTextSelection(); }
+                    if (spanViews.Count > 0) { selA = 0; selB = spanViews.Count - 1; TextSelChanged(); CopyTextSelection(); }
                     return true;
                 case Keys.Space:
-                    if (!showOriginal) { showOriginal = true; Invalidate(textArea); }
+                    // held Space shows the other view: the original over the text, or the text when «Show original» is on
+                    if (!spaceHeld)
+                    {
+                        spaceHeld = true;
+                        showOriginal = !origLatched;
+                        Invalidate(textArea);
+                        InvalidateDecor();
+                    }
                     return true;
                 case Keys.Back:
                     ExitTextView();
@@ -669,19 +717,22 @@ namespace HyperShot
         protected override void OnKeyUp(KeyEventArgs e)
         {
             base.OnKeyUp(e);
-            if (e.KeyCode == Keys.Space && InTextView && showOriginal && !origLatched)
+            if (e.KeyCode == Keys.Space && InTextView && spaceHeld)
             {
-                showOriginal = false;
+                spaceHeld = false;
+                showOriginal = origLatched;
                 Invalidate(textArea);
+                InvalidateDecor();
             }
         }
 
-        private bool origLatched;
+        private bool origLatched;   // «Show original» button is on
+        private bool spaceHeld;
 
         private void ToggleOriginal()
         {
-            origLatched = !showOriginal;
-            showOriginal = !showOriginal;
+            origLatched = !origLatched;
+            showOriginal = spaceHeld ? !origLatched : origLatched;
             Invalidate(textArea);
             InvalidateDecor();
         }
@@ -691,18 +742,17 @@ namespace HyperShot
             settings.OcrJoinLines = !settings.OcrJoinLines;
             settings.Save();
             InvalidateDecor();
-            Flash(settings.OcrJoinLines ? L.T("Copying: lines joined into paragraphs", "Копирование: строки склеиваются в абзацы") : L.T("Copying: lines as in the image", "Копирование: строки как на картинке"));
+            Flash(settings.OcrJoinLines ? L.T("Join lines: **on**", "Склеивать строки: **вкл**") : L.T("Join lines: **off**", "Склеивать строки: **выкл**"));
         }
 
         private void ShowLanguageMenu()
         {
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Font = new Font("Segoe UI", 9f);
+            ContextMenuStrip menu = ThemedMenu.Create();
             AddLangItem(menu, "auto", OcrService.AutoLabel());
             foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) AddLangItem(menu, l.Tag, l.Name);
             menu.Closed += delegate { BeginInvoke(new MethodInvoker(menu.Dispose)); };
             Rectangle br;
-            Point at = buttons.TryGetValue(Btn.TLang, out br) ? new Point(br.Left, br.Bottom + 2) : mouse;
+            Point at = buttons.TryGetValue(Btn.TLang, out br) ? new Point(br.Left, actionsPanel.Bottom + (int)(6 * S)) : mouse;
             menu.Show(this, at);
         }
 
