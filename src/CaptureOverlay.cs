@@ -88,6 +88,7 @@ namespace HyperShot
         private readonly List<Shape> shapes = new List<Shape>();
         private Shape current;
         private Rectangle lastShapeBounds = Rectangle.Empty;
+        private int strokeShiftAnchor = -1;         // pen/highlighter: index of the point where Shift was pressed
 
         // editing of finished shapes
         private Shape selShape;                     // shape with visible handles, or null
@@ -603,11 +604,11 @@ namespace HyperShot
         {
             switch (b)
             {
-                case Btn.Pen: return L.T("Pen (P)", "Карандаш (P)");
+                case Btn.Pen: return L.T("Pen (P) · Shift — straight line", "Карандаш (P) · Shift — ровная линия");
                 case Btn.Line: return L.T("Line (L)", "Линия (L)");
                 case Btn.Arrow: return L.T("Arrow (A)", "Стрелка (A)");
                 case Btn.Rect: return L.T("Rectangle (R)", "Прямоугольник (R)");
-                case Btn.Marker: return L.T("Highlighter (M)", "Маркер (M)");
+                case Btn.Marker: return L.T("Highlighter (M) · Shift — straight line", "Маркер (M) · Shift — ровная линия");
                 case Btn.Text: return L.T("Text (T)", "Текст (T)");
                 case Btn.Color: return L.T("Colour (C) · mouse wheel — thickness", "Цвет (C) · колесо мыши — толщина");
                 case Btn.Undo: return L.T("Undo (Ctrl+Z)", "Отменить (Ctrl+Z)");
@@ -1315,6 +1316,7 @@ namespace HyperShot
             }
             current.Color = color;
             current.Width = width;
+            strokeShiftAnchor = -1;
             lastShapeBounds = current.Bounds;
             Invalidate(lastShapeBounds);
         }
@@ -1327,10 +1329,27 @@ namespace HyperShot
             Rectangle dirty;
             if (st != null)
             {
-                PointF last = st.Points[st.Points.Count - 1];
-                st.Points.Add(pf);
                 float w = st.IsMarker ? width * 4 : width;
-                dirty = Rectangle.Round(RectangleF.FromLTRB(Math.Min(last.X, pf.X), Math.Min(last.Y, pf.Y), Math.Max(last.X, pf.X), Math.Max(last.Y, pf.Y)));
+                if ((ModifierKeys & Keys.Shift) != 0)
+                {
+                    // Shift: a straight horizontal or vertical segment from the point where Shift was pressed
+                    if (strokeShiftAnchor < 0) strokeShiftAnchor = st.Points.Count - 1;
+                    PointF a = st.Points[strokeShiftAnchor];
+                    PointF old = st.Points[st.Points.Count - 1];
+                    if (st.Points.Count > strokeShiftAnchor + 1) st.Points.RemoveRange(strokeShiftAnchor + 1, st.Points.Count - strokeShiftAnchor - 1);
+                    PointF b = Math.Abs(pf.X - a.X) >= Math.Abs(pf.Y - a.Y) ? new PointF(pf.X, a.Y) : new PointF(a.X, pf.Y);
+                    st.Points.Add(b);
+                    dirty = Rectangle.Round(RectangleF.FromLTRB(
+                        Math.Min(Math.Min(a.X, b.X), old.X), Math.Min(Math.Min(a.Y, b.Y), old.Y),
+                        Math.Max(Math.Max(a.X, b.X), old.X), Math.Max(Math.Max(a.Y, b.Y), old.Y)));
+                }
+                else
+                {
+                    strokeShiftAnchor = -1; // released: continue freehand from the end of the straight part
+                    PointF last = st.Points[st.Points.Count - 1];
+                    st.Points.Add(pf);
+                    dirty = Rectangle.Round(RectangleF.FromLTRB(Math.Min(last.X, pf.X), Math.Min(last.Y, pf.Y), Math.Max(last.X, pf.X), Math.Max(last.Y, pf.Y)));
+                }
                 dirty.Inflate((int)w + 3, (int)w + 3);
             }
             else
