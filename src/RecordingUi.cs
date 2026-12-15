@@ -74,7 +74,7 @@ namespace HyperShot
             {
                 double left = (countdownEnd - DateTime.UtcNow).TotalSeconds;
                 if (left <= 0) { BeginRecording(); return; }
-                bar.Status = "Запись через " + (int)Math.Ceiling(left) + "…";
+                bar.Status = L.T("Recording in ", "Запись через ") + (int)Math.Ceiling(left) + "…";
             }
             else if (recorder != null && (Current == State.Recording || Current == State.Paused))
             {
@@ -99,7 +99,7 @@ namespace HyperShot
             if (Current == State.Countdown) { Cancel(); return; }
             if (Current != State.Recording && Current != State.Paused) return;
             Current = State.Finishing;
-            bar.Status = "Сохранение…";
+            bar.Status = L.T("Saving…", "Сохранение…");
             bar.Invalidate();
             frame.Hide();
             recorder.Stop();
@@ -258,7 +258,7 @@ namespace HyperShot
             AutoScaleMode = AutoScaleMode.None;
             BackColor = Bg;
             DoubleBuffered = true;
-            Text = "HyperShot — запись";
+            Text = L.T("HyperShot — recording", "HyperShot — запись");
             tip.ShowAlways = true;
 
             int b = (int)Math.Round(32 * S), pad = (int)Math.Round(5 * S);
@@ -349,9 +349,9 @@ namespace HyperShot
                 Cursor = h == Hit.None ? Cursors.SizeAll : Cursors.Hand;
                 string t = null;
                 bool countdown = session.Current == RecordingSession.State.Countdown;
-                if (h == Hit.Pause) t = session.Current == RecordingSession.State.Paused ? "Продолжить запись" : "Пауза";
-                else if (h == Hit.Stop) t = countdown ? "Отменить запись" : "Остановить и сохранить (та же клавиша, что и для начала записи)";
-                else if (h == Hit.Discard) t = "Удалить запись";
+                if (h == Hit.Pause) t = session.Current == RecordingSession.State.Paused ? L.T("Resume recording", "Продолжить запись") : L.T("Pause", "Пауза");
+                else if (h == Hit.Stop) t = countdown ? L.T("Cancel recording", "Отменить запись") : L.T("Stop and save (the same key that started recording)", "Остановить и сохранить (та же клавиша, что и для начала записи)");
+                else if (h == Hit.Discard) t = L.T("Delete recording", "Удалить запись");
                 if (t != null) tip.Show(t, this, e.X, Height + (int)(4 * S), 3000);
                 else tip.Hide(this);
                 Invalidate();
@@ -397,7 +397,7 @@ namespace HyperShot
                 sf.LineAlignment = StringAlignment.Center;
                 sf.Trimming = StringTrimming.EllipsisCharacter;
                 sf.FormatFlags = StringFormatFlags.NoWrap;
-                string s = st == RecordingSession.State.Paused ? Status + "  пауза" : Status;
+                string s = st == RecordingSession.State.Paused ? Status + L.T("  paused", "  пауза") : Status;
                 g.DrawString(s, f, fb, new RectangleF(pad + 6 * S + d + 7 * S, 0, rPause.Left - (pad + 6 * S + d + 7 * S), Height), sf);
 
                 // pause / resume
@@ -423,7 +423,7 @@ namespace HyperShot
                 {
                     g.FillRectangle(wb, rStop.Left + 9 * su, rStop.Top + 7.5f * su, 9 * su, 9 * su);
                     RectangleF tr = new RectangleF(rStop.Left + 22 * su, rStop.Top, rStop.Right - (rStop.Left + 22 * su), rStop.Height);
-                    g.DrawString(st == RecordingSession.State.Countdown ? "Отмена" : "Стоп", f, wb, tr, sf);
+                    g.DrawString(st == RecordingSession.State.Countdown ? L.T("Cancel", "Отмена") : L.T("Stop", "Стоп"), f, wb, tr, sf);
                 }
 
                 // discard

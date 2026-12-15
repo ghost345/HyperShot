@@ -296,10 +296,10 @@ namespace HyperShot
         private void DrawHint(Graphics g)
         {
             string hint = textMode
-                ? "Выделите область с текстом — он будет распознан и скопирован  ·  Esc — отмена"
+                ? L.T("Select an area with text — it will be recognised and copied  ·  Esc — cancel", "Выделите область с текстом — он будет распознан и скопирован  ·  Esc — отмена")
                 : videoMode
-                ? "Выделите область для записи видео  ·  Esc — отмена"
-                : "Выделите область  ·  Esc — отмена";
+                ? L.T("Select an area to record  ·  Esc — cancel", "Выделите область для записи видео  ·  Esc — отмена")
+                : L.T("Select an area  ·  Esc — cancel", "Выделите область  ·  Esc — отмена");
             Point screenPt = new Point(mouse.X + virtualBounds.X, mouse.Y + virtualBounds.Y);
             Rectangle mon = Screen.FromPoint(screenPt).Bounds;
             mon.Offset(-virtualBounds.X, -virtualBounds.Y);
@@ -603,28 +603,28 @@ namespace HyperShot
         {
             switch (b)
             {
-                case Btn.Pen: return "Карандаш (P)";
-                case Btn.Line: return "Линия (L)";
-                case Btn.Arrow: return "Стрелка (A)";
-                case Btn.Rect: return "Прямоугольник (R)";
-                case Btn.Marker: return "Маркер (M)";
-                case Btn.Text: return "Текст (T)";
-                case Btn.Color: return "Цвет (C) · колесо мыши — толщина";
-                case Btn.Undo: return "Отменить (Ctrl+Z)";
-                case Btn.Ocr: return "Распознать текст офлайн (Ctrl+T)";
-                case Btn.Search: return "Найти похожие картинки (Ctrl+F)";
-                case Btn.Copy: return "Копировать (Ctrl+C, двойной клик)";
-                case Btn.Save: return "Сохранить (Ctrl+S)";
-                case Btn.Close: return "Закрыть (Esc)";
-                case Btn.TCopy: return "Копировать выделенное или весь текст (Ctrl+C)";
-                case Btn.TJoin: return "Склеивать строки в абзацы при копировании (J)";
-                case Btn.TLang: return "Язык распознавания (L)";
-                case Btn.TOrig: return "Показать оригинал (удерживайте пробел)";
-                case Btn.TBack: return "Назад к рисованию (Backspace)";
-                case Btn.Video: return "Записать видео этой области (Ctrl+R)";
-                case Btn.Record: return "Начать запись (Enter)";
-                case Btn.Sound: return settings.VideoSystemAudio ? "Системный звук: записывается (S)" : "Системный звук: выключен (S)";
-                case Btn.Mic: return settings.VideoMicrophone ? "Микрофон: записывается (M)" : "Микрофон: выключен (M)";
+                case Btn.Pen: return L.T("Pen (P)", "Карандаш (P)");
+                case Btn.Line: return L.T("Line (L)", "Линия (L)");
+                case Btn.Arrow: return L.T("Arrow (A)", "Стрелка (A)");
+                case Btn.Rect: return L.T("Rectangle (R)", "Прямоугольник (R)");
+                case Btn.Marker: return L.T("Highlighter (M)", "Маркер (M)");
+                case Btn.Text: return L.T("Text (T)", "Текст (T)");
+                case Btn.Color: return L.T("Colour (C) · mouse wheel — thickness", "Цвет (C) · колесо мыши — толщина");
+                case Btn.Undo: return L.T("Undo (Ctrl+Z)", "Отменить (Ctrl+Z)");
+                case Btn.Ocr: return L.T("Recognise text offline (Ctrl+T)", "Распознать текст офлайн (Ctrl+T)");
+                case Btn.Search: return L.T("Search similar images (Ctrl+F)", "Найти похожие картинки (Ctrl+F)");
+                case Btn.Copy: return L.T("Copy (Ctrl+C, double-click)", "Копировать (Ctrl+C, двойной клик)");
+                case Btn.Save: return L.T("Save (Ctrl+S)", "Сохранить (Ctrl+S)");
+                case Btn.Close: return L.T("Close (Esc)", "Закрыть (Esc)");
+                case Btn.TCopy: return L.T("Copy the selection or all text (Ctrl+C)", "Копировать выделенное или весь текст (Ctrl+C)");
+                case Btn.TJoin: return L.T("Join lines into paragraphs when copying (J)", "Склеивать строки в абзацы при копировании (J)");
+                case Btn.TLang: return L.T("Recognition language (L)", "Язык распознавания (L)");
+                case Btn.TOrig: return L.T("Show the original (hold Space)", "Показать оригинал (удерживайте пробел)");
+                case Btn.TBack: return L.T("Back to drawing (Backspace)", "Назад к рисованию (Backspace)");
+                case Btn.Video: return L.T("Record video of this area (Ctrl+R)", "Записать видео этой области (Ctrl+R)");
+                case Btn.Record: return L.T("Start recording (Enter)", "Начать запись (Enter)");
+                case Btn.Sound: return settings.VideoSystemAudio ? L.T("System sound: on (S)", "Системный звук: записывается (S)") : L.T("System sound: off (S)", "Системный звук: выключен (S)");
+                case Btn.Mic: return settings.VideoMicrophone ? L.T("Microphone: on (M)", "Микрофон: записывается (M)") : L.T("Microphone: off (M)", "Микрофон: выключен (M)");
             }
             return "";
         }
@@ -708,7 +708,7 @@ namespace HyperShot
                         {
                             sf.LineAlignment = StringAlignment.Center;
                             RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
-                            g.DrawString("Текст", f, br, tr, sf);
+                            g.DrawString(L.T("Text", "Текст"), f, br, tr, sf);
                         }
                         break;
                     case Btn.Search:
@@ -732,7 +732,7 @@ namespace HyperShot
                         {
                             sf.LineAlignment = StringAlignment.Center;
                             RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
-                            g.DrawString("Копировать", f, br, tr, sf);
+                            g.DrawString(L.T("Copy", "Копировать"), f, br, tr, sf);
                         }
                         break;
                     case Btn.TJoin:
@@ -798,7 +798,7 @@ namespace HyperShot
                             {
                                 sf.LineAlignment = StringAlignment.Center;
                                 RectangleF tr = new RectangleF(ox + 27 * u, r.Top, r.Right - (ox + 27 * u), r.Height);
-                                g.DrawString("Запись", f, wb, tr, sf);
+                                g.DrawString(L.T("Record", "Запись"), f, wb, tr, sf);
                             }
                         }
                         break;
@@ -1132,7 +1132,7 @@ namespace HyperShot
                 old.Dispose();
                 ResizeTextBox();
             }
-            Flash("Толщина: " + (int)width + " px");
+            Flash(L.T("Thickness: ", "Толщина: ") + (int)width + " px");
         }
 
         private void UpdateCursor(Point p)
@@ -1647,7 +1647,7 @@ namespace HyperShot
             foreach (SearchEngine se in settings.SearchEngines)
             {
                 SearchEngine engine = se;
-                menu.Items.Add("Искать в " + engine.Name, null, delegate { DoSearch(engine); });
+                menu.Items.Add(L.T("Search in ", "Искать в ") + engine.Name, null, delegate { DoSearch(engine); });
             }
             menu.Closed += delegate { BeginInvoke(new MethodInvoker(menu.Dispose)); };
             Rectangle br;

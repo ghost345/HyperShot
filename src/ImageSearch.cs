@@ -95,7 +95,7 @@ namespace HyperShot
             StringBuilder sb = new StringBuilder();
             sb.Append("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>HyperShot → " + Html(engine.Name) + "</title>\n");
             sb.Append("<style>body{background:#1e1f24;color:#e8eaf0;font:15px 'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;height:90vh}</style></head>\n<body>\n");
-            sb.Append("<div id=\"msg\">Отправляю снимок в " + Html(engine.Name) + "…</div>\n");
+            sb.Append(L.T("<div id=\"msg\">Sending the screenshot to ", "<div id=\"msg\">Отправляю снимок в ") + Html(engine.Name) + "…</div>\n");
             sb.Append("<form id=\"f\" method=\"POST\" enctype=\"multipart/form-data\" action=\"" + Html(action) + "\">\n");
             sb.Append(extra.ToString());
             if (engine.Base64)
@@ -115,7 +115,7 @@ namespace HyperShot
                 sb.Append(" var dt=new DataTransfer();dt.items.add(file);document.getElementById('file').files=dt.files;\n");
             }
             sb.Append(" document.getElementById('f').submit();\n");
-            sb.Append("}catch(e){document.getElementById('msg').textContent='Не удалось отправить снимок: '+e;}\n</script>\n</body></html>");
+            sb.Append(L.T("}catch(e){document.getElementById('msg').textContent='Could not send the screenshot: '+e;}\n</script>\n</body></html>", "}catch(e){document.getElementById('msg').textContent='Не удалось отправить снимок: '+e;}\n</script>\n</body></html>"));
 
             string path = Path.Combine(dir, "search_" + ts + ".html");
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));

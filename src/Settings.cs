@@ -10,6 +10,7 @@ namespace HyperShot
     /// <summary>Plain key=value settings in %APPDATA%\HyperShot\settings.ini.</summary>
     internal sealed class Settings
     {
+        public string UiLanguage = "en";             // en | ru
         public string HotkeyCapture = "PrintScreen";
         public string HotkeyText = "Ctrl+PrintScreen";
         public string HotkeyVideo = "Shift+PrintScreen";
@@ -76,6 +77,7 @@ namespace HyperShot
                     string v = line.Substring(eq + 1).Trim();
                     switch (k)
                     {
+                        case "uilanguage": s.UiLanguage = v.ToLowerInvariant().StartsWith("ru") ? "ru" : "en"; break;
                         case "hotkeycapture": s.HotkeyCapture = v; break;
                         case "hotkeytext": s.HotkeyText = v; break;
                         case "hotkeyvideo": s.HotkeyVideo = v; break;
@@ -116,6 +118,7 @@ namespace HyperShot
             }
             catch (Exception) { }
             if (s.SearchEngines.Count == 0) s.SearchEngines = SearchEngine.Defaults();
+            L.Ru = s.UiLanguage == "ru";
             return s;
         }
 
@@ -125,7 +128,9 @@ namespace HyperShot
             {
                 Directory.CreateDirectory(Dir);
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("# HyperShot settings. After editing choose \"Перечитать настройки\" in the tray menu.");
+                sb.AppendLine("# HyperShot settings. After editing choose \"Reload settings\" in the tray menu.");
+                sb.AppendLine("# Interface language: en | ru");
+                sb.AppendLine("UiLanguage=" + UiLanguage);
                 sb.AppendLine("# Hotkey format: PrintScreen, Ctrl+PrintScreen, Ctrl+Alt+A, Shift+Win+S, F12 ...");
                 sb.AppendLine("HotkeyCapture=" + HotkeyCapture);
                 sb.AppendLine("HotkeyText=" + HotkeyText);

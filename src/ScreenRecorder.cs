@@ -134,7 +134,7 @@ namespace HyperShot
                     try { writer = new MfWriter(FilePath, ow, oh, Fps, true); }
                     catch (AudioSetupException ex)
                     {
-                        Warnings.Add("кодировщик AAC (" + ex.Message + ")");
+                        Warnings.Add(L.T("AAC encoder (", "кодировщик AAC (") + ex.Message + ")");
                         foreach (WasapiSource ws in sources) ws.Dispose();
                         sources.Clear();
                     }
@@ -196,7 +196,7 @@ namespace HyperShot
         private void OpenSource(List<WasapiSource> list, bool loopback)
         {
             try { list.Add(new WasapiSource(loopback)); }
-            catch (Exception ex) { Warnings.Add((loopback ? "системный звук" : "микрофон") + " (" + ex.Message + ")"); }
+            catch (Exception ex) { Warnings.Add((loopback ? L.T("system sound", "системный звук") : L.T("microphone", "микрофон")) + " (" + ex.Message + ")"); }
         }
 
         private void PumpAudio(List<WasapiSource> sources, AudioMixer mixer, MfWriter writer, ref long written, bool final)
@@ -255,7 +255,7 @@ namespace HyperShot
                 bi.biBitCount = 32;
                 IntPtr bits;
                 dib = Gdi.CreateDIBSection(screenDc, ref bi, 0, out bits, IntPtr.Zero, 0);
-                if (dib == IntPtr.Zero) throw new Exception("CreateDIBSection " + w + "x" + h + " не удался");
+                if (dib == IntPtr.Zero) throw new Exception("CreateDIBSection " + w + "x" + h + L.T(" failed", " не удался"));
                 Bits = bits;
                 oldBmp = Gdi.SelectObject(memDc, dib);
                 if (src.Width != w || src.Height != h)
@@ -524,8 +524,10 @@ namespace HyperShot
     /// <summary>Media Foundation entry points and raw vtable calls.</summary>
     internal static class Mf
     {
-        public const string NoMediaFoundation =
-            "В этой Windows нет Media Foundation (обычно это редакция N/KN). Установите «Пакет компонентов мультимедиа» (Media Feature Pack): Параметры → Приложения → Дополнительные компоненты.";
+        public static string NoMediaFoundation
+        {
+            get { return L.T("This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.", "В этой Windows нет Media Foundation (обычно это редакция N/KN). Установите «Пакет компонентов мультимедиа» (Media Feature Pack): Параметры → Приложения → Дополнительные компоненты."); }
+        }
 
         public static readonly Guid MF_MT_MAJOR_TYPE = new Guid("48eba18e-f8c9-4687-bf11-0a74c9f96a8f");
         public static readonly Guid MF_MT_SUBTYPE = new Guid("f7e34c9a-42e8-4714-b74b-cb29d72c35e5");
@@ -568,7 +570,7 @@ namespace HyperShot
 
         public static void Check(int hr, string what)
         {
-            if (hr < 0) throw new Exception(what + ": ошибка 0x" + hr.ToString("X8"));
+            if (hr < 0) throw new Exception(what + L.T(": error 0x", ": ошибка 0x") + hr.ToString("X8"));
         }
 
         public static void Release(IntPtr unk)

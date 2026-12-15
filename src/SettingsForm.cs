@@ -15,6 +15,7 @@ namespace HyperShot
 
         private HotkeyBox hkCapture, hkText, hkVideo;
         private CheckBox cbAutostart;
+        private ComboBox cbUiLang;
         private CheckBox cbAsk;
         private TextBox tbFolder, tbPattern;
         private NumericUpDown nuPen;
@@ -40,7 +41,7 @@ namespace HyperShot
             S = Native.ScaleAt(Cursor.Position);
             uiFont = new Font("Segoe UI", 12f * S, GraphicsUnit.Pixel);
 
-            Text = "HyperShot — настройки";
+            Text = L.T("HyperShot — settings", "HyperShot — настройки");
             Font = uiFont;
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -56,64 +57,69 @@ namespace HyperShot
             tabs.Padding = new Point(Px(12), Px(5));
 
             // ---- general
-            TableLayoutPanel t = NewTable(tabs, "Общие");
+            TableLayoutPanel t = NewTable(tabs, L.T("General", "Общие"));
             hkCapture = new HotkeyBox(settings.HotkeyCapture);
             hkText = new HotkeyBox(settings.HotkeyText);
             hkVideo = new HotkeyBox(settings.HotkeyVideo);
-            AddRow(t, "Снимок области", hkCapture);
-            AddRow(t, "Распознать текст", hkText);
-            AddRow(t, "Запись видео", hkVideo);
-            AddNote(t, "Щёлкните в поле и нажмите сочетание клавиш. Backspace — убрать клавишу.");
-            cbAutostart = AddCheck(t, "Запускать вместе с Windows", autostart);
+            AddRow(t, L.T("Capture region", "Снимок области"), hkCapture);
+            AddRow(t, L.T("Recognise text", "Распознать текст"), hkText);
+            AddRow(t, L.T("Record video", "Запись видео"), hkVideo);
+            AddNote(t, L.T("Click a box and press the key combination. Backspace removes the key.", "Щёлкните в поле и нажмите сочетание клавиш. Backspace — убрать клавишу."));
+            cbUiLang = Combo();
+            cbUiLang.Items.Add(new Item("en", "English"));
+            cbUiLang.Items.Add(new Item("ru", "Русский"));
+            Select(cbUiLang, settings.UiLanguage);
+            AddRow(t, L.T("Interface language", "Язык интерфейса"), cbUiLang);
+            cbAutostart = AddCheck(t, L.T("Start with Windows", "Запускать вместе с Windows"), autostart);
 
             // ---- screenshots
-            t = NewTable(tabs, "Снимки");
-            cbAsk = AddCheck(t, "Спрашивать, куда сохранять (иначе сразу в папку)", settings.AskWhereToSave);
+            t = NewTable(tabs, L.T("Screenshots", "Снимки"));
+            cbAsk = AddCheck(t, L.T("Ask where to save (otherwise save straight to the folder)", "Спрашивать, куда сохранять (иначе сразу в папку)"), settings.AskWhereToSave);
             tbFolder = new TextBox();
             tbFolder.Text = settings.EffectiveSaveFolder;
-            AddRow(t, "Папка", FolderPicker(tbFolder));
+            AddRow(t, L.T("Folder", "Папка"), FolderPicker(tbFolder));
             tbPattern = new TextBox();
             tbPattern.Text = settings.FileNamePattern;
-            AddRow(t, "Имя файла", tbPattern);
-            AddNote(t, "{0:yyyy-MM-dd_HH-mm-ss} заменяется датой и временем.");
+            AddRow(t, L.T("File name", "Имя файла"), tbPattern);
+            AddNote(t, L.T("{0:yyyy-MM-dd_HH-mm-ss} is replaced with the date and time.", "{0:yyyy-MM-dd_HH-mm-ss} заменяется датой и временем."));
             nuPen = Num(0, 60, settings.PenWidth);
-            AddRow(t, "Толщина линии, px", nuPen);
-            AddNote(t, "0 — подбирается по масштабу монитора.");
+            AddRow(t, L.T("Line thickness, px", "Толщина линии, px"), nuPen);
+            AddNote(t, L.T("0 — chosen from the monitor scale.", "0 — подбирается по масштабу монитора."));
 
             // ---- recognition
-            t = NewTable(tabs, "Распознавание");
+            t = NewTable(tabs, L.T("Recognition", "Распознавание"));
             cbLang = Combo();
             cbLang.Items.Add(new Item("auto", OcrService.AutoLabel()));
             foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) cbLang.Items.Add(new Item(l.Tag, l.Name));
             Select(cbLang, settings.OcrLanguage);
-            AddRow(t, "Язык", cbLang);
+            AddRow(t, L.T("Language", "Язык"), cbLang);
             cbEngine = Combo();
-            cbEngine.Items.Add(new Item("auto", "PaddleOCR + Windows (рекомендуется)"));
-            cbEngine.Items.Add(new Item("paddle", "Только PaddleOCR"));
-            cbEngine.Items.Add(new Item("windows", "Только Windows OCR"));
+            cbEngine.Items.Add(new Item("auto", L.T("PaddleOCR + Windows (recommended)", "PaddleOCR + Windows (рекомендуется)")));
+            cbEngine.Items.Add(new Item("paddle", L.T("PaddleOCR only", "Только PaddleOCR")));
+            cbEngine.Items.Add(new Item("windows", L.T("Windows OCR only", "Только Windows OCR")));
             Select(cbEngine, settings.OcrEngines);
-            AddRow(t, "Движок", cbEngine);
-            if (OcrService.PaddleStatus != null) AddNote(t, "PaddleOCR недоступен: " + OcrService.PaddleStatus);
-            cbTextKeep = AddCheck(t, "Показывать распознанный текст поверх снимка (" + settings.HotkeyText + ")", settings.TextModeKeepOpen);
-            cbUpscale = AddCheck(t, "Увеличивать мелкий текст перед распознаванием", settings.OcrUpscale);
-            cbJoin = AddCheck(t, "Склеивать строки в абзацы при копировании", settings.OcrJoinLines);
+            AddRow(t, L.T("Engine", "Движок"), cbEngine);
+            if (OcrService.PaddleStatus != null) AddNote(t, L.T("PaddleOCR is unavailable: ", "PaddleOCR недоступен: ") + OcrService.PaddleStatus);
+            cbTextKeep = AddCheck(t, L.T("Show recognised text over the screenshot (", "Показывать распознанный текст поверх снимка (") + settings.HotkeyText + ")", settings.TextModeKeepOpen);
+            cbUpscale = AddCheck(t, L.T("Enlarge small text before recognition", "Увеличивать мелкий текст перед распознаванием"), settings.OcrUpscale);
+            cbJoin = AddCheck(t, L.T("Join lines into paragraphs when copying", "Склеивать строки в абзацы при копировании"), settings.OcrJoinLines);
 
             // ---- video
-            t = NewTable(tabs, "Видео");
+            t = NewTable(tabs, L.T("Video", "Видео"));
             tbVFolder = new TextBox();
             tbVFolder.Text = settings.EffectiveVideoFolder;
-            AddRow(t, "Папка", FolderPicker(tbVFolder));
+            AddRow(t, L.T("Folder", "Папка"), FolderPicker(tbVFolder));
             tbVPattern = new TextBox();
             tbVPattern.Text = settings.VideoFileNamePattern;
-            AddRow(t, "Имя файла", tbVPattern);
+            AddRow(t, L.T("File name", "Имя файла"), tbVPattern);
             nuFps = Num(5, 60, settings.VideoFps);
-            AddRow(t, "Кадров в секунду", nuFps);
+            AddRow(t, L.T("Frames per second", "Кадров в секунду"), nuFps);
             nuCountdown = Num(0, 10, settings.VideoCountdown);
-            AddRow(t, "Отсчёт перед записью, с", nuCountdown);
-            cbCursor = AddCheck(t, "Показывать курсор мыши", settings.VideoCursor);
-            cbSysAudio = AddCheck(t, "Записывать системный звук (то, что играет в колонках)", settings.VideoSystemAudio);
-            cbMic = AddCheck(t, "Записывать микрофон", settings.VideoMicrophone);
-            AddNote(t, "Звук можно включать и выключать кнопками на панели перед началом записи.");
+            AddRow(t, L.T("Countdown before recording, s", "Отсчёт перед записью, с"), nuCountdown);
+            cbCursor = AddCheck(t, L.T("Show the mouse pointer", "Показывать курсор мыши"), settings.VideoCursor);
+            cbSysAudio = AddCheck(t, L.T("Record system sound (what the speakers play)", "Записывать системный звук (то, что играет в колонках)"), settings.VideoSystemAudio);
+            cbMic = AddCheck(t, L.T("Record the microphone", "Записывать микрофон"), settings.VideoMicrophone);
+            AddNote(t, L.T("Sound can also be switched on and off with the buttons shown before recording.", "Звук можно включать и выключать кнопками на панели перед началом записи."));
 
             // ---- buttons
             Panel bottom = new Panel();
@@ -126,7 +132,7 @@ namespace HyperShot
             ok.Dock = DockStyle.Right;
             ok.Click += delegate { if (Apply()) { DialogResult = DialogResult.OK; Close(); } };
             Button cancel = new Button();
-            cancel.Text = "Отмена";
+            cancel.Text = L.T("Cancel", "Отмена");
             cancel.Width = Px(96);
             cancel.Dock = DockStyle.Right;
             cancel.DialogResult = DialogResult.Cancel;
@@ -134,7 +140,7 @@ namespace HyperShot
             spacer.Width = Px(8);
             spacer.Dock = DockStyle.Right;
             LinkLabel ini = new LinkLabel();
-            ini.Text = "Открыть settings.ini (поисковики и прочее)";
+            ini.Text = L.T("Open settings.ini (search engines and more)", "Открыть settings.ini (поисковики и прочее)");
             ini.AutoSize = true;
             ini.Dock = DockStyle.Left;
             ini.Padding = new Padding(0, Px(6), 0, 0);
@@ -167,24 +173,26 @@ namespace HyperShot
         private bool Apply()
         {
             HotkeyBox[] boxes = new HotkeyBox[] { hkCapture, hkText, hkVideo };
-            string[] names = new string[] { "Снимок области", "Распознать текст", "Запись видео" };
+            string[] names = new string[] { L.T("Capture region", "Снимок области"), L.T("Recognise text", "Распознать текст"), L.T("Record video", "Запись видео") };
             for (int i = 0; i < boxes.Length; i++)
             {
                 if (boxes[i].Text.Length == 0)
                 {
-                    if (i < 2) { Warn("Для «" + names[i] + "» нужна клавиша."); return false; }
+                    if (i < 2) { Warn(L.T("“", "Для «") + names[i] + L.T("” needs a key.", "» нужна клавиша.")); return false; }
                     continue;
                 }
                 for (int j = 0; j < i; j++)
                     if (string.Equals(boxes[i].Text, boxes[j].Text, StringComparison.OrdinalIgnoreCase))
                     {
-                        Warn("«" + names[i] + "» и «" + names[j] + "» назначены на одну клавишу.");
+                        Warn("«" + names[i] + L.T("” and “", "» и «") + names[j] + L.T("” use the same key.", "» назначены на одну клавишу."));
                         return false;
                     }
             }
             settings.HotkeyCapture = hkCapture.Text;
             settings.HotkeyText = hkText.Text;
             settings.HotkeyVideo = hkVideo.Text;
+            settings.UiLanguage = ((Item)cbUiLang.SelectedItem).Value;
+            L.Ru = settings.UiLanguage == "ru";
 
             settings.AskWhereToSave = cbAsk.Checked;
             settings.SaveFolder = SameAsDefault(tbFolder.Text.Trim(), System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "HyperShot"));
@@ -320,7 +328,7 @@ namespace HyperShot
             tb.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             tb.Margin = new Padding(0, 0, Px(6), 0);
             Button b = new Button();
-            b.Text = "Обзор…";
+            b.Text = L.T("Browse…", "Обзор…");
             b.AutoSize = true;
             b.Margin = Padding.Empty;
             b.Click += delegate

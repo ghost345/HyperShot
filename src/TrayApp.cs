@@ -80,9 +80,9 @@ namespace HyperShot
 
             string failed = RegisterHotkeys();
             if (failed != null)
-                Balloon("Горячая клавиша занята", failed, ToolTipIcon.Warning);
+                Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
             else
-                Balloon("HyperShot запущен", settings.HotkeyCapture + " — снимок области\r\n" + settings.HotkeyText + " — распознать текст\r\n" + settings.HotkeyVideo + " — запись видео", ToolTipIcon.Info);
+                Balloon(L.T("HyperShot is running", "HyperShot запущен"), settings.HotkeyCapture + L.T(" — capture a region\r\n", " — снимок области\r\n") + settings.HotkeyText + L.T(" — recognise text\r\n", " — распознать текст\r\n") + settings.HotkeyVideo + L.T(" — record video", " — запись видео"), ToolTipIcon.Info);
         }
 
         // ------------------------------------------------------------------ hotkeys
@@ -97,10 +97,10 @@ namespace HyperShot
             RegisterOne(HotkeyTextId, settings.HotkeyText, problems);
             if (!string.IsNullOrEmpty(settings.HotkeyVideo)) RegisterOne(HotkeyVideoId, settings.HotkeyVideo, problems);
             if (problems.Count == 0) return null;
-            string msg = string.Join(", ", problems.ToArray()) + " не удалось назначить.";
+            string msg = string.Join(", ", problems.ToArray()) + L.T(" could not be registered.", " не удалось назначить.");
             if (settings.HotkeyCapture.ToLowerInvariant().Contains("print") || settings.HotkeyText.ToLowerInvariant().Contains("print")
                 || settings.HotkeyVideo.ToLowerInvariant().Contains("print"))
-                msg += "\r\nОтключите в Windows: Параметры → Специальные возможности → Клавиатура → «Использовать клавишу Print Screen для запуска функции создания фрагмента экрана», затем «Перечитать настройки».";
+                msg += L.T("\r\nTurn off in Windows: Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then choose “Reload settings”.", "\r\nОтключите в Windows: Параметры → Специальные возможности → Клавиатура → «Использовать клавишу Print Screen для запуска функции создания фрагмента экрана», затем «Перечитать настройки».");
             return msg;
         }
 
@@ -110,7 +110,7 @@ namespace HyperShot
             Keys key;
             if (!Settings.TryParseHotkey(text, out mods, out key))
             {
-                problems.Add("«" + text + "» (не распознано)");
+                problems.Add("«" + text + L.T("» (not recognised)", "» (не распознано)"));
                 return;
             }
             if (!Native.RegisterHotKey(hotkeys.Handle, id, mods | Native.MOD_NOREPEAT, (uint)key))
@@ -137,7 +137,7 @@ namespace HyperShot
         {
             if (recording != null)
             {
-                Balloon("Запись уже идёт", "Остановите её кнопкой «Стоп» или " + settings.HotkeyVideo, ToolTipIcon.Info);
+                Balloon(L.T("Already recording", "Запись уже идёт"), L.T("Stop it with the Stop button or ", "Остановите её кнопкой «Стоп» или ") + settings.HotkeyVideo, ToolTipIcon.Info);
                 return;
             }
             // the H.264 encoder needs a sensible minimum size
@@ -159,13 +159,13 @@ namespace HyperShot
             }
             catch (Exception ex)
             {
-                Balloon("Не удалось начать запись", ex.Message, ToolTipIcon.Error);
+                Balloon(L.T("Could not start recording", "Не удалось начать запись"), ex.Message, ToolTipIcon.Error);
                 return;
             }
 
             recording = new RecordingSession(r, path, settings);
             recording.Completed += OnRecordingCompleted;
-            tray.Text = "HyperShot — идёт запись (клик — стоп)";
+            tray.Text = L.T("HyperShot — recording (click to stop)", "HyperShot — идёт запись (клик — стоп)");
             recording.Start();
         }
 
@@ -175,7 +175,7 @@ namespace HyperShot
             tray.Text = "HyperShot";
             if (error != null)
             {
-                Balloon("Видео не записано", error.Message, ToolTipIcon.Error);
+                Balloon(L.T("Video was not recorded", "Видео не записано"), error.Message, ToolTipIcon.Error);
                 return;
             }
             if (path == null) return; // cancelled
@@ -189,8 +189,8 @@ namespace HyperShot
             }
             catch (Exception) { }
             string warn = s.Warnings;
-            Balloon("Видео сохранено", Path.GetFileName(path) + (warn.Length > 0 ? "\r\nЗвук не записан: " + warn : "") + (copied ? "\r\nФайл в буфере обмена: Ctrl+V вставит его в чат или папку." : "")
-                + "\r\nНажмите, чтобы показать в папке.", ToolTipIcon.Info);
+            Balloon(L.T("Video saved", "Видео сохранено"), Path.GetFileName(path) + (warn.Length > 0 ? L.T("\r\nSound not recorded: ", "\r\nЗвук не записан: ") + warn : "") + (copied ? L.T("\r\nThe file is on the clipboard: Ctrl+V pastes it into a chat or folder.", "\r\nФайл в буфере обмена: Ctrl+V вставит его в чат или папку.") : "")
+                + L.T("\r\nClick to show it in its folder.", "\r\nНажмите, чтобы показать в папке."), ToolTipIcon.Info);
             balloonClickPath = path;
         }
 
@@ -216,7 +216,7 @@ namespace HyperShot
             }
             catch (Exception ex)
             {
-                Balloon("Не удалось сделать снимок", ex.Message, ToolTipIcon.Error);
+                Balloon(L.T("Could not take a screenshot", "Не удалось сделать снимок"), ex.Message, ToolTipIcon.Error);
                 return;
             }
             overlay = new CaptureOverlay(this, settings, shot, vs, textMode);
@@ -261,7 +261,7 @@ namespace HyperShot
             }
             catch (Exception ex)
             {
-                Balloon("Не удалось скопировать", ex.Message, ToolTipIcon.Error);
+                Balloon(L.T("Could not copy", "Не удалось скопировать"), ex.Message, ToolTipIcon.Error);
             }
         }
 
@@ -280,7 +280,7 @@ namespace HyperShot
                     Directory.CreateDirectory(folder);
                     string path = UniquePath(Path.Combine(folder, name + ".png"));
                     bmp.Save(path, ImageFormat.Png);
-                    Balloon("Снимок сохранён", path, ToolTipIcon.Info);
+                    Balloon(L.T("Screenshot saved", "Снимок сохранён"), path, ToolTipIcon.Info);
                     return true;
                 }
                 catch (Exception ex)
@@ -292,7 +292,7 @@ namespace HyperShot
 
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
-                dlg.Title = "Сохранить снимок";
+                dlg.Title = L.T("Save screenshot", "Сохранить снимок");
                 dlg.Filter = "PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg|BMP (*.bmp)|*.bmp";
                 dlg.FileName = name + ".png";
                 try { Directory.CreateDirectory(folder); } catch (Exception) { }
@@ -366,7 +366,7 @@ namespace HyperShot
         public void SearchImage(Bitmap bmp, SearchEngine engine)
         {
             try { ImageSearch.Search(bmp, engine); }
-            catch (Exception ex) { Balloon("Не удалось открыть поиск", ex.Message, ToolTipIcon.Error); }
+            catch (Exception ex) { Balloon(L.T("Could not open the search", "Не удалось открыть поиск"), ex.Message, ToolTipIcon.Error); }
         }
 
         public void Notify(string title, string text)
@@ -396,38 +396,38 @@ namespace HyperShot
             m.Items.Clear();
             if (recording != null)
             {
-                ToolStripMenuItem stop = new ToolStripMenuItem("Остановить запись", null, delegate { if (recording != null) recording.Stop(); });
+                ToolStripMenuItem stop = new ToolStripMenuItem(L.T("Stop recording", "Остановить запись"), null, delegate { if (recording != null) recording.Stop(); });
                 stop.ShortcutKeyDisplayString = settings.HotkeyVideo;
                 stop.Font = new Font(stop.Font, FontStyle.Bold);
                 m.Items.Add(stop);
                 m.Items.Add(new ToolStripSeparator());
             }
-            ToolStripMenuItem cap = new ToolStripMenuItem("Снимок области", null, delegate { StartCapture(false); });
+            ToolStripMenuItem cap = new ToolStripMenuItem(L.T("Capture region", "Снимок области"), null, delegate { StartCapture(false); });
             cap.ShortcutKeyDisplayString = settings.HotkeyCapture;
             cap.Font = new Font(cap.Font, FontStyle.Bold);
             m.Items.Add(cap);
-            ToolStripMenuItem txt = new ToolStripMenuItem("Распознать текст", null, delegate { StartCapture(true); });
+            ToolStripMenuItem txt = new ToolStripMenuItem(L.T("Recognise text", "Распознать текст"), null, delegate { StartCapture(true); });
             txt.ShortcutKeyDisplayString = settings.HotkeyText;
             m.Items.Add(txt);
-            ToolStripMenuItem vid = new ToolStripMenuItem("Записать видео области", null, delegate { ToggleVideo(); });
+            ToolStripMenuItem vid = new ToolStripMenuItem(L.T("Record region video", "Записать видео области"), null, delegate { ToggleVideo(); });
             vid.ShortcutKeyDisplayString = settings.HotkeyVideo;
             vid.Enabled = recording == null;
             m.Items.Add(vid);
             m.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem langMenu = new ToolStripMenuItem("Язык распознавания");
+            ToolStripMenuItem langMenu = new ToolStripMenuItem(L.T("Recognition language", "Язык распознавания"));
             AddLang(langMenu, "auto", OcrService.AutoLabel());
             List<OcrLanguageInfo> langs = OcrService.AvailableLanguages();
             foreach (OcrLanguageInfo l in langs) AddLang(langMenu, l.Tag, l.Name);
             langMenu.DropDownItems.Add(new ToolStripSeparator());
-            langMenu.DropDownItems.Add("Как добавить язык…", null, delegate { ShowLanguageHelp(); });
+            langMenu.DropDownItems.Add(L.T("How to add a language…", "Как добавить язык…"), null, delegate { ShowLanguageHelp(); });
             m.Items.Add(langMenu);
 
-            ToolStripMenuItem engMenu = new ToolStripMenuItem("Движок распознавания");
+            ToolStripMenuItem engMenu = new ToolStripMenuItem(L.T("Recognition engine", "Движок распознавания"));
             string paddle = OcrService.PaddleStatus;
-            AddEngine(engMenu, "auto", "PaddleOCR + Windows (рекомендуется)", paddle == null);
-            AddEngine(engMenu, "paddle", "Только PaddleOCR", paddle == null);
-            AddEngine(engMenu, "windows", "Только Windows OCR", true);
+            AddEngine(engMenu, "auto", L.T("PaddleOCR + Windows (recommended)", "PaddleOCR + Windows (рекомендуется)"), paddle == null);
+            AddEngine(engMenu, "paddle", L.T("PaddleOCR only", "Только PaddleOCR"), paddle == null);
+            AddEngine(engMenu, "windows", L.T("Windows OCR only", "Только Windows OCR"), true);
             if (paddle != null)
             {
                 engMenu.DropDownItems.Add(new ToolStripSeparator());
@@ -437,17 +437,17 @@ namespace HyperShot
             }
             m.Items.Add(engMenu);
 
-            ToolStripMenuItem textWin = new ToolStripMenuItem(settings.HotkeyText + ": показывать текст поверх снимка");
+            ToolStripMenuItem textWin = new ToolStripMenuItem(settings.HotkeyText + L.T(": show text over the screenshot", ": показывать текст поверх снимка"));
             textWin.Checked = settings.TextModeKeepOpen;
             textWin.Click += delegate { settings.TextModeKeepOpen = !settings.TextModeKeepOpen; settings.Save(); };
             m.Items.Add(textWin);
 
-            ToolStripMenuItem ask = new ToolStripMenuItem("Спрашивать, куда сохранять");
+            ToolStripMenuItem ask = new ToolStripMenuItem(L.T("Ask where to save", "Спрашивать, куда сохранять"));
             ask.Checked = settings.AskWhereToSave;
             ask.Click += delegate { settings.AskWhereToSave = !settings.AskWhereToSave; settings.Save(); };
             m.Items.Add(ask);
 
-            m.Items.Add("Открыть папку со снимками", null, delegate
+            m.Items.Add(L.T("Open screenshots folder", "Открыть папку со снимками"), null, delegate
             {
                 try
                 {
@@ -456,7 +456,7 @@ namespace HyperShot
                 }
                 catch (Exception) { }
             });
-            m.Items.Add("Открыть папку с видео", null, delegate
+            m.Items.Add(L.T("Open videos folder", "Открыть папку с видео"), null, delegate
             {
                 try
                 {
@@ -467,20 +467,20 @@ namespace HyperShot
             });
             m.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem auto = new ToolStripMenuItem("Запускать вместе с Windows");
+            ToolStripMenuItem auto = new ToolStripMenuItem(L.T("Start with Windows", "Запускать вместе с Windows"));
             auto.Checked = IsAutostart();
             auto.Click += delegate { SetAutostart(!IsAutostart()); };
             m.Items.Add(auto);
-            m.Items.Add("Настройки…", null, delegate { ShowSettings(); });
-            m.Items.Add("Перечитать настройки", null, delegate
+            m.Items.Add(L.T("Settings…", "Настройки…"), null, delegate { ShowSettings(); });
+            m.Items.Add(L.T("Reload settings", "Перечитать настройки"), null, delegate
             {
                 settings = Settings.Load();
                 string failed = RegisterHotkeys();
-                if (failed != null) Balloon("Горячая клавиша занята", failed, ToolTipIcon.Warning);
-                else Balloon("Настройки применены", settings.HotkeyCapture + " / " + settings.HotkeyText + " / " + settings.HotkeyVideo, ToolTipIcon.Info);
+                if (failed != null) Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
+                else Balloon(L.T("Settings applied", "Настройки применены"), settings.HotkeyCapture + " / " + settings.HotkeyText + " / " + settings.HotkeyVideo, ToolTipIcon.Info);
             });
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add("Выход", null, delegate { ExitThread(); });
+            m.Items.Add(L.T("Exit", "Выход"), null, delegate { ExitThread(); });
         }
 
         private SettingsForm settingsForm;
@@ -498,8 +498,8 @@ namespace HyperShot
                 bool ok = settingsForm.ShowDialog() == DialogResult.OK;
                 if (ok && settingsForm.Autostart != wasAuto) SetAutostart(settingsForm.Autostart);
                 string failed = RegisterHotkeys();
-                if (failed != null) Balloon("Горячая клавиша занята", failed, ToolTipIcon.Warning);
-                else if (ok) Balloon("Настройки сохранены", settings.HotkeyCapture + " / " + settings.HotkeyText
+                if (failed != null) Balloon(L.T("Hotkey is taken", "Горячая клавиша занята"), failed, ToolTipIcon.Warning);
+                else if (ok) Balloon(L.T("Settings saved", "Настройки сохранены"), settings.HotkeyCapture + " / " + settings.HotkeyText
                     + (settings.HotkeyVideo.Length > 0 ? " / " + settings.HotkeyVideo : ""), ToolTipIcon.Info);
             }
             settingsForm = null;
@@ -525,15 +525,15 @@ namespace HyperShot
         private static void ShowLanguageHelp()
         {
             MessageBox.Show(
-                "HyperShot использует встроенный в Windows офлайн-движок распознавания.\r\n\r\n" +
-                "Язык добавляется так: Параметры → Время и язык → Язык и регион → нужный язык → «…» → Языковые параметры → " +
-                "«Оптическое распознавание символов» (обычно ставится вместе с языком).\r\n\r\n" +
-                "Или в PowerShell от имени администратора:\r\n" +
+                L.T("HyperShot uses the offline recognition engine built into Windows.\r\n\r\n", "HyperShot использует встроенный в Windows офлайн-движок распознавания.\r\n\r\n") +
+                L.T("To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → ", "Язык добавляется так: Параметры → Время и язык → Язык и регион → нужный язык → «…» → Языковые параметры → ") +
+                L.T("“Optical character recognition” (usually installed with the language).\r\n\r\n", "«Оптическое распознавание символов» (обычно ставится вместе с языком).\r\n\r\n") +
+                L.T("Or in PowerShell as administrator:\r\n", "Или в PowerShell от имени администратора:\r\n") +
                 "Add-WindowsCapability -Online -Name \"Language.OCR~~~ru-RU~0.0.1.0\"\r\n" +
                 "Add-WindowsCapability -Online -Name \"Language.OCR~~~en-US~0.0.1.0\"\r\n\r\n" +
-                "Список доступных: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n" +
-                "После установки перезапустите HyperShot.",
-                "HyperShot — языки распознавания", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                L.T("Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n", "Список доступных: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n") +
+                L.T("Restart HyperShot after installing.", "После установки перезапустите HyperShot."),
+                L.T("HyperShot — recognition languages", "HyperShot — языки распознавания"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static bool IsAutostart()

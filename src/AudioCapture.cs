@@ -30,14 +30,14 @@ namespace HyperShot
         /// <param name="loopback">true = what the speakers play, false = default microphone</param>
         public WasapiSource(bool loopback)
         {
-            Name = loopback ? "системный звук" : "микрофон";
+            Name = loopback ? L.T("system sound", "системный звук") : L.T("microphone", "микрофон");
             IntPtr fmt = IntPtr.Zero;
             try
             {
                 Guid clsid = CLSID_MMDeviceEnumerator, iid = IID_IMMDeviceEnumerator;
                 Check(CoCreateInstance(ref clsid, IntPtr.Zero, 0x17 /* CLSCTX_ALL */, ref iid, out enumerator), "MMDeviceEnumerator");
                 int hr = Fn<GetDefaultD>(enumerator, 4)(enumerator, loopback ? 0 /* eRender */ : 1 /* eCapture */, 0 /* eConsole */, out device);
-                if (hr == unchecked((int)0x80070490)) throw new Exception(loopback ? "нет устройства вывода звука" : "микрофон не найден");
+                if (hr == unchecked((int)0x80070490)) throw new Exception(loopback ? L.T("no audio output device", "нет устройства вывода звука") : L.T("no microphone found", "микрофон не найден"));
                 Check(hr, "GetDefaultAudioEndpoint");
                 Guid iac = IID_IAudioClient;
                 Check(Fn<ActivateD>(device, 3)(device, ref iac, 0x17, IntPtr.Zero, out client), "Activate");
@@ -54,12 +54,12 @@ namespace HyperShot
                     Marshal.Copy(new IntPtr(fmt.ToInt64() + 24), g, 0, 16);
                     Guid sub = new Guid(g);
                     if (sub == SUBTYPE_FLOAT) isFloat = true;
-                    else if (sub != SUBTYPE_PCM) throw new Exception("неизвестный формат звука");
+                    else if (sub != SUBTYPE_PCM) throw new Exception(L.T("unknown audio format", "неизвестный формат звука"));
                 }
                 else if (tag == 3) isFloat = true;
-                else if (tag != 1) throw new Exception("неизвестный формат звука " + tag);
+                else if (tag != 1) throw new Exception(L.T("unknown audio format ", "неизвестный формат звука ") + tag);
                 if (channels < 1 || srcRate < 8000 || (isFloat && bits != 32) || (!isFloat && bits != 16 && bits != 24 && bits != 32))
-                    throw new Exception("формат звука " + channels + "×" + srcRate + "×" + bits + " не поддерживается");
+                    throw new Exception(L.T("audio format ", "формат звука ") + channels + "×" + srcRate + "×" + bits + L.T(" is not supported", " не поддерживается"));
 
                 Check(Fn<InitializeD>(client, 3)(client, 0 /* shared */, loopback ? 0x00020000 /* LOOPBACK */ : 0,
                     10000000 /* 1 s buffer */, 0, fmt, IntPtr.Zero), "IAudioClient.Initialize");
@@ -163,7 +163,7 @@ namespace HyperShot
 
         private static void Check(int hr, string what)
         {
-            if (hr < 0) throw new Exception(what + ": ошибка 0x" + hr.ToString("X8"));
+            if (hr < 0) throw new Exception(what + L.T(": error 0x", ": ошибка 0x") + hr.ToString("X8"));
         }
 
         // ---- vtable plumbing
