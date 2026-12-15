@@ -141,7 +141,7 @@ namespace HyperShot
                     g.FillRectangle(b, 0, 0, screen.Width, screen.Height);
             }
 
-            color = settings.PenColor;
+            color = Palette[0];     // every screenshot starts with the palette red
             mouse = Cursor.Position;
             mouse.Offset(-virtualBounds.X, -virtualBounds.Y);
             S = Native.ScaleAt(Cursor.Position);
@@ -1060,7 +1060,6 @@ namespace HyperShot
                         if (swatches[i].Contains(p))
                         {
                             color = Palette[i];
-                            settings.PenColor = color;
                             paletteOpen = false;
                             if (selShape != null) RestyleSelected(true, false);
                             else if (tool == Tool.None) tool = Tool.Pen;

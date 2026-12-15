@@ -31,7 +31,6 @@ namespace HyperShot
         public bool OcrUpscale = true;               // enlarge small captures before OCR
         public string OnlineOcrKey = "";             // Google Cloud Vision API key (OcrEngines=google), stays on this computer
         public string OcrEngines = "auto";           // auto (PaddleOCR + Windows) | paddle | windows | google (online)
-        public Color PenColor = Color.FromArgb(255, 59, 48);
         public int PenWidth = 0;
         /// <summary>Default effect of the Redact tool: blur | pixelate | bar | frosted.</summary>
         public string RedactEffect = "blur";
@@ -118,9 +117,6 @@ namespace HyperShot
                         case "ocrupscale": s.OcrUpscale = ParseBool(v, s.OcrUpscale); break;
                         case "onlineocrkey": s.OnlineOcrKey = v; break;
                         case "ocrengines": s.OcrEngines = v.ToLowerInvariant(); break;
-                        case "pencolor":
-                            try { s.PenColor = ColorTranslator.FromHtml(v); } catch (Exception) { }
-                            break;
                         case "searchengine":
                             SearchEngine se = SearchEngine.Parse(v);
                             if (se != null) s.SearchEngines.Add(se);
@@ -209,7 +205,6 @@ namespace HyperShot
                 sb.AppendLine("# Anthropic API key and model for translation with Claude");
                 sb.AppendLine("ClaudeKey=" + ClaudeKey);
                 sb.AppendLine("ClaudeModel=" + ClaudeModel);
-                sb.AppendLine("PenColor=" + ColorTranslator.ToHtml(Color.FromArgb(PenColor.R, PenColor.G, PenColor.B)));
                 sb.AppendLine("# 0 = automatic");
                 sb.AppendLine("PenWidth=" + PenWidth);
                 sb.AppendLine("# Hide tool (B): blur | pixelate | bar | frosted; the mouse wheel switches it while drawing");
