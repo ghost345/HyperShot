@@ -77,7 +77,7 @@ Like the Snipping Tool: select a region, press "Record", stop, get an MP4.
 
 The video is saved to `Videos\HyperShot\Video_date_time.mp4` and put on the clipboard as a file: **Ctrl+V** pastes it into a chat, an email or a folder. Clicking the notification shows the file in Explorer.
 
-Format: MP4, H.264, 30 fps, with the mouse pointer; quality is set in "Settings → Video → Quality" (automatic is about 6 Mbit/s for 1080p at 30 fps, or a fixed 2–40 Mbit/s); AAC 48 kHz stereo sound (if turned on). System sound and the microphone can be recorded together; they are mixed. Encoding uses Media Foundation, which is built into Windows, so nothing has to be downloaded. The frame and the recording bar do not appear in the video. A region larger than 4096×2304 is scaled down to that size.
+Format: MP4, H.264, 30 fps, with the mouse pointer; quality is set in "Settings → Video → Quality" (automatic is about 6 Mbit/s for 1080p at 30 fps, or a fixed 2–40 Mbit/s); AAC 48 kHz stereo sound (silent when sound is off, so that Telegram and other apps treat the file as a video, not a GIF). System sound and the microphone can be recorded together; they are mixed. Encoding uses Media Foundation, which is built into Windows, so nothing has to be downloaded. The frame and the recording bar do not appear in the video. A region larger than 4096×2304 is scaled down to that size.
 
 All of this can be changed in the settings window ("Video" page).
 
