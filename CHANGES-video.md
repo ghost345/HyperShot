@@ -1,6 +1,7 @@
 # HyperShot: region video recording and later versions (14.12.2026)
 
 ## Version 13 (18.12): interface languages, Store listing
+- Store name: **HyperShot OCR** ("HyperShot" is taken in the Store). Only the MSIX package and the Store listing use it; the program, installer and repository stay HyperShot.
 - 14 interface languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese (Brazil), Polish, Dutch, Turkish, Chinese (Simplified), Japanese, Korean. Translations are `src/lang/<code>.txt`, embedded by `build.bat`; `tools/check-lang.py` checks them.
 - `UiLanguage=auto` (new default) follows the Windows display language. The installer offers all of these languages that its Inno Setup version ships, and English on a non-English Windows keeps the Windows language.
 - "How to use…" is translated and has a new "Recognition languages" section.

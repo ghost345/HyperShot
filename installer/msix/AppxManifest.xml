@@ -3,6 +3,7 @@
   MSIX package for the Microsoft Store. tools\make-msix.ps1 fills in the $...$ values:
   Name and Publisher must be exactly the ones Partner Center shows for the reserved app
   (Product management → Product identity: Package/Identity/Name and Package/Identity/Publisher).
+  The Store name is "HyperShot OCR" ("HyperShot" was taken); the program itself is still HyperShot.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -14,7 +15,7 @@
   <Identity Name="$IdentityName$" Publisher="$Publisher$" Version="$Version$" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>HyperShot</DisplayName>
+    <DisplayName>HyperShot OCR</DisplayName>
     <PublisherDisplayName>$PublisherDisplayName$</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Screenshots with markup, text recognition and screen video.</Description>
@@ -44,7 +45,7 @@
   <Applications>
     <Application Id="HyperShot" Executable="HyperShot.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="HyperShot"
+        DisplayName="HyperShot OCR"
         Description="Screenshots with markup, text recognition and screen video."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -54,7 +55,7 @@
       <Extensions>
         <!-- autostart: the "Start with Windows" switch turns this task on and off (src\Package.cs) -->
         <desktop:Extension Category="windows.startupTask" Executable="HyperShot.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="HyperShotStartup" Enabled="false" DisplayName="HyperShot" />
+          <desktop:StartupTask TaskId="HyperShotStartup" Enabled="false" DisplayName="HyperShot OCR" />
         </desktop:Extension>
       </Extensions>
     </Application>
