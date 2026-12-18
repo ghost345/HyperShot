@@ -63,9 +63,9 @@
   <Capabilities>
     <!-- online recognition, translation and image search (only when the user turns them on) -->
     <Capability Name="internetClient" />
-    <!-- "Record the microphone" in screen videos -->
-    <DeviceCapability Name="microphone" />
     <!-- an ordinary desktop app (tray icon, global hotkeys, screen capture) -->
     <rescap:Capability Name="runFullTrust" />
+    <!-- "Record the microphone" in screen videos (device capabilities must come last) -->
+    <DeviceCapability Name="microphone" />
   </Capabilities>
 </Package>
