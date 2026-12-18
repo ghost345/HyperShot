@@ -7,6 +7,7 @@
 - Recognition with non-English, non-Cyrillic Windows OCR languages: PaddleOCR (English and Cyrillic models only) no longer takes part, so it cannot out-vote the right reading ("Grofe" for "Größe"); Chinese and Japanese characters are no longer separated by spaces.
 - The tray-menu translate item reads "Translate → German (DeepL)" instead of a lower-cased language name.
 - Store listing in 14 languages and 4K screenshots (English and Russian): `docs/store/`.
+- MSIX package for the Microsoft Store: `installer/msix/` (manifest, tiles), `tools/make-msix.ps1`, built and test-installed by the Installer workflow; upload steps in `docs/store/msix.md`. In the package, settings live in the package's LocalState folder (copied once from `%APPDATA%\HyperShot`), temporary pages in its TempState, and autostart is the package startup task (`src/Package.cs`).
 - Checked on Linux: compilation, all 14 language files complete, overlay, text view, video bar and help page rendered in English, Russian, German and Japanese. Not checked on Windows: the new languages in the real app, recognition in German or Japanese, the installer with the new languages.
 
 ## Version 12 (15.12): videos are not GIFs in Telegram

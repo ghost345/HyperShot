@@ -143,7 +143,7 @@ English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese (Brazi
 
 Strings are written in the code as `L.T("English", "Русский")`; the other languages are `src/lang/<code>.txt`, pairs of lines (English, then the translation) embedded into the exe by `build.bat`. A missing pair shows in English. `python tools/check-lang.py` lists strings that are missing in each file.
 
-Store listing texts in all 14 languages and screenshots: [docs/store/listing.md](docs/store/listing.md).
+Store listing texts in all 14 languages and screenshots: [docs/store/listing.md](docs/store/listing.md); publishing the MSIX package: [docs/store/msix.md](docs/store/msix.md).
 
 ## Recognition languages
 

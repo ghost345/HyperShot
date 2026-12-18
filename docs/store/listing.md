@@ -30,11 +30,8 @@ The screenshots are made from the real drawing code (see the harness note at the
   No accounts, no analytics.
 - **Category:** Productivity (or Utilities & tools). **Age rating:** questionnaire, no user-generated content
   sharing, so it comes out as 3+ / Everyone.
-- **Package:** the Inno Setup installer from the Installer workflow can be submitted as an EXE app.
-  The Store asks for a silent switch (`/VERYSILENT /SUPPRESSMSGBOXES`), a versioned HTTPS link to the file that
-  never changes (a GitHub Release asset works), and the installer signed with a code-signing certificate
-  that chains to a Microsoft-trusted root. The installer is not signed yet; the alternative is an MSIX
-  package, which the Store signs itself.
+- **Package:** the MSIX package from the Installer workflow (`HyperShot-<version>.msix`). The Store signs it, so no
+  code-signing certificate is needed. Step-by-step upload: [msix.md](msix.md).
 
 ---
 

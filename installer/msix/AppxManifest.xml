@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX package for the Microsoft Store. tools\make-msix.ps1 fills in the $...$ values:
+  Name and Publisher must be exactly the ones Partner Center shows for the reserved app
+  (Product management → Product identity: Package/Identity/Name and Package/Identity/Publisher).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="$IdentityName$" Publisher="$Publisher$" Version="$Version$" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>HyperShot</DisplayName>
+    <PublisherDisplayName>$PublisherDisplayName$</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Screenshots with markup, text recognition and screen video.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="ru-RU" />
+    <Resource Language="uk-UA" />
+    <Resource Language="de-DE" />
+    <Resource Language="fr-FR" />
+    <Resource Language="es-ES" />
+    <Resource Language="it-IT" />
+    <Resource Language="pt-BR" />
+    <Resource Language="pl-PL" />
+    <Resource Language="nl-NL" />
+    <Resource Language="tr-TR" />
+    <Resource Language="zh-CN" />
+    <Resource Language="ja-JP" />
+    <Resource Language="ko-KR" />
+  </Resources>
+
+  <Applications>
+    <Application Id="HyperShot" Executable="HyperShot.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="HyperShot"
+        Description="Screenshots with markup, text recognition and screen video."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- autostart: the "Start with Windows" switch turns this task on and off (src\Package.cs) -->
+        <desktop:Extension Category="windows.startupTask" Executable="HyperShot.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="HyperShotStartup" Enabled="false" DisplayName="HyperShot" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- online recognition, translation and image search (only when the user turns them on) -->
+    <Capability Name="internetClient" />
+    <!-- "Record the microphone" in screen videos -->
+    <DeviceCapability Name="microphone" />
+    <!-- an ordinary desktop app (tray icon, global hotkeys, screen capture) -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

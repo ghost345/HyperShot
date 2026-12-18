@@ -46,9 +46,12 @@ namespace HyperShot
         public string ClaudeModel = "claude-opus-5-5";
         public List<SearchEngine> SearchEngines = new List<SearchEngine>();
 
+        private static string dir;
+
+        /// <summary>%APPDATA%\HyperShot, or the package's LocalState folder in the Store version.</summary>
         public static string Dir
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HyperShot"); }
+            get { return dir ?? (dir = Package.DataDir()); }
         }
 
         public static string FilePath

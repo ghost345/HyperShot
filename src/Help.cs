@@ -13,7 +13,7 @@ namespace HyperShot
     {
         public static void Show(Settings s)
         {
-            string path = Path.Combine(Path.GetTempPath(), "HyperShot-help-" + L.Code + ".html");
+            string path = Path.Combine(Package.TempDir(), "HyperShot-help-" + L.Code + ".html");
             File.WriteAllText(path, Build(s), new UTF8Encoding(false));
             ProcessStartInfo psi = new ProcessStartInfo(path);
             psi.UseShellExecute = true;

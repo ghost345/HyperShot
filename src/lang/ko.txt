@@ -909,3 +909,6 @@ Japanese
 
 Korean
 한국어
+
+Windows has autostart for HyperShot turned off. Turn it on in Task Manager → Startup apps.
+Windows에서 HyperShot 자동 시작이 꺼져 있습니다. 작업 관리자 → 시작 앱에서 켜세요.

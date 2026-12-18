@@ -59,7 +59,7 @@ namespace HyperShot
     {
         public static void Search(Bitmap source, SearchEngine engine)
         {
-            string dir = Path.Combine(Path.GetTempPath(), "HyperShot");
+            string dir = Path.Combine(Package.TempDir(), "HyperShot");
             Directory.CreateDirectory(dir);
             CleanupOld(dir);
 
