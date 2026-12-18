@@ -7,7 +7,8 @@ not signed: Microsoft signs it when it passes certification, so no code-signing 
 
 1. Open [Partner Center](https://partner.microsoft.com/dashboard/apps-and-games/overview) with a developer
    account (free for individuals) → **Apps and games → New product → MSIX or PWA app** → reserve the name
-   **HyperShot**.
+   **HyperShot OCR** ("HyperShot" is taken in the Store). The package shows this name in Start and in
+   Task Manager; the program itself stays HyperShot.
 2. In the new product: **Product management → Product identity**. Copy three values:
    `Package/Identity/Name` (like `12345YourName.HyperShot`), `Package/Identity/Publisher` (like
    `CN=1A2B3C4D-…`) and `Package/Properties/PublisherDisplayName`.

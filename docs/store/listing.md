@@ -1,5 +1,8 @@
 # Microsoft Store listing
 
+The Store name is **HyperShot OCR** in every language ("HyperShot" was already taken in the Store). The program,
+its installer and this repository keep the name HyperShot; the descriptions below call the program HyperShot.
+
 Text for the Store listing in Partner Center (Apps and games → HyperShot → Store listings), one section per
 language. The app's interface has the same 14 languages, so every listing describes what the user will see.
 
@@ -37,7 +40,7 @@ The screenshots are made from the real drawing code (see the harness note at the
 
 ## English (en-US)
 
-**Product name:** HyperShot
+**Product name:** HyperShot OCR
 
 **Short description:** Screenshots with markup, text recognition and screen video — fast, offline, in the tray.
 
@@ -72,7 +75,7 @@ Light and dark themes, 14 interface languages, any hotkeys, and a short built-in
 
 ## Русский (ru-RU)
 
-**Название:** HyperShot
+**Название:** HyperShot OCR
 
 **Краткое описание:** Снимки экрана с разметкой, распознавание текста и видео с экрана — быстро, без интернета, из трея.
 
