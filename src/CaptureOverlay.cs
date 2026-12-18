@@ -361,7 +361,7 @@ namespace HyperShot
                     return "{icon:ocr} **" + L.T("Text", "Текст") + "** | " + L.T("Release", "Отпустите") + space + L.T("— back to original", "— вернуться к оригиналу");
                 if (textState == TextState.Ready && doc != null)
                     return "{icon:ocr} **" + L.T("Text", "Текст") + "** | "
-                        + L.T(doc.Lines.Count + (doc.Lines.Count == 1 ? " line recognised" : " lines recognised"), "Распознано строк: " + doc.Lines.Count)
+                        + L.T("Lines recognised: ", "Распознано строк: ") + doc.Lines.Count
                         + " [" + L.T("Space", "Пробел") + "] " + L.T("original", "оригинал") + " [Esc] " + L.T("close", "закрыть");
                 return "{icon:ocr} **" + L.T("Text", "Текст") + "** | " + L.T("Drag over text", "Выделите текст") + " [Esc] " + L.T("cancel", "отмена");
             }

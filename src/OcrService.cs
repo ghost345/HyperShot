@@ -171,6 +171,13 @@ namespace HyperShot
             bool useWindows = mode != "paddle";
             bool usePaddle = mode != "windows" && PaddleOcr.FilesPresent();
 
+            List<OcrEngine> engines = useWindows ? CreateEngines(languageTag) : new List<OcrEngine>();
+            // The bundled PaddleOCR models read English and East Slavic Cyrillic only. Next to Windows engines for
+            // other languages (German, Chinese…) they would out-vote the right reading ("Grofe" for "Größe").
+            if (usePaddle && engines.Count > 0)
+                foreach (OcrEngine e in engines)
+                    if (!PaddleFits(e.RecognizerLanguage.LanguageTag)) { usePaddle = false; break; }
+
             // PaddleOCR runs on worker threads at the same time as the Windows engine
             Task<List<List<OLine>>> paddleJob = null;
             List<PaddleOcr.RecModel> paddleModels = null;
@@ -202,7 +209,6 @@ namespace HyperShot
                 }));
             }
 
-            List<OcrEngine> engines = useWindows ? CreateEngines(languageTag) : new List<OcrEngine>();
             RunSet win = engines.Count > 0 ? await ReadWindows(source, engines, upscale) : new RunSet();
 
             List<List<OLine>> paddleRuns = null;
@@ -518,6 +524,15 @@ namespace HyperShot
             {
                 small.Dispose();
             }
+        }
+
+        /// <summary>true for languages the bundled PaddleOCR models can read: English, Russian, Ukrainian, Belarusian, Bulgarian.</summary>
+        private static bool PaddleFits(string tag)
+        {
+            string t = (tag ?? "").ToLowerInvariant();
+            foreach (string c in new[] { "en", "ru", "uk", "be", "bg" })
+                if (t == c || t.StartsWith(c + "-")) return true;
+            return false;
         }
 
         private static bool IsCyrillicLanguage(string tag)

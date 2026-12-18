@@ -630,10 +630,19 @@ namespace HyperShot
             if (gap < h * 0.10) return false;
             char lc = left[left.Length - 1];
             char rc = right[0];
+            // Chinese and Japanese are written without spaces (Windows OCR returns them character by character)
+            if (IsCjk(lc) || IsCjk(rc)) return false;
             bool tightRight = ").,:;!?]}%»”’".IndexOf(rc) >= 0;
             bool tightLeft = "([{«“\\/".IndexOf(lc) >= 0;
             if ((tightRight || tightLeft || rc == '.' ) && gap < h * 0.40) return false;
             return true;
+        }
+
+        /// <summary>Han, kana, CJK punctuation and full-width forms (not Hangul: Korean uses spaces).</summary>
+        private static bool IsCjk(char c)
+        {
+            return (c >= '\u3000' && c <= '\u30FF') || (c >= '\u3400' && c <= '\u4DBF') || (c >= '\u4E00' && c <= '\u9FFF')
+                || (c >= '\uF900' && c <= '\uFAFF') || (c >= '\uFF00' && c <= '\uFF60') || (c >= '\u31F0' && c <= '\u31FF');
         }
 
         /// <summary>

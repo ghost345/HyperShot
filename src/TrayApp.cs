@@ -677,6 +677,7 @@ namespace HyperShot
 
         private static bool IsAutostart()
         {
+            if (Package.IsPackaged) return Package.StartupEnabled();
             try
             {
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, false))
@@ -692,6 +693,14 @@ namespace HyperShot
         {
             try
             {
+                if (Package.IsPackaged)
+                {
+                    if (!Package.SetStartup(on))
+                        MessageBox.Show(L.T("Windows has autostart for HyperShot turned off. Turn it on in Task Manager → Startup apps.",
+                            "В Windows автозапуск HyperShot выключен. Включите его в Диспетчере задач → Автозагрузка."),
+                            "HyperShot", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
                     if (on) k.SetValue("HyperShot", "\"" + Application.ExecutablePath + "\"");

@@ -1,5 +1,15 @@
 # HyperShot: region video recording and later versions (14.12.2026)
 
+## Version 13 (18.12): interface languages, Store listing
+- 14 interface languages: English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese (Brazil), Polish, Dutch, Turkish, Chinese (Simplified), Japanese, Korean. Translations are `src/lang/<code>.txt`, embedded by `build.bat`; `tools/check-lang.py` checks them.
+- `UiLanguage=auto` (new default) follows the Windows display language. The installer offers all of these languages that its Inno Setup version ships, and English on a non-English Windows keeps the Windows language.
+- "How to use…" is translated and has a new "Recognition languages" section.
+- Recognition with non-English, non-Cyrillic Windows OCR languages: PaddleOCR (English and Cyrillic models only) no longer takes part, so it cannot out-vote the right reading ("Grofe" for "Größe"); Chinese and Japanese characters are no longer separated by spaces.
+- The tray-menu translate item reads "Translate → German (DeepL)" instead of a lower-cased language name.
+- Store listing in 14 languages and 4K screenshots (English and Russian): `docs/store/`.
+- MSIX package for the Microsoft Store: `installer/msix/` (manifest, tiles), `tools/make-msix.ps1`, built and test-installed by the Installer workflow; upload steps in `docs/store/msix.md`. In the package, settings live in the package's LocalState folder (copied once from `%APPDATA%\HyperShot`), temporary pages in its TempState, and autostart is the package startup task (`src/Package.cs`).
+- Checked on Linux: compilation, all 14 language files complete, overlay, text view, video bar and help page rendered in English, Russian, German and Japanese. Not checked on Windows: the new languages in the real app, recognition in German or Japanese, the installer with the new languages.
+
 ## Version 12 (15.12): videos are not GIFs in Telegram
 - Every recording now has a sound track; when sound is off it is silent. Telegram (and some other apps) treat an MP4 without sound as a GIF animation: looped, muted, without player controls.
 - Checked on Linux: compilation. Not checked on Windows: a recording with sound off, uploaded to Telegram.

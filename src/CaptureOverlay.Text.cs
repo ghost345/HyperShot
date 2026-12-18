@@ -778,7 +778,7 @@ namespace HyperShot
             foreach (OcrLanguageInfo l in OcrService.AvailableLanguages()) AddLangItem(menu, l.Tag, l.Name);
             menu.Items.Add(new ToolStripSeparator());
             ToolStripMenuItem tr = new ToolStripMenuItem(Translator.Enabled(settings)
-                ? L.T("Translate into ", "Перевести на ") + Translator.LanguageName(Translator.Target(settings)).ToLower() + " (" + Translator.ProviderName(settings.TranslateProvider) + ")"
+                ? L.T("Translate", "Перевести") + " → " + Translator.LanguageName(Translator.Target(settings)) + " (" + Translator.ProviderName(settings.TranslateProvider) + ")"
                 : L.T("Translate…", "Перевести…"));
             tr.ShortcutKeyDisplayString = "T";
             tr.Checked = doc != null && doc.Translated;

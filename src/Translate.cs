@@ -44,7 +44,7 @@ namespace HyperShot
         public static string LanguageName(string code)
         {
             foreach (string[] l in Languages)
-                if (string.Equals(l[0], code, StringComparison.OrdinalIgnoreCase)) return L.Ru ? l[2] : l[1];
+                if (string.Equals(l[0], code, StringComparison.OrdinalIgnoreCase)) return L.T(l[1], l[2]);
             return code;
         }
 
@@ -57,7 +57,7 @@ namespace HyperShot
         public static string Target(Settings s)
         {
             string t = (s.TranslateTo ?? "auto").Trim();
-            if (t.Length == 0 || t.Equals("auto", StringComparison.OrdinalIgnoreCase)) return L.Ru ? "ru" : "en";
+            if (t.Length == 0 || t.Equals("auto", StringComparison.OrdinalIgnoreCase)) return L.Code;
             return t.ToLowerInvariant();
         }
 

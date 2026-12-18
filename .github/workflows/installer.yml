@@ -1,6 +1,6 @@
 name: Installer
 
-# Builds HyperShot.exe and the HyperShot-Setup installer on Windows.
+# Builds HyperShot.exe, the HyperShot-Setup installer and the MSIX package for the Microsoft Store on Windows.
 # - every push to main and every pull request: the setup file is attached to the run as an artifact;
 # - "Run workflow" with a version (for example 1.0.0), or pushing a tag v1.0.0: a GitHub Release with the setup file.
 
@@ -80,10 +80,66 @@ jobs:
           if (Test-Path (Join-Path $dir 'HyperShot.exe')) { throw 'HyperShot.exe is still there after uninstall' }
           Write-Host 'Install and uninstall OK'
 
+      - name: Build the MSIX package for the Microsoft Store
+        shell: pwsh
+        env:
+          # Set these repository variables (Settings → Secrets and variables → Actions → Variables) to the values
+          # Partner Center shows under Product management → Product identity. Without them the package is a test build.
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: |
+          $a = @{ Version = $env:HS_VERSION }
+          if ($env:MSIX_IDENTITY_NAME) { $a.IdentityName = $env:MSIX_IDENTITY_NAME }
+          if ($env:MSIX_PUBLISHER) { $a.Publisher = $env:MSIX_PUBLISHER }
+          if ($env:MSIX_PUBLISHER_NAME) { $a.PublisherDisplayName = $env:MSIX_PUBLISHER_NAME }
+          & .\tools\make-msix.ps1 @a
+
+      - name: Smoke test the MSIX package
+        shell: pwsh
+        run: |
+          # The Store signs the real package; here a throw-away certificate with the same publisher signs a copy
+          $msix = Get-Item "dist\HyperShot-$env:HS_VERSION.msix"
+          [xml]$m = Get-Content -Raw obj\msix\AppxManifest.xml
+          $publisher = $m.Package.Identity.Publisher
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $publisher -CertStoreLocation Cert:\CurrentUser\My `
+            -TextExtension @('2.5.29.19={text}false', '2.5.29.37={text}1.3.6.1.5.5.7.3.3')
+          $pw = ConvertTo-SecureString -String 'smoke' -Force -AsPlainText
+          $pfx = Join-Path $env:RUNNER_TEMP 'smoke.pfx'
+          Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $pw | Out-Null
+          Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\LocalMachine\TrustedPeople -Password $pw | Out-Null
+          $test = Join-Path $env:RUNNER_TEMP 'smoke.msix'
+          Copy-Item $msix.FullName $test
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $signtool = Get-ChildItem -Recurse -Filter signtool.exe $kits | Where-Object { $_.FullName -match '\\x64\\' } |
+            Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p smoke $test
+          if ($LASTEXITCODE) { throw "signtool failed ($LASTEXITCODE)" }
+
+          Add-AppxPackage -Path $test
+          $pkg = Get-AppxPackage -Name $m.Package.Identity.Name
+          if (-not $pkg) { throw 'Package is not installed' }
+          foreach ($f in 'HyperShot.exe', 'onnxruntime.dll', 'vcruntime140.dll', 'models\pp-ocrv5_mobile_det.onnx', 'resources.pri') {
+            if (-not (Test-Path (Join-Path $pkg.InstallLocation $f))) { throw "Missing in the package: $f" }
+          }
+          # start it the way the Start menu does and check that it stays running
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!HyperShot"
+          Start-Sleep -Seconds 8
+          $p = Get-Process -Name HyperShot -ErrorAction SilentlyContinue
+          if (-not $p) { throw 'HyperShot did not start (or exited) from the package' }
+          $p | Stop-Process -Force
+          Remove-AppxPackage -Package $pkg.PackageFullName
+          Write-Host "MSIX install, start and removal OK ($($pkg.PackageFullName))"
+
       - uses: actions/upload-artifact@v4
         with:
           name: HyperShot-Setup-${{ env.HS_VERSION }}
           path: dist/*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyperShot-MSIX-${{ env.HS_VERSION }}
+          path: dist/*.msix
 
       - name: Publish the release
         if: env.HS_RELEASE == 'True'
@@ -92,7 +148,10 @@ jobs:
           tag_name: v${{ env.HS_VERSION }}
           name: HyperShot ${{ env.HS_VERSION }}
           target_commitish: ${{ github.sha }}
-          files: dist/*.exe
+          files: |
+            dist/*.exe
+            dist/*.msix
           body: |
             Download **HyperShot-Setup-${{ env.HS_VERSION }}.exe** below and run it. No administrator rights are needed; the first page offers an install for all users.
             Windows 10/11 x64. Settings are kept in `%APPDATA%\HyperShot\settings.ini` and survive updates and uninstall.
+            `HyperShot-${{ env.HS_VERSION }}.msix` is the unsigned package for uploading to the Microsoft Store (Partner Center); it does not install by double-click.
