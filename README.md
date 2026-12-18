@@ -137,9 +137,19 @@ To choose the engine: tray menu → "Recognition engine", "Settings → Recognit
 
 `onnxruntime.dll` needs the Microsoft Visual C++ Redistributable 2015–2022 (x64). It is usually installed already; otherwise HyperShot says so in the engine menu.
 
+## Interface languages
+
+English, Russian, Ukrainian, German, French, Spanish, Italian, Portuguese (Brazil), Polish, Dutch, Turkish, Chinese (Simplified), Japanese and Korean. By default HyperShot follows the Windows display language (`UiLanguage=auto`) and falls back to English; "Settings → General → Language" picks one, and the installer's language becomes the interface language. The "How to use…" page in the tray menu is in the interface language too.
+
+Strings are written in the code as `L.T("English", "Русский")`; the other languages are `src/lang/<code>.txt`, pairs of lines (English, then the translation) embedded into the exe by `build.bat`. A missing pair shows in English. `python tools/check-lang.py` lists strings that are missing in each file.
+
+Store listing texts in all 14 languages and screenshots: [docs/store/listing.md](docs/store/listing.md).
+
 ## Recognition languages
 
-The OCR languages installed in Windows are used. The default mode is **"Auto — all languages at once"**: the image is recognised with all installed languages at the same time (up to 4), and the most plausible reading is taken for every word. Readings are rejected if they mix Latin and Cyrillic within one word, have digits inside words (`d11`, `0CR`, `bui1d`), stray symbols or odd casing. Words that look the same in both alphabets (`Все` / `Bce`, `МАХ` / `MAX`) are decided by the neighbouring words. Spaces are restored from the real distances between words, so `( System .dll )` becomes `(System.dll)`.
+The OCR languages installed in Windows are used: any of the ~25 languages Windows OCR supports (Latin, Cyrillic, Greek, Arabic, Chinese, Japanese, Korean…), as long as its OCR component is installed. The bundled PaddleOCR models read English and East Slavic Cyrillic only, so they are used only when every Windows OCR language in play is English, Russian, Ukrainian, Belarusian or Bulgarian; with other languages Windows OCR works alone. Chinese and Japanese text is joined without spaces.
+
+The default mode is **"Auto — all languages at once"**: the image is recognised with all installed languages at the same time (up to 4), and the most plausible reading is taken for every word. Readings are rejected if they mix Latin and Cyrillic within one word, have digits inside words (`d11`, `0CR`, `bui1d`), stray symbols or odd casing. Words that look the same in both alphabets (`Все` / `Bce`, `МАХ` / `MAX`) are decided by the neighbouring words. Spaces are restored from the real distances between words, so `( System .dll )` becomes `(System.dll)`.
 
 You can also choose a single language, which is a little faster: in the tray menu, with the globe button over the text, or in `settings.ini` (`OcrLanguage=ru`, `OcrLanguage=ru+en-US`). If a language is missing, run PowerShell as administrator:
 

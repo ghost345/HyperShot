@@ -1,0 +1,911 @@
+# HyperShot interface: Ukrainian. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+звук системи
+
+microphone
+мікрофон
+
+no audio output device
+немає пристрою виведення звуку
+
+no microphone found
+мікрофон не знайдено
+
+unknown audio format
+невідомий формат звуку
+
+unknown audio format 
+невідомий формат звуку 
+
+audio format 
+формат звуку 
+
+ is not supported
+ не підтримується
+
+: error 0x
+: помилка 0x
+
+Recognising text…
+Розпізнаю текст…
+
+no API key in Settings
+немає ключа API в налаштуваннях
+
+HyperShot — text recognition
+HyperShot — розпізнавання тексту
+
+No text found
+Текст не знайдено
+
+Text copied (
+Текст скопійовано (
+
+ chars)
+ симв.)
+
+Online recognition failed (
+Онлайн-розпізнавання не вдалося (
+
+) · offline text copied
+) · скопійовано офлайн-текст
+
+All text copied · drag to copy a part
+Увесь текст скопійовано · протягніть, щоб скопіювати частину
+
+Selection copied
+Виділене скопійовано
+
+All text copied
+Увесь текст скопійовано
+
+Join lines: **on**
+Склеювати рядки: **так**
+
+Join lines: **off**
+Склеювати рядки: **ні**
+
+Translate
+Перекласти
+
+Translate…
+Перекласти…
+
+Original text · copied
+Оригінальний текст · скопійовано
+
+Translation is off · turn it on in Settings → Recognition
+Переклад вимкнено · увімкніть у «Налаштування → Розпізнавання»
+
+Translating…
+Перекладаю…
+
+Translation failed: 
+Переклад не вдався: 
+
+Translation (
+Переклад (
+
+) copied · T — original
+) скопійовано · T — оригінал
+
+Space
+Пробіл
+
+Original
+Оригінал
+
+Release
+Відпустіть
+
+— back to text
+— повернутися до тексту
+
+Hold
+Утримуйте
+
+— show text
+— показати текст
+
+Text
+Текст
+
+— back to original
+— повернутися до оригіналу
+
+Lines recognised: 
+Розпізнано рядків: 
+
+original
+оригінал
+
+close
+закрити
+
+Drag over text
+Виділіть текст
+
+cancel
+скасувати
+
+Video
+Відео
+
+Drag to select
+Виділіть область
+
+record
+запис
+
+Screenshot
+Знімок
+
+copy
+копіювати
+
+square
+квадрат
+
+round size
+кругле число
+
+Record
+Записати
+
+Copy selection
+Копіювати виділене
+
+Copy all
+Копіювати все
+
+Auto
+Авто
+
+Pen [P] ~Shift — straight line~
+Перо [P] ~Shift — пряма лінія~
+
+Line [L] ~Shift — 45° steps~
+Лінія [L] ~Shift — крок 45°~
+
+Arrow [A] ~Shift — 45° steps~
+Стрілка [A] ~Shift — крок 45°~
+
+Rectangle [R] ~Shift — square~
+Прямокутник [R] ~Shift — квадрат~
+
+Ellipse [E] ~Shift — circle~
+Еліпс [E] ~Shift — коло~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+Маркер [M] ~Shift — по горизонталі / вертикалі~
+
+Hide [B] ~Wheel — 
+Приховати [B] ~Коліщатко — 
+
+Text [T] ~Click, type, Enter~
+Текст [T] ~Клік, введення, Enter~
+
+Colour [C] ~Wheel — thickness~
+Колір [C] ~Коліщатко — товщина~
+
+Undo [Ctrl+Z]
+Скасувати [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+Розпізнати текст [Ctrl+T]
+
+Search similar images [Ctrl+F]
+Шукати схожі зображення [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+Копіювати [Ctrl+C] ~або Enter~
+
+Save [Ctrl+S]
+Зберегти [Ctrl+S]
+
+Cancel [Esc]
+Скасувати [Esc]
+
+Close [Esc]
+Закрити [Esc]
+
+Join lines when copying [J] 
+Склеювати рядки при копіюванні [J] 
+
+~on~
+~так~
+
+~off~
+~ні~
+
+Recognition language [L] · translate [T]
+Мова розпізнавання [L] · переклад [T]
+
+Show original [Space] ~or hold~
+Показати оригінал [Пробіл] ~або утримувати~
+
+Back to drawing [Backspace]
+Назад до малювання [Backspace]
+
+Record video of this area [Ctrl+R]
+Записати відео цієї області [Ctrl+R]
+
+Start recording [Enter]
+Почати запис [Enter]
+
+System sound: on [S]
+Звук системи: увімк. [S]
+
+System sound: off [S]
+Звук системи: вимк. [S]
+
+Microphone: on [M]
+Мікрофон: увімк. [M]
+
+Microphone: off [M]
+Мікрофон: вимк. [M]
+
+Hide: 
+Приховати: 
+
+Thickness: 
+Товщина: 
+
+Search in 
+Шукати в 
+
+How to use HyperShot
+Як користуватися HyperShot
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+Знімки екрана з розміткою, розпізнавання тексту та відео з екрана. HyperShot живе в треї, біля годинника.
+
+Start
+Початок
+
+Capture a region: select it with the mouse, then draw, copy or save
+Знімок області: виділіть її мишею, потім малюйте, копіюйте або зберігайте
+
+Recognise text in a region: it is copied and shown over the screenshot
+Розпізнати текст в області: він копіюється й показується поверх знімка
+
+Record a video of a region; press again to stop
+Записати відео області; натисніть ще раз, щоб зупинити
+
+Click the tray icon
+Клік по значку в треї
+
+Capture a region (or stop recording)
+Знімок області (або зупинити запис)
+
+While selecting
+Під час виділення
+
+Square region
+Квадратна область
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+Сторони кратні 10 або степеню двійки (256, 512…)
+
+Handles and frame
+Маркери й рамка
+
+Resize and move the region
+Змінювати розмір і рухати область
+
+or right click
+або правий клік
+
+Cancel
+Скасувати
+
+Drawing
+Малювання
+
+Pen; Shift — straight horizontal or vertical line
+Перо; Shift — рівна горизонталь або вертикаль
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+Лінія, стрілка; Shift — крок 45°; середній кружок їх згинає
+
+Rectangle, ellipse; Shift — square, circle
+Прямокутник, еліпс; Shift — квадрат, коло
+
+Highlighter (straight); Shift — horizontal or vertical
+Маркер (прямий); Shift — по горизонталі або вертикалі
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+Текст: клік, введення, Enter; рамку тягнути, кружок зверху — поворот
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+Приховати: розмиття, пікселізація, чорна плашка або матове скло; коліщатко миші змінює ефект
+
+Colour
+Колір
+
+Mouse wheel
+Коліщатко миші
+
+Line thickness or text size
+Товщина лінії або розмір тексту
+
+Click a shape
+Клік по фігурі
+
+Select it: drag it, pull its circles, Delete removes it
+Виділити: тягнути, тягнути за кружки, Delete видаляє
+
+Undo
+Скасувати
+
+Result
+Результат
+
+or double click
+або подвійний клік
+
+Copy the picture
+Копіювати зображення
+
+Save to a file
+Зберегти у файл
+
+Recognise the text
+Розпізнати текст
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+Пошук за зображенням (Google Lens, Яндекс, Bing, TinEye)
+
+Record a video of this region
+Записати відео цієї області
+
+Recognised text
+Розпізнаний текст
+
+Drag
+Протягнути
+
+Select and copy a part; double click copies a word
+Виділити й скопіювати частину; подвійний клік — слово
+
+Hold to compare with the original
+Утримувати — порівняти з оригіналом
+
+Join lines into paragraphs when copying
+Склеювати рядки в абзаци при копіюванні
+
+Recognition language
+Мова розпізнавання
+
+Translate the text (online, set up in Settings → Recognition)
+Перекласти текст (онлайн, налаштовується в «Налаштування → Розпізнавання»)
+
+Back to drawing
+Назад до малювання
+
+System sound and microphone on or off before recording
+Увімкнути або вимкнути звук системи й мікрофон перед записом
+
+Start recording (after a countdown)
+Почати запис (після відліку)
+
+Recording bar
+Панель запису
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+Пауза, «Стоп» або кошик, щоб видалити; відео потрапляє в буфер обміну й у папку «Відео»
+
+Recognition languages
+Мови розпізнавання
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+Текст розпізнається офлайн усіма мовами, для яких у Windows встановлено компонент OCR: зазвичай це мови самої Windows. Додати мову: Параметри Windows → Час і мова → Мова та регіон → потрібна мова → «…» → Мовні параметри → «Оптичне розпізнавання символів». Клавіша L у режимі тексту вибирає мову; «Авто» читає одразу чотирма встановленими мовами.
+
+If the key does nothing
+Якщо клавіша не працює
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 віддає PrtScr «Ножицям». Вимкніть це: Параметри Windows → Спеціальні можливості → Клавіатура → «Використовувати клавішу Print Screen…», потім відкрийте налаштування HyperShot і натисніть OK. Будь-яку іншу клавішу можна вибрати в «Налаштування → Основні».
+
+Sending the screenshot to 
+Надсилаємо знімок у 
+
+The results open in this tab in a moment.
+Результати за мить відкриються в цій вкладці.
+
+Nothing happening? Send again
+Нічого не відбувається? Надіслати ще раз
+
+Could not send the screenshot: 
+Не вдалося надіслати знімок: 
+
+English
+Англійська
+
+Auto (Windows language)
+Авто (мова Windows)
+
+Auto — all languages at once (
+Авто — усі мови одразу (
+
+not installed (run build.bat)
+не встановлено (запустіть build.bat)
+
+No recognition engine is available.\r\n\r\n
+Немає жодного рушія розпізнавання.\r\n\r\n
+
+does not fit the chosen language
+не підходить для вибраної мови
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: не встановлено жодної мови. Встановіть її в PowerShell від адміністратора:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+onnxruntime.dll не знайдено поруч із HyperShot.exe — перевстановіть HyperShot (або знову запустіть build.bat, якщо збирали самі).
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll не завантажився: немає Microsoft Visual C++ Redistributable 2015–2022 (x64). Встановіть його з сайту Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+
+Could not load 
+Не вдалося завантажити 
+
+ (code 
+ (код 
+
+ is too old (1.20+ needed)
+ застарий (потрібно 1.20+)
+
+HyperShot is already running — its icon is in the tray.
+HyperShot уже запущено — його значок у треї.
+
+HyperShot — error
+HyperShot — помилка
+
+Recording in 
+Запис через 
+
+Saving…
+Збереження…
+
+HyperShot — recording
+HyperShot — запис
+
+Resume
+Продовжити
+
+Pause
+Пауза
+
+Stop
+Стоп
+
+Stop and delete the file
+Зупинити й видалити файл
+
+paused
+пауза
+
+Pixelate
+Пікселізація
+
+Black bar
+Чорна плашка
+
+Frosted glass
+Матове скло
+
+Blur
+Розмиття
+
+AAC encoder (
+кодувальник AAC (
+
+ failed
+ не вдалося
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+У цій Windows немає Media Foundation (зазвичай це редакція N/KN). Встановіть Media Feature Pack: Параметри → Програми → Додаткові компоненти.
+
+HyperShot Settings
+Налаштування HyperShot
+
+General
+Основні
+
+Screenshots
+Знімки
+
+Recognition
+Розпізнавання
+
+Hotkeys
+Гарячі клавіші
+
+Capture region
+Знімок області
+
+Recognise text
+Розпізнати текст
+
+Record video
+Запис відео
+
+Click a field and press the keys. Backspace clears the field.
+Клацніть у полі й натисніть клавіші. Backspace очищає поле.
+
+Interface
+Інтерфейс
+
+Windows language
+Мова Windows
+
+Language
+Мова
+
+System
+Системна
+
+Dark
+Темна
+
+Light
+Світла
+
+Theme
+Тема
+
+Start with Windows
+Запускати разом із Windows
+
+Saving
+Збереження
+
+Ask where to save (otherwise save straight to the folder)
+Питати, куди зберегти (інакше зберігати одразу в папку)
+
+Folder
+Папка
+
+Line thickness, px
+Товщина лінії, px
+
+0 — chosen from the monitor scale.
+0 — за масштабом монітора.
+
+Hide effect
+Ефект приховування
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+Інструмент «Приховати» (B). Коліщатко миші змінює ефект під час малювання.
+
+more accurate
+точніше
+
+PaddleOCR only
+Лише PaddleOCR
+
+Windows only
+Лише Windows
+
+faster
+швидше
+
+online
+онлайн
+
+Engine
+Рушій
+
+PaddleOCR is unavailable: 
+PaddleOCR недоступний: 
+
+API key
+Ключ API
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+Читає й рукописний текст. Виділена область надсилається в Google; у разі помилки використовується офлайн-рушій. Ключ зберігається в settings.ini.
+
+Translation
+Переклад
+
+Service
+Сервіс
+
+Interface language
+Мова інтерфейсу
+
+Translate into
+Перекладати на
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+T у режимі тексту (або меню мови) показує переклад на місці тексту й копіює його; ще раз T — оригінал. У сервіс надсилається лише текст. Для Google порожній ключ = ключ Vision вище. Ключі зберігаються в settings.ini.
+
+Behaviour
+Поведінка
+
+Show the text over the screenshot (
+Показувати текст поверх знімка (
+
+Enlarge small text before recognition
+Збільшувати дрібний текст перед розпізнаванням
+
+Join lines when copying
+Склеювати рядки при копіюванні
+
+File
+Файл
+
+Recording
+Запис
+
+Auto (≈ 6 Mbit/s at 1080p)
+Авто (≈ 6 Мбіт/с для 1080p)
+
+small files
+маленькі файли
+
+good
+добра
+
+high
+висока
+
+very high
+дуже висока
+
+maximum
+максимальна
+
+ Mbit/s
+ Мбіт/с
+
+Quality
+Якість
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+Бітрейт: 1 хвилина при 8 Мбіт/с ≈ 60 МБ.
+
+Frames per second
+Кадрів за секунду
+
+Countdown, s
+Відлік, с
+
+Show the mouse pointer
+Показувати вказівник миші
+
+Record system sound (what the speakers play)
+Записувати звук системи (те, що грають динаміки)
+
+Record the microphone
+Записувати мікрофон
+
+Sound can also be switched with the buttons shown before recording.
+Звук можна перемикати й кнопками, що з’являються перед записом.
+
+Open settings.ini (search engines and more)
+Відкрити settings.ini (пошукові системи та інше)
+
+Browse…
+Огляд…
+
+“
+Для «
+
+” needs a key.
+» потрібна клавіша.
+
+” and “
+» і «
+
+” use the same key.
+» використовують одну клавішу.
+
+Online recognition needs a Google Cloud Vision API key.
+Для онлайн-розпізнавання потрібен ключ API Google Cloud Vision.
+
+Press a key combination…
+Натисніть поєднання клавіш…
+
+Not set
+Не задано
+
+Off
+Вимкнено
+
+translation is off in Settings
+переклад вимкнено в налаштуваннях
+
+unexpected answer
+неочікувана відповідь
+
+Claude declined to translate this text
+Claude відмовився перекладати цей текст
+
+the text is too long
+текст задовгий
+
+HyperShot is running
+HyperShot запущено
+
+ — screenshot · 
+ — знімок · 
+
+ — text
+ — текст
+
+ — video
+ — відео
+
+HyperShot — recording (click to stop)
+HyperShot — запис (клацніть, щоб зупинити)
+
+ is used by another app
+ зайнята іншою програмою
+
+Choose another key in Settings → General.
+Виберіть іншу клавішу в «Налаштування → Основні».
+
+PrtScr opens the Snipping Tool
+PrtScr відкриває «Ножиці»
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows забирає клавішу. Клацніть тут і вимкніть «Використовувати клавішу Print Screen для відкриття знімка екрана».
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\nАбо вимкніть у Windows: Спеціальні можливості → Клавіатура → «Використовувати клавішу Print Screen для відкриття знімка екрана».
+
+ (not recognised)
+ (не розпізнано)
+
+Already recording
+Запис уже йде
+
+Stop it with the Stop button or 
+Зупиніть його кнопкою «Стоп» або 
+
+Could not start recording
+Не вдалося почати запис
+
+Couldn’t save the video
+Не вдалося зберегти відео
+
+. Nothing was deleted.
+. Нічого не видалено.
+
+Video saved · 
+Відео збережено · 
+
+The file is on the clipboard — paste it into a chat. 
+Файл у буфері обміну — вставте його в чат. 
+
+Click to open the folder.
+Клацніть, щоб відкрити папку.
+
+\r\nSound not recorded: 
+\r\nЗвук не записано: 
+
+Could not take a screenshot
+Не вдалося зробити знімок
+
+Could not copy
+Не вдалося скопіювати
+
+Screenshot saved
+Знімок збережено
+
+. Click to open the folder.
+. Клацніть, щоб відкрити папку.
+
+Save screenshot
+Зберегти знімок
+
+Could not open the search
+Не вдалося відкрити пошук
+
+Stop recording
+Зупинити запис
+
+Record region video
+Записати відео області
+
+How to add a language…
+Як додати мову…
+
+Recognition engine
+Рушій розпізнавання
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows (рекомендовано)
+
+Windows OCR only
+Лише Windows OCR
+
+: show text over the screenshot
+: показувати текст поверх знімка
+
+Ask where to save
+Питати, куди зберегти
+
+Open screenshots folder
+Відкрити папку знімків
+
+Open videos folder
+Відкрити папку відео
+
+Settings…
+Налаштування…
+
+How to use…
+Як користуватися…
+
+Could not open the help
+Не вдалося відкрити довідку
+
+Exit
+Вийти
+
+Settings saved
+Налаштування збережено
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot використовує вбудований у Windows офлайн-рушій розпізнавання.\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+Мова додається так: Параметри → Час і мова → Мова та регіон → потрібна мова → «…» → Мовні параметри → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+«Оптичне розпізнавання символів» (зазвичай встановлюється разом із мовою).\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+Або в PowerShell від імені адміністратора:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+Доступні: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+Після встановлення перезапустіть HyperShot.
+
+HyperShot — recognition languages
+HyperShot — мови розпізнавання
+
+Russian
+Російська
+
+Ukrainian
+Українська
+
+German
+Німецька
+
+French
+Французька
+
+Spanish
+Іспанська
+
+Italian
+Італійська
+
+Portuguese
+Португальська
+
+Polish
+Польська
+
+Dutch
+Нідерландська
+
+Turkish
+Турецька
+
+Chinese
+Китайська
+
+Japanese
+Японська
+
+Korean
+Корейська

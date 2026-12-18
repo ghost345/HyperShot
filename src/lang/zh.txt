@@ -1,0 +1,911 @@
+# HyperShot interface: Chinese (Simplified). Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+系统声音
+
+microphone
+麦克风
+
+no audio output device
+没有音频输出设备
+
+no microphone found
+未找到麦克风
+
+unknown audio format
+未知的音频格式
+
+unknown audio format 
+未知的音频格式 
+
+audio format 
+音频格式 
+
+ is not supported
+ 不受支持
+
+: error 0x
+：错误 0x
+
+Recognising text…
+正在识别文字…
+
+no API key in Settings
+设置中没有 API 密钥
+
+HyperShot — text recognition
+HyperShot — 文字识别
+
+No text found
+未找到文字
+
+Text copied (
+文字已复制（
+
+ chars)
+ 个字符）
+
+Online recognition failed (
+在线识别失败（
+
+) · offline text copied
+）· 已复制离线识别的文字
+
+All text copied · drag to copy a part
+已复制全部文字 · 拖动可复制一部分
+
+Selection copied
+已复制所选内容
+
+All text copied
+已复制全部文字
+
+Join lines: **on**
+合并行：**开**
+
+Join lines: **off**
+合并行：**关**
+
+Translate
+翻译
+
+Translate…
+翻译…
+
+Original text · copied
+原文 · 已复制
+
+Translation is off · turn it on in Settings → Recognition
+翻译已关闭 · 请在 设置 → 识别 中开启
+
+Translating…
+正在翻译…
+
+Translation failed: 
+翻译失败：
+
+Translation (
+译文（
+
+) copied · T — original
+）已复制 · T — 原文
+
+Space
+空格
+
+Original
+原图
+
+Release
+松开
+
+— back to text
+— 返回文字
+
+Hold
+按住
+
+— show text
+— 显示文字
+
+Text
+文字
+
+— back to original
+— 返回原图
+
+Lines recognised: 
+已识别行数：
+
+original
+原图
+
+close
+关闭
+
+Drag over text
+拖动选择文字
+
+cancel
+取消
+
+Video
+视频
+
+Drag to select
+拖动以选择
+
+record
+录制
+
+Screenshot
+截图
+
+copy
+复制
+
+square
+正方形
+
+round size
+整数尺寸
+
+Record
+录制
+
+Copy selection
+复制所选
+
+Copy all
+全部复制
+
+Auto
+自动
+
+Pen [P] ~Shift — straight line~
+画笔 [P] ~Shift — 直线~
+
+Line [L] ~Shift — 45° steps~
+直线 [L] ~Shift — 以 45° 为步长~
+
+Arrow [A] ~Shift — 45° steps~
+箭头 [A] ~Shift — 以 45° 为步长~
+
+Rectangle [R] ~Shift — square~
+矩形 [R] ~Shift — 正方形~
+
+Ellipse [E] ~Shift — circle~
+椭圆 [E] ~Shift — 圆形~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+荧光笔 [M] ~Shift — 水平 / 垂直~
+
+Hide [B] ~Wheel — 
+隐藏 [B] ~滚轮 — 
+
+Text [T] ~Click, type, Enter~
+文字 [T] ~单击、输入、Enter~
+
+Colour [C] ~Wheel — thickness~
+颜色 [C] ~滚轮 — 粗细~
+
+Undo [Ctrl+Z]
+撤销 [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+识别文字 [Ctrl+T]
+
+Search similar images [Ctrl+F]
+搜索相似图片 [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+复制 [Ctrl+C] ~或 Enter~
+
+Save [Ctrl+S]
+保存 [Ctrl+S]
+
+Cancel [Esc]
+取消 [Esc]
+
+Close [Esc]
+关闭 [Esc]
+
+Join lines when copying [J] 
+复制时合并行 [J] 
+
+~on~
+~开~
+
+~off~
+~关~
+
+Recognition language [L] · translate [T]
+识别语言 [L] · 翻译 [T]
+
+Show original [Space] ~or hold~
+显示原图 [空格] ~或按住~
+
+Back to drawing [Backspace]
+返回绘图 [Backspace]
+
+Record video of this area [Ctrl+R]
+录制此区域的视频 [Ctrl+R]
+
+Start recording [Enter]
+开始录制 [Enter]
+
+System sound: on [S]
+系统声音：开 [S]
+
+System sound: off [S]
+系统声音：关 [S]
+
+Microphone: on [M]
+麦克风：开 [M]
+
+Microphone: off [M]
+麦克风：关 [M]
+
+Hide: 
+隐藏：
+
+Thickness: 
+粗细：
+
+Search in 
+搜索：
+
+How to use HyperShot
+HyperShot 使用说明
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+带标注的截图、文字识别和屏幕录像。HyperShot 常驻在任务栏通知区域，时钟旁边。
+
+Start
+开始
+
+Capture a region: select it with the mouse, then draw, copy or save
+截取区域：用鼠标选择，然后绘制、复制或保存
+
+Recognise text in a region: it is copied and shown over the screenshot
+识别区域中的文字：文字会被复制并显示在截图上
+
+Record a video of a region; press again to stop
+录制区域视频；再按一次停止
+
+Click the tray icon
+单击托盘图标
+
+Capture a region (or stop recording)
+截取区域（或停止录制）
+
+While selecting
+选择时
+
+Square region
+正方形区域
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+边长取整为 10 的倍数或 2 的幂（256、512…）
+
+Handles and frame
+控制点和边框
+
+Resize and move the region
+调整区域大小并移动
+
+or right click
+或右键单击
+
+Cancel
+取消
+
+Drawing
+绘图
+
+Pen; Shift — straight horizontal or vertical line
+画笔；Shift — 水平或垂直直线
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+直线、箭头；Shift — 以 45° 为步长；中间的圆点可使其弯曲
+
+Rectangle, ellipse; Shift — square, circle
+矩形、椭圆；Shift — 正方形、圆形
+
+Highlighter (straight); Shift — horizontal or vertical
+荧光笔（直线）；Shift — 水平或垂直
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+文字：单击、输入、Enter；拖动边框移动，拖动上方圆点旋转
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+隐藏：模糊、像素化、黑条或毛玻璃；鼠标滚轮切换效果
+
+Colour
+颜色
+
+Mouse wheel
+鼠标滚轮
+
+Line thickness or text size
+线条粗细或文字大小
+
+Click a shape
+单击形状
+
+Select it: drag it, pull its circles, Delete removes it
+选中它：拖动、拉动圆点，Delete 删除
+
+Undo
+撤销
+
+Result
+结果
+
+or double click
+或双击
+
+Copy the picture
+复制图片
+
+Save to a file
+保存为文件
+
+Recognise the text
+识别文字
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+以图搜图（Google Lens、Yandex、Bing、TinEye）
+
+Record a video of this region
+录制此区域的视频
+
+Recognised text
+识别出的文字
+
+Drag
+拖动
+
+Select and copy a part; double click copies a word
+选择并复制一部分；双击复制一个词
+
+Hold to compare with the original
+按住与原图对比
+
+Join lines into paragraphs when copying
+复制时将行合并为段落
+
+Recognition language
+识别语言
+
+Translate the text (online, set up in Settings → Recognition)
+翻译文字（在线，在 设置 → 识别 中配置）
+
+Back to drawing
+返回绘图
+
+System sound and microphone on or off before recording
+录制前开启或关闭系统声音和麦克风
+
+Start recording (after a countdown)
+开始录制（倒计时后）
+
+Recording bar
+录制栏
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+暂停、停止，或点垃圾桶放弃；视频会放入剪贴板和“视频”文件夹
+
+Recognition languages
+识别语言
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+凡是 Windows 已安装 OCR 组件的语言都可离线识别：通常就是 Windows 本身的语言。添加语言：Windows 设置 → 时间和语言 → 语言和区域 → 该语言 → “…” → 语言选项 → “光学字符识别”。在文字视图中按 L 选择语言；“自动”会同时使用最多四种已安装的语言识别。
+
+If the key does nothing
+如果按键没有反应
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 会把 PrtScr 键交给截图工具。请在 Windows 设置 → 辅助功能 → 键盘 → “使用 Print Screen 键打开屏幕截图”中关闭它，然后打开 HyperShot 设置并点击“确定”。也可以在 设置 → 常规 中选择其他按键。
+
+Sending the screenshot to 
+正在将截图发送到 
+
+The results open in this tab in a moment.
+结果稍后会在此标签页中打开。
+
+Nothing happening? Send again
+没有反应？重新发送
+
+Could not send the screenshot: 
+无法发送截图：
+
+English
+英语
+
+Auto (Windows language)
+自动（Windows 语言）
+
+Auto — all languages at once (
+自动 — 同时使用所有语言（
+
+not installed (run build.bat)
+未安装（请运行 build.bat）
+
+No recognition engine is available.\r\n\r\n
+没有可用的识别引擎。\r\n\r\n
+
+does not fit the chosen language
+不适用于所选语言
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR：未安装任何语言。请以管理员身份在 PowerShell 中安装：\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+在 HyperShot.exe 旁边找不到 onnxruntime.dll — 请重新安装 HyperShot（如果是自己编译的，请重新运行 build.bat）。
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll 加载失败：缺少 Microsoft Visual C++ Redistributable 2015–2022 (x64)。请从微软下载安装（aka.ms/vs/17/release/vc_redist.x64.exe）。
+
+Could not load 
+无法加载 
+
+ (code 
+（代码 
+
+ is too old (1.20+ needed)
+ 版本过旧（需要 1.20+）
+
+HyperShot is already running — its icon is in the tray.
+HyperShot 已在运行 — 图标在任务栏通知区域。
+
+HyperShot — error
+HyperShot — 错误
+
+Recording in 
+录制倒计时 
+
+Saving…
+正在保存…
+
+HyperShot — recording
+HyperShot — 录制
+
+Resume
+继续
+
+Pause
+暂停
+
+Stop
+停止
+
+Stop and delete the file
+停止并删除文件
+
+paused
+已暂停
+
+Pixelate
+像素化
+
+Black bar
+黑条
+
+Frosted glass
+毛玻璃
+
+Blur
+模糊
+
+AAC encoder (
+AAC 编码器（
+
+ failed
+ 失败
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+此 Windows 没有 Media Foundation（通常是 N/KN 版本）。请安装媒体功能包：设置 → 应用 → 可选功能。
+
+HyperShot Settings
+HyperShot 设置
+
+General
+常规
+
+Screenshots
+截图
+
+Recognition
+识别
+
+Hotkeys
+快捷键
+
+Capture region
+截取区域
+
+Recognise text
+识别文字
+
+Record video
+录制视频
+
+Click a field and press the keys. Backspace clears the field.
+单击输入框并按下按键。Backspace 清空。
+
+Interface
+界面
+
+Windows language
+Windows 语言
+
+Language
+语言
+
+System
+跟随系统
+
+Dark
+深色
+
+Light
+浅色
+
+Theme
+主题
+
+Start with Windows
+随 Windows 启动
+
+Saving
+保存
+
+Ask where to save (otherwise save straight to the folder)
+询问保存位置（否则直接保存到文件夹）
+
+Folder
+文件夹
+
+Line thickness, px
+线条粗细，px
+
+0 — chosen from the monitor scale.
+0 — 根据显示器缩放自动选择。
+
+Hide effect
+隐藏效果
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+隐藏工具 (B)。绘制时鼠标滚轮可切换效果。
+
+more accurate
+更准确
+
+PaddleOCR only
+仅 PaddleOCR
+
+Windows only
+仅 Windows
+
+faster
+更快
+
+online
+在线
+
+Engine
+引擎
+
+PaddleOCR is unavailable: 
+PaddleOCR 不可用：
+
+API key
+API 密钥
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+也能识别手写。所选区域会发送到 Google；出错时使用离线引擎。密钥保存在 settings.ini 中。
+
+Translation
+翻译
+
+Service
+服务
+
+Interface language
+界面语言
+
+Translate into
+翻译为
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+在文字视图中按 T（或用语言菜单）会在原位置显示译文并复制；再按 T 显示原文。只有文字会发送到服务。对于 Google，留空表示使用上面的 Vision 密钥。密钥保存在 settings.ini 中。
+
+Behaviour
+行为
+
+Show the text over the screenshot (
+在截图上显示文字（
+
+Enlarge small text before recognition
+识别前放大小字
+
+Join lines when copying
+复制时合并行
+
+File
+文件
+
+Recording
+录制
+
+Auto (≈ 6 Mbit/s at 1080p)
+自动（1080p 约 6 Mbit/s）
+
+small files
+小文件
+
+good
+良好
+
+high
+高
+
+very high
+很高
+
+maximum
+最高
+
+ Mbit/s
+ Mbit/s
+
+Quality
+质量
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+码率：8 Mbit/s 下 1 分钟 ≈ 60 MB。
+
+Frames per second
+每秒帧数
+
+Countdown, s
+倒计时，秒
+
+Show the mouse pointer
+显示鼠标指针
+
+Record system sound (what the speakers play)
+录制系统声音（扬声器播放的声音）
+
+Record the microphone
+录制麦克风
+
+Sound can also be switched with the buttons shown before recording.
+录制前显示的按钮也可以切换声音。
+
+Open settings.ini (search engines and more)
+打开 settings.ini（搜索引擎等）
+
+Browse…
+浏览…
+
+“
+“
+
+” needs a key.
+”需要设置按键。
+
+” and “
+”和“
+
+” use the same key.
+”使用了相同的按键。
+
+Online recognition needs a Google Cloud Vision API key.
+在线识别需要 Google Cloud Vision API 密钥。
+
+Press a key combination…
+请按下组合键…
+
+Not set
+未设置
+
+Off
+关闭
+
+translation is off in Settings
+设置中已关闭翻译
+
+unexpected answer
+意外的响应
+
+Claude declined to translate this text
+Claude 拒绝翻译此文字
+
+the text is too long
+文字太长
+
+HyperShot is running
+HyperShot 正在运行
+
+ — screenshot · 
+ — 截图 · 
+
+ — text
+ — 文字
+
+ — video
+ — 视频
+
+HyperShot — recording (click to stop)
+HyperShot — 正在录制（单击停止）
+
+ is used by another app
+ 已被其他应用占用
+
+Choose another key in Settings → General.
+请在 设置 → 常规 中选择其他按键。
+
+PrtScr opens the Snipping Tool
+PrtScr 会打开截图工具
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows 占用了此键。单击此处并关闭“使用 Print Screen 键打开屏幕截图”。
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\n或在 Windows 中关闭：辅助功能 → 键盘 → “使用 Print Screen 键打开屏幕截图”。
+
+ (not recognised)
+（无法识别）
+
+Already recording
+已在录制
+
+Stop it with the Stop button or 
+请用“停止”按钮或以下按键停止：
+
+Could not start recording
+无法开始录制
+
+Couldn’t save the video
+无法保存视频
+
+. Nothing was deleted.
+。未删除任何内容。
+
+Video saved · 
+视频已保存 · 
+
+The file is on the clipboard — paste it into a chat. 
+文件已在剪贴板中 — 可粘贴到聊天中。
+
+Click to open the folder.
+单击打开文件夹。
+
+\r\nSound not recorded: 
+\r\n未录制声音：
+
+Could not take a screenshot
+无法截图
+
+Could not copy
+无法复制
+
+Screenshot saved
+截图已保存
+
+. Click to open the folder.
+。单击打开文件夹。
+
+Save screenshot
+保存截图
+
+Could not open the search
+无法打开搜索
+
+Stop recording
+停止录制
+
+Record region video
+录制区域视频
+
+How to add a language…
+如何添加语言…
+
+Recognition engine
+识别引擎
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows（推荐）
+
+Windows OCR only
+仅 Windows OCR
+
+: show text over the screenshot
+：在截图上显示文字
+
+Ask where to save
+询问保存位置
+
+Open screenshots folder
+打开截图文件夹
+
+Open videos folder
+打开视频文件夹
+
+Settings…
+设置…
+
+How to use…
+使用说明…
+
+Could not open the help
+无法打开帮助
+
+Exit
+退出
+
+Settings saved
+设置已保存
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot 使用 Windows 内置的离线识别引擎。\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+添加语言：设置 → 时间和语言 → 语言和区域 → 该语言 → “…” → 语言选项 → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+“光学字符识别”（通常随语言一起安装）。\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+或以管理员身份在 PowerShell 中运行：\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+查看可用的：Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+安装后请重启 HyperShot。
+
+HyperShot — recognition languages
+HyperShot — 识别语言
+
+Russian
+俄语
+
+Ukrainian
+乌克兰语
+
+German
+德语
+
+French
+法语
+
+Spanish
+西班牙语
+
+Italian
+意大利语
+
+Portuguese
+葡萄牙语
+
+Polish
+波兰语
+
+Dutch
+荷兰语
+
+Turkish
+土耳其语
+
+Chinese
+中文
+
+Japanese
+日语
+
+Korean
+韩语

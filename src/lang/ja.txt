@@ -1,0 +1,911 @@
+# HyperShot interface: Japanese. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+システム音声
+
+microphone
+マイク
+
+no audio output device
+オーディオ出力デバイスがありません
+
+no microphone found
+マイクが見つかりません
+
+unknown audio format
+不明なオーディオ形式
+
+unknown audio format 
+不明なオーディオ形式 
+
+audio format 
+オーディオ形式 
+
+ is not supported
+ はサポートされていません
+
+: error 0x
+: エラー 0x
+
+Recognising text…
+テキストを認識しています…
+
+no API key in Settings
+設定に API キーがありません
+
+HyperShot — text recognition
+HyperShot — テキスト認識
+
+No text found
+テキストが見つかりません
+
+Text copied (
+テキストをコピーしました（
+
+ chars)
+ 文字）
+
+Online recognition failed (
+オンライン認識に失敗しました（
+
+) · offline text copied
+）· オフラインのテキストをコピーしました
+
+All text copied · drag to copy a part
+すべてのテキストをコピーしました · ドラッグで一部をコピー
+
+Selection copied
+選択範囲をコピーしました
+
+All text copied
+すべてのテキストをコピーしました
+
+Join lines: **on**
+行の結合: **オン**
+
+Join lines: **off**
+行の結合: **オフ**
+
+Translate
+翻訳
+
+Translate…
+翻訳…
+
+Original text · copied
+原文 · コピーしました
+
+Translation is off · turn it on in Settings → Recognition
+翻訳はオフです · 設定 → 認識 でオンにしてください
+
+Translating…
+翻訳しています…
+
+Translation failed: 
+翻訳に失敗しました: 
+
+Translation (
+訳文（
+
+) copied · T — original
+）をコピーしました · T — 原文
+
+Space
+Space
+
+Original
+元の画像
+
+Release
+離す
+
+— back to text
+— テキストに戻る
+
+Hold
+長押し
+
+— show text
+— テキストを表示
+
+Text
+テキスト
+
+— back to original
+— 元の画像に戻る
+
+Lines recognised: 
+認識した行数: 
+
+original
+元の画像
+
+close
+閉じる
+
+Drag over text
+テキストをドラッグ
+
+cancel
+キャンセル
+
+Video
+動画
+
+Drag to select
+ドラッグして選択
+
+record
+録画
+
+Screenshot
+スクリーンショット
+
+copy
+コピー
+
+square
+正方形
+
+round size
+切りのよいサイズ
+
+Record
+録画
+
+Copy selection
+選択範囲をコピー
+
+Copy all
+すべてコピー
+
+Auto
+自動
+
+Pen [P] ~Shift — straight line~
+ペン [P] ~Shift — 直線~
+
+Line [L] ~Shift — 45° steps~
+直線 [L] ~Shift — 45° 刻み~
+
+Arrow [A] ~Shift — 45° steps~
+矢印 [A] ~Shift — 45° 刻み~
+
+Rectangle [R] ~Shift — square~
+四角形 [R] ~Shift — 正方形~
+
+Ellipse [E] ~Shift — circle~
+楕円 [E] ~Shift — 円~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+蛍光ペン [M] ~Shift — 水平 / 垂直~
+
+Hide [B] ~Wheel — 
+隠す [B] ~ホイール — 
+
+Text [T] ~Click, type, Enter~
+テキスト [T] ~クリック、入力、Enter~
+
+Colour [C] ~Wheel — thickness~
+色 [C] ~ホイール — 太さ~
+
+Undo [Ctrl+Z]
+元に戻す [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+テキストを認識 [Ctrl+T]
+
+Search similar images [Ctrl+F]
+類似画像を検索 [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+コピー [Ctrl+C] ~または Enter~
+
+Save [Ctrl+S]
+保存 [Ctrl+S]
+
+Cancel [Esc]
+キャンセル [Esc]
+
+Close [Esc]
+閉じる [Esc]
+
+Join lines when copying [J] 
+コピー時に行を結合 [J] 
+
+~on~
+~オン~
+
+~off~
+~オフ~
+
+Recognition language [L] · translate [T]
+認識言語 [L] · 翻訳 [T]
+
+Show original [Space] ~or hold~
+元の画像を表示 [Space] ~または長押し~
+
+Back to drawing [Backspace]
+描画に戻る [Backspace]
+
+Record video of this area [Ctrl+R]
+この範囲を録画 [Ctrl+R]
+
+Start recording [Enter]
+録画を開始 [Enter]
+
+System sound: on [S]
+システム音声: オン [S]
+
+System sound: off [S]
+システム音声: オフ [S]
+
+Microphone: on [M]
+マイク: オン [M]
+
+Microphone: off [M]
+マイク: オフ [M]
+
+Hide: 
+隠す: 
+
+Thickness: 
+太さ: 
+
+Search in 
+検索: 
+
+How to use HyperShot
+HyperShot の使い方
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+注釈付きスクリーンショット、テキスト認識、画面録画。HyperShot は時計の横の通知領域に常駐します。
+
+Start
+はじめに
+
+Capture a region: select it with the mouse, then draw, copy or save
+範囲をキャプチャ: マウスで選択し、描画・コピー・保存
+
+Recognise text in a region: it is copied and shown over the screenshot
+範囲内のテキストを認識: コピーされ、スクリーンショットの上に表示されます
+
+Record a video of a region; press again to stop
+範囲を録画。もう一度押すと停止
+
+Click the tray icon
+通知領域のアイコンをクリック
+
+Capture a region (or stop recording)
+範囲をキャプチャ（または録画を停止）
+
+While selecting
+選択中
+
+Square region
+正方形の範囲
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+辺を 10 の倍数または 2 のべき乗（256、512…）に丸める
+
+Handles and frame
+ハンドルと枠
+
+Resize and move the region
+範囲のサイズ変更と移動
+
+or right click
+または右クリック
+
+Cancel
+キャンセル
+
+Drawing
+描画
+
+Pen; Shift — straight horizontal or vertical line
+ペン。Shift — 水平または垂直の直線
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+直線、矢印。Shift — 45° 刻み。中央の丸で曲げられます
+
+Rectangle, ellipse; Shift — square, circle
+四角形、楕円。Shift — 正方形、円
+
+Highlighter (straight); Shift — horizontal or vertical
+蛍光ペン（直線）。Shift — 水平または垂直
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+テキスト: クリック、入力、Enter。枠をドラッグで移動、上の丸で回転
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+隠す: ぼかし、モザイク、黒帯、すりガラス。マウスホイールで効果を切り替え
+
+Colour
+色
+
+Mouse wheel
+マウスホイール
+
+Line thickness or text size
+線の太さまたは文字サイズ
+
+Click a shape
+図形をクリック
+
+Select it: drag it, pull its circles, Delete removes it
+選択: ドラッグで移動、丸をドラッグで変形、Delete で削除
+
+Undo
+元に戻す
+
+Result
+結果
+
+or double click
+またはダブルクリック
+
+Copy the picture
+画像をコピー
+
+Save to a file
+ファイルに保存
+
+Recognise the text
+テキストを認識
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+画像で検索（Google Lens、Yandex、Bing、TinEye）
+
+Record a video of this region
+この範囲を録画
+
+Recognised text
+認識したテキスト
+
+Drag
+ドラッグ
+
+Select and copy a part; double click copies a word
+一部を選択してコピー。ダブルクリックで単語をコピー
+
+Hold to compare with the original
+長押しで元の画像と比較
+
+Join lines into paragraphs when copying
+コピー時に行を段落にまとめる
+
+Recognition language
+認識言語
+
+Translate the text (online, set up in Settings → Recognition)
+テキストを翻訳（オンライン、設定 → 認識 で設定）
+
+Back to drawing
+描画に戻る
+
+System sound and microphone on or off before recording
+録画前にシステム音声とマイクのオン/オフを切り替え
+
+Start recording (after a countdown)
+録画を開始（カウントダウンの後）
+
+Recording bar
+録画バー
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+一時停止、停止、またはごみ箱で破棄。動画はクリップボードと「ビデオ」フォルダーに入ります
+
+Recognition languages
+認識言語
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+Windows の OCR コンポーネントがインストールされているすべての言語でオフライン認識できます。通常は Windows 自体の言語です。追加するには: Windows の設定 → 時刻と言語 → 言語と地域 → 言語 → 「…」 → 言語のオプション → 「光学式文字認識」。テキスト表示で L を押すと言語を選べます。「自動」はインストール済みの言語を最大 4 つ同時に使います。
+
+If the key does nothing
+キーが反応しない場合
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 は PrtScr キーを Snipping Tool に割り当てます。Windows の設定 → アクセシビリティ → キーボード → 「Print Screen キーを使用して画面キャプチャを開く」をオフにし、HyperShot の設定を開いて OK を押してください。ほかのキーは 設定 → 全般 で選べます。
+
+Sending the screenshot to 
+スクリーンショットを送信中: 
+
+The results open in this tab in a moment.
+まもなくこのタブに結果が表示されます。
+
+Nothing happening? Send again
+何も起きませんか？ もう一度送信
+
+Could not send the screenshot: 
+スクリーンショットを送信できませんでした: 
+
+English
+英語
+
+Auto (Windows language)
+自動（Windows の言語）
+
+Auto — all languages at once (
+自動 — すべての言語を同時に（
+
+not installed (run build.bat)
+未インストール（build.bat を実行してください）
+
+No recognition engine is available.\r\n\r\n
+使用できる認識エンジンがありません。\r\n\r\n
+
+does not fit the chosen language
+選択した言語に対応していません
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: 言語がインストールされていません。管理者として PowerShell でインストールしてください:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+HyperShot.exe と同じ場所に onnxruntime.dll が見つかりません — HyperShot を再インストールしてください（自分でビルドした場合は build.bat を再実行）。
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll を読み込めません: Microsoft Visual C++ Redistributable 2015–2022 (x64) がありません。Microsoft からインストールしてください（aka.ms/vs/17/release/vc_redist.x64.exe）。
+
+Could not load 
+読み込めませんでした: 
+
+ (code 
+ (コード 
+
+ is too old (1.20+ needed)
+ が古すぎます（1.20 以降が必要）
+
+HyperShot is already running — its icon is in the tray.
+HyperShot はすでに実行中です — アイコンは通知領域にあります。
+
+HyperShot — error
+HyperShot — エラー
+
+Recording in 
+録画開始まで 
+
+Saving…
+保存しています…
+
+HyperShot — recording
+HyperShot — 録画
+
+Resume
+再開
+
+Pause
+一時停止
+
+Stop
+停止
+
+Stop and delete the file
+停止してファイルを削除
+
+paused
+一時停止中
+
+Pixelate
+モザイク
+
+Black bar
+黒帯
+
+Frosted glass
+すりガラス
+
+Blur
+ぼかし
+
+AAC encoder (
+AAC エンコーダー（
+
+ failed
+ 失敗
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+この Windows には Media Foundation がありません（通常は N/KN エディション）。Media Feature Pack をインストールしてください: 設定 → アプリ → オプション機能。
+
+HyperShot Settings
+HyperShot の設定
+
+General
+全般
+
+Screenshots
+スクリーンショット
+
+Recognition
+認識
+
+Hotkeys
+ホットキー
+
+Capture region
+範囲をキャプチャ
+
+Recognise text
+テキストを認識
+
+Record video
+動画を録画
+
+Click a field and press the keys. Backspace clears the field.
+フィールドをクリックしてキーを押します。Backspace でクリア。
+
+Interface
+インターフェイス
+
+Windows language
+Windows の言語
+
+Language
+言語
+
+System
+システム
+
+Dark
+ダーク
+
+Light
+ライト
+
+Theme
+テーマ
+
+Start with Windows
+Windows の起動時に開始
+
+Saving
+保存
+
+Ask where to save (otherwise save straight to the folder)
+保存先を確認する（しない場合はフォルダーに直接保存）
+
+Folder
+フォルダー
+
+Line thickness, px
+線の太さ、px
+
+0 — chosen from the monitor scale.
+0 — モニターの拡大率から自動。
+
+Hide effect
+隠す効果
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+隠すツール (B)。描画中にマウスホイールで効果を切り替えます。
+
+more accurate
+より正確
+
+PaddleOCR only
+PaddleOCR のみ
+
+Windows only
+Windows のみ
+
+faster
+より高速
+
+online
+オンライン
+
+Engine
+エンジン
+
+PaddleOCR is unavailable: 
+PaddleOCR は使用できません: 
+
+API key
+API キー
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+手書き文字も読めます。選択範囲は Google に送信されます。エラー時はオフラインエンジンを使います。キーは settings.ini に保存されます。
+
+Translation
+翻訳
+
+Service
+サービス
+
+Interface language
+インターフェイスの言語
+
+Translate into
+翻訳先
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+テキスト表示で T（または言語メニュー）を使うと、テキストの位置に訳文を表示してコピーします。もう一度 T で原文。サービスに送られるのはテキストだけです。Google の場合、キーが空なら上の Vision のキーを使います。キーは settings.ini に保存されます。
+
+Behaviour
+動作
+
+Show the text over the screenshot (
+スクリーンショットの上にテキストを表示（
+
+Enlarge small text before recognition
+認識前に小さい文字を拡大
+
+Join lines when copying
+コピー時に行を結合
+
+File
+ファイル
+
+Recording
+録画
+
+Auto (≈ 6 Mbit/s at 1080p)
+自動（1080p で約 6 Mbit/s）
+
+small files
+小さいファイル
+
+good
+良い
+
+high
+高
+
+very high
+とても高い
+
+maximum
+最高
+
+ Mbit/s
+ Mbit/s
+
+Quality
+画質
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+ビットレート: 8 Mbit/s で 1 分 ≈ 60 MB。
+
+Frames per second
+フレームレート
+
+Countdown, s
+カウントダウン、秒
+
+Show the mouse pointer
+マウスポインターを表示
+
+Record system sound (what the speakers play)
+システム音声を録音（スピーカーから流れる音）
+
+Record the microphone
+マイクを録音
+
+Sound can also be switched with the buttons shown before recording.
+録画前に表示されるボタンでも音声を切り替えられます。
+
+Open settings.ini (search engines and more)
+settings.ini を開く（検索エンジンなど）
+
+Browse…
+参照…
+
+“
+「
+
+” needs a key.
+」にはキーが必要です。
+
+” and “
+」と「
+
+” use the same key.
+」が同じキーを使っています。
+
+Online recognition needs a Google Cloud Vision API key.
+オンライン認識には Google Cloud Vision の API キーが必要です。
+
+Press a key combination…
+キーの組み合わせを押してください…
+
+Not set
+未設定
+
+Off
+オフ
+
+translation is off in Settings
+設定で翻訳がオフになっています
+
+unexpected answer
+予期しない応答
+
+Claude declined to translate this text
+Claude はこのテキストの翻訳を断りました
+
+the text is too long
+テキストが長すぎます
+
+HyperShot is running
+HyperShot は実行中です
+
+ — screenshot · 
+ — スクリーンショット · 
+
+ — text
+ — テキスト
+
+ — video
+ — 動画
+
+HyperShot — recording (click to stop)
+HyperShot — 録画中（クリックで停止）
+
+ is used by another app
+ は別のアプリが使用しています
+
+Choose another key in Settings → General.
+設定 → 全般 で別のキーを選んでください。
+
+PrtScr opens the Snipping Tool
+PrtScr で Snipping Tool が開きます
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows がキーを使っています。ここをクリックして「Print Screen キーを使用して画面キャプチャを開く」をオフにしてください。
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\nまたは Windows でオフに: アクセシビリティ → キーボード → 「Print Screen キーを使用して画面キャプチャを開く」。
+
+ (not recognised)
+ (認識できません)
+
+Already recording
+すでに録画中です
+
+Stop it with the Stop button or 
+停止ボタンまたは次のキーで停止: 
+
+Could not start recording
+録画を開始できませんでした
+
+Couldn’t save the video
+動画を保存できませんでした
+
+. Nothing was deleted.
+。何も削除されていません。
+
+Video saved · 
+動画を保存しました · 
+
+The file is on the clipboard — paste it into a chat. 
+ファイルはクリップボードにあります — チャットに貼り付けてください。 
+
+Click to open the folder.
+クリックでフォルダーを開きます。
+
+\r\nSound not recorded: 
+\r\n音声は録音されませんでした: 
+
+Could not take a screenshot
+スクリーンショットを撮れませんでした
+
+Could not copy
+コピーできませんでした
+
+Screenshot saved
+スクリーンショットを保存しました
+
+. Click to open the folder.
+。クリックでフォルダーを開きます。
+
+Save screenshot
+スクリーンショットを保存
+
+Could not open the search
+検索を開けませんでした
+
+Stop recording
+録画を停止
+
+Record region video
+範囲を録画
+
+How to add a language…
+言語を追加するには…
+
+Recognition engine
+認識エンジン
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows（推奨）
+
+Windows OCR only
+Windows OCR のみ
+
+: show text over the screenshot
+: スクリーンショットの上にテキストを表示
+
+Ask where to save
+保存先を確認する
+
+Open screenshots folder
+スクリーンショットのフォルダーを開く
+
+Open videos folder
+動画のフォルダーを開く
+
+Settings…
+設定…
+
+How to use…
+使い方…
+
+Could not open the help
+ヘルプを開けませんでした
+
+Exit
+終了
+
+Settings saved
+設定を保存しました
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot は Windows に組み込まれたオフライン認識エンジンを使います。\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+言語を追加するには: 設定 → 時刻と言語 → 言語と地域 → 言語 → 「…」 → 言語のオプション → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+「光学式文字認識」（通常は言語と一緒にインストールされます）。\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+または管理者として PowerShell で:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+利用できるもの: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+インストール後に HyperShot を再起動してください。
+
+HyperShot — recognition languages
+HyperShot — 認識言語
+
+Russian
+ロシア語
+
+Ukrainian
+ウクライナ語
+
+German
+ドイツ語
+
+French
+フランス語
+
+Spanish
+スペイン語
+
+Italian
+イタリア語
+
+Portuguese
+ポルトガル語
+
+Polish
+ポーランド語
+
+Dutch
+オランダ語
+
+Turkish
+トルコ語
+
+Chinese
+中国語
+
+Japanese
+日本語
+
+Korean
+韓国語

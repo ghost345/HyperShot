@@ -1,0 +1,911 @@
+# HyperShot interface: Dutch. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+systeemgeluid
+
+microphone
+microfoon
+
+no audio output device
+geen audio-uitvoerapparaat
+
+no microphone found
+geen microfoon gevonden
+
+unknown audio format
+onbekende audio-indeling
+
+unknown audio format 
+onbekende audio-indeling 
+
+audio format 
+audio-indeling 
+
+ is not supported
+ wordt niet ondersteund
+
+: error 0x
+: fout 0x
+
+Recognising text…
+Tekst herkennen…
+
+no API key in Settings
+geen API-sleutel in Instellingen
+
+HyperShot — text recognition
+HyperShot — tekstherkenning
+
+No text found
+Geen tekst gevonden
+
+Text copied (
+Tekst gekopieerd (
+
+ chars)
+ tekens)
+
+Online recognition failed (
+Online herkenning mislukt (
+
+) · offline text copied
+) · offline tekst gekopieerd
+
+All text copied · drag to copy a part
+Alle tekst gekopieerd · sleep om een deel te kopiëren
+
+Selection copied
+Selectie gekopieerd
+
+All text copied
+Alle tekst gekopieerd
+
+Join lines: **on**
+Regels samenvoegen: **aan**
+
+Join lines: **off**
+Regels samenvoegen: **uit**
+
+Translate
+Vertalen
+
+Translate…
+Vertalen…
+
+Original text · copied
+Originele tekst · gekopieerd
+
+Translation is off · turn it on in Settings → Recognition
+Vertalen staat uit · zet het aan in Instellingen → Herkenning
+
+Translating…
+Vertalen…
+
+Translation failed: 
+Vertalen mislukt: 
+
+Translation (
+Vertaling (
+
+) copied · T — original
+) gekopieerd · T — origineel
+
+Space
+Spatie
+
+Original
+Origineel
+
+Release
+Loslaten
+
+— back to text
+— terug naar tekst
+
+Hold
+Ingedrukt houden
+
+— show text
+— tekst tonen
+
+Text
+Tekst
+
+— back to original
+— terug naar origineel
+
+Lines recognised: 
+Herkende regels: 
+
+original
+origineel
+
+close
+sluiten
+
+Drag over text
+Sleep over de tekst
+
+cancel
+annuleren
+
+Video
+Video
+
+Drag to select
+Sleep om te selecteren
+
+record
+opnemen
+
+Screenshot
+Schermafbeelding
+
+copy
+kopiëren
+
+square
+vierkant
+
+round size
+rond formaat
+
+Record
+Opnemen
+
+Copy selection
+Selectie kopiëren
+
+Copy all
+Alles kopiëren
+
+Auto
+Auto
+
+Pen [P] ~Shift — straight line~
+Pen [P] ~Shift — rechte lijn~
+
+Line [L] ~Shift — 45° steps~
+Lijn [L] ~Shift — stappen van 45°~
+
+Arrow [A] ~Shift — 45° steps~
+Pijl [A] ~Shift — stappen van 45°~
+
+Rectangle [R] ~Shift — square~
+Rechthoek [R] ~Shift — vierkant~
+
+Ellipse [E] ~Shift — circle~
+Ellips [E] ~Shift — cirkel~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+Markeerstift [M] ~Shift — horizontaal / verticaal~
+
+Hide [B] ~Wheel — 
+Verbergen [B] ~Muiswiel — 
+
+Text [T] ~Click, type, Enter~
+Tekst [T] ~Klik, typ, Enter~
+
+Colour [C] ~Wheel — thickness~
+Kleur [C] ~Muiswiel — dikte~
+
+Undo [Ctrl+Z]
+Ongedaan maken [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+Tekst herkennen [Ctrl+T]
+
+Search similar images [Ctrl+F]
+Vergelijkbare afbeeldingen zoeken [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+Kopiëren [Ctrl+C] ~of Enter~
+
+Save [Ctrl+S]
+Opslaan [Ctrl+S]
+
+Cancel [Esc]
+Annuleren [Esc]
+
+Close [Esc]
+Sluiten [Esc]
+
+Join lines when copying [J] 
+Regels samenvoegen bij kopiëren [J] 
+
+~on~
+~aan~
+
+~off~
+~uit~
+
+Recognition language [L] · translate [T]
+Herkenningstaal [L] · vertalen [T]
+
+Show original [Space] ~or hold~
+Origineel tonen [Spatie] ~of ingedrukt houden~
+
+Back to drawing [Backspace]
+Terug naar tekenen [Backspace]
+
+Record video of this area [Ctrl+R]
+Video van dit gebied opnemen [Ctrl+R]
+
+Start recording [Enter]
+Opname starten [Enter]
+
+System sound: on [S]
+Systeemgeluid: aan [S]
+
+System sound: off [S]
+Systeemgeluid: uit [S]
+
+Microphone: on [M]
+Microfoon: aan [M]
+
+Microphone: off [M]
+Microfoon: uit [M]
+
+Hide: 
+Verbergen: 
+
+Thickness: 
+Dikte: 
+
+Search in 
+Zoeken in 
+
+How to use HyperShot
+HyperShot gebruiken
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+Schermafbeeldingen met markeringen, tekstherkenning en schermvideo. HyperShot woont in het systeemvak, naast de klok.
+
+Start
+Starten
+
+Capture a region: select it with the mouse, then draw, copy or save
+Gebied vastleggen: selecteer het met de muis en teken, kopieer of sla op
+
+Recognise text in a region: it is copied and shown over the screenshot
+Tekst in een gebied herkennen: de tekst wordt gekopieerd en over de schermafbeelding getoond
+
+Record a video of a region; press again to stop
+Video van een gebied opnemen; druk opnieuw om te stoppen
+
+Click the tray icon
+Klik op het pictogram in het systeemvak
+
+Capture a region (or stop recording)
+Gebied vastleggen (of opname stoppen)
+
+While selecting
+Tijdens het selecteren
+
+Square region
+Vierkant gebied
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+Zijden afronden op veelvouden van 10 of machten van twee (256, 512…)
+
+Handles and frame
+Grepen en kader
+
+Resize and move the region
+Gebied vergroten, verkleinen en verplaatsen
+
+or right click
+of rechtsklik
+
+Cancel
+Annuleren
+
+Drawing
+Tekenen
+
+Pen; Shift — straight horizontal or vertical line
+Pen; Shift — rechte horizontale of verticale lijn
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+Lijn, pijl; Shift — stappen van 45°; de middelste cirkel buigt ze
+
+Rectangle, ellipse; Shift — square, circle
+Rechthoek, ellips; Shift — vierkant, cirkel
+
+Highlighter (straight); Shift — horizontal or vertical
+Markeerstift (recht); Shift — horizontaal of verticaal
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+Tekst: klik, typ, Enter; sleep het kader om te verplaatsen, de cirkel erboven om te draaien
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+Verbergen: vervagen, pixelen, zwarte balk of matglas; het muiswiel wisselt het effect
+
+Colour
+Kleur
+
+Mouse wheel
+Muiswiel
+
+Line thickness or text size
+Lijndikte of tekstgrootte
+
+Click a shape
+Klik op een vorm
+
+Select it: drag it, pull its circles, Delete removes it
+Selecteert hem: slepen, aan de cirkels trekken, Delete verwijdert hem
+
+Undo
+Ongedaan maken
+
+Result
+Resultaat
+
+or double click
+of dubbelklik
+
+Copy the picture
+Afbeelding kopiëren
+
+Save to a file
+Opslaan als bestand
+
+Recognise the text
+Tekst herkennen
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+Zoeken op afbeelding (Google Lens, Yandex, Bing, TinEye)
+
+Record a video of this region
+Video van dit gebied opnemen
+
+Recognised text
+Herkende tekst
+
+Drag
+Slepen
+
+Select and copy a part; double click copies a word
+Een deel selecteren en kopiëren; dubbelklik kopieert een woord
+
+Hold to compare with the original
+Ingedrukt houden om met het origineel te vergelijken
+
+Join lines into paragraphs when copying
+Regels bij kopiëren samenvoegen tot alinea’s
+
+Recognition language
+Herkenningstaal
+
+Translate the text (online, set up in Settings → Recognition)
+Tekst vertalen (online, in te stellen in Instellingen → Herkenning)
+
+Back to drawing
+Terug naar tekenen
+
+System sound and microphone on or off before recording
+Systeemgeluid en microfoon aan of uit zetten vóór de opname
+
+Start recording (after a countdown)
+Opname starten (na een aftelling)
+
+Recording bar
+Opnamebalk
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+Pauze, Stop of de prullenbak om te verwerpen; de video gaat naar het klembord en de map Video’s
+
+Recognition languages
+Herkenningstalen
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+Tekst wordt offline herkend in elke taal waarvoor het OCR-onderdeel van Windows is geïnstalleerd: meestal de talen van Windows zelf. Een taal toevoegen: Windows-instellingen → Tijd en taal → Taal en regio → de taal → ‘…’ → Taalopties → ‘Optische tekenherkenning’. Druk in de tekstweergave op L om een taal te kiezen; ‘Auto’ leest met maximaal vier geïnstalleerde talen tegelijk.
+
+If the key does nothing
+Als de toets niets doet
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 geeft PrtScr aan het Knipprogramma. Zet dat uit in Windows-instellingen → Toegankelijkheid → Toetsenbord → ‘De Print Screen-toets gebruiken om schermopname te openen’, open daarna de instellingen van HyperShot en druk op OK. Elke andere toets kan worden gekozen in Instellingen → Algemeen.
+
+Sending the screenshot to 
+Schermafbeelding verzenden naar 
+
+The results open in this tab in a moment.
+De resultaten openen zo in dit tabblad.
+
+Nothing happening? Send again
+Gebeurt er niets? Opnieuw verzenden
+
+Could not send the screenshot: 
+Kan de schermafbeelding niet verzenden: 
+
+English
+Engels
+
+Auto (Windows language)
+Auto (Windows-taal)
+
+Auto — all languages at once (
+Auto — alle talen tegelijk (
+
+not installed (run build.bat)
+niet geïnstalleerd (voer build.bat uit)
+
+No recognition engine is available.\r\n\r\n
+Er is geen herkenningsengine beschikbaar.\r\n\r\n
+
+does not fit the chosen language
+past niet bij de gekozen taal
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: geen taal geïnstalleerd. Installeer er een in PowerShell als administrator:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+onnxruntime.dll is niet gevonden naast HyperShot.exe — installeer HyperShot opnieuw (of voer build.bat opnieuw uit als u het zelf hebt gebouwd).
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll is niet geladen: Microsoft Visual C++ Redistributable 2015–2022 (x64) ontbreekt. Installeer het via Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+
+Could not load 
+Kan niet laden: 
+
+ (code 
+ (code 
+
+ is too old (1.20+ needed)
+ is te oud (1.20+ nodig)
+
+HyperShot is already running — its icon is in the tray.
+HyperShot draait al — het pictogram staat in het systeemvak.
+
+HyperShot — error
+HyperShot — fout
+
+Recording in 
+Opname over 
+
+Saving…
+Opslaan…
+
+HyperShot — recording
+HyperShot — opname
+
+Resume
+Hervatten
+
+Pause
+Pauze
+
+Stop
+Stop
+
+Stop and delete the file
+Stoppen en bestand verwijderen
+
+paused
+gepauzeerd
+
+Pixelate
+Pixelen
+
+Black bar
+Zwarte balk
+
+Frosted glass
+Matglas
+
+Blur
+Vervagen
+
+AAC encoder (
+AAC-encoder (
+
+ failed
+ mislukt
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+Deze Windows heeft geen Media Foundation (meestal een N/KN-editie). Installeer het Media Feature Pack: Instellingen → Apps → Optionele onderdelen.
+
+HyperShot Settings
+HyperShot-instellingen
+
+General
+Algemeen
+
+Screenshots
+Schermafbeeldingen
+
+Recognition
+Herkenning
+
+Hotkeys
+Sneltoetsen
+
+Capture region
+Gebied vastleggen
+
+Recognise text
+Tekst herkennen
+
+Record video
+Video opnemen
+
+Click a field and press the keys. Backspace clears the field.
+Klik in een veld en druk op de toetsen. Backspace maakt het veld leeg.
+
+Interface
+Interface
+
+Windows language
+Windows-taal
+
+Language
+Taal
+
+System
+Systeem
+
+Dark
+Donker
+
+Light
+Licht
+
+Theme
+Thema
+
+Start with Windows
+Starten met Windows
+
+Saving
+Opslaan
+
+Ask where to save (otherwise save straight to the folder)
+Vragen waar op te slaan (anders direct in de map)
+
+Folder
+Map
+
+Line thickness, px
+Lijndikte, px
+
+0 — chosen from the monitor scale.
+0 — gekozen op basis van de schermschaal.
+
+Hide effect
+Verbergeffect
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+Verbergen-hulpmiddel (B). Het muiswiel wisselt het effect tijdens het tekenen.
+
+more accurate
+nauwkeuriger
+
+PaddleOCR only
+Alleen PaddleOCR
+
+Windows only
+Alleen Windows
+
+faster
+sneller
+
+online
+online
+
+Engine
+Engine
+
+PaddleOCR is unavailable: 
+PaddleOCR is niet beschikbaar: 
+
+API key
+API-sleutel
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+Leest ook handschrift. Het geselecteerde gebied wordt naar Google gestuurd; bij fouten wordt de offline engine gebruikt. De sleutel blijft in settings.ini.
+
+Translation
+Vertaling
+
+Service
+Dienst
+
+Interface language
+Interfacetaal
+
+Translate into
+Vertalen naar
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+T in de tekstweergave (of het taalmenu) toont de vertaling in plaats van de tekst en kopieert die; nogmaals T — het origineel. Alleen de tekst wordt naar de dienst gestuurd. Voor Google betekent een lege sleutel de Vision-sleutel hierboven. Sleutels blijven in settings.ini.
+
+Behaviour
+Gedrag
+
+Show the text over the screenshot (
+Tekst over de schermafbeelding tonen (
+
+Enlarge small text before recognition
+Kleine tekst vergroten vóór herkenning
+
+Join lines when copying
+Regels samenvoegen bij kopiëren
+
+File
+Bestand
+
+Recording
+Opname
+
+Auto (≈ 6 Mbit/s at 1080p)
+Auto (≈ 6 Mbit/s bij 1080p)
+
+small files
+kleine bestanden
+
+good
+goed
+
+high
+hoog
+
+very high
+zeer hoog
+
+maximum
+maximaal
+
+ Mbit/s
+ Mbit/s
+
+Quality
+Kwaliteit
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+Bitsnelheid: 1 minuut bij 8 Mbit/s ≈ 60 MB.
+
+Frames per second
+Beelden per seconde
+
+Countdown, s
+Aftellen, s
+
+Show the mouse pointer
+Muisaanwijzer tonen
+
+Record system sound (what the speakers play)
+Systeemgeluid opnemen (wat de luidsprekers afspelen)
+
+Record the microphone
+Microfoon opnemen
+
+Sound can also be switched with the buttons shown before recording.
+Het geluid kan ook worden omgeschakeld met de knoppen die vóór de opname worden getoond.
+
+Open settings.ini (search engines and more)
+settings.ini openen (zoekmachines en meer)
+
+Browse…
+Bladeren…
+
+“
+‘
+
+” needs a key.
+’ heeft een toets nodig.
+
+” and “
+’ en ‘
+
+” use the same key.
+’ gebruiken dezelfde toets.
+
+Online recognition needs a Google Cloud Vision API key.
+Online herkenning heeft een Google Cloud Vision API-sleutel nodig.
+
+Press a key combination…
+Druk op een toetscombinatie…
+
+Not set
+Niet ingesteld
+
+Off
+Uit
+
+translation is off in Settings
+vertalen staat uit in Instellingen
+
+unexpected answer
+onverwacht antwoord
+
+Claude declined to translate this text
+Claude weigerde deze tekst te vertalen
+
+the text is too long
+de tekst is te lang
+
+HyperShot is running
+HyperShot draait
+
+ — screenshot · 
+ — schermafbeelding · 
+
+ — text
+ — tekst
+
+ — video
+ — video
+
+HyperShot — recording (click to stop)
+HyperShot — opname (klik om te stoppen)
+
+ is used by another app
+ wordt door een andere app gebruikt
+
+Choose another key in Settings → General.
+Kies een andere toets in Instellingen → Algemeen.
+
+PrtScr opens the Snipping Tool
+PrtScr opent het Knipprogramma
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows neemt de toets in beslag. Klik hier en zet ‘De Print Screen-toets gebruiken om schermopname te openen’ uit.
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\nOf zet het uit in Windows: Toegankelijkheid → Toetsenbord → ‘De Print Screen-toets gebruiken om schermopname te openen’.
+
+ (not recognised)
+ (niet herkend)
+
+Already recording
+Er wordt al opgenomen
+
+Stop it with the Stop button or 
+Stop met de knop Stop of 
+
+Could not start recording
+Kan de opname niet starten
+
+Couldn’t save the video
+Kan de video niet opslaan
+
+. Nothing was deleted.
+. Er is niets verwijderd.
+
+Video saved · 
+Video opgeslagen · 
+
+The file is on the clipboard — paste it into a chat. 
+Het bestand staat op het klembord — plak het in een chat. 
+
+Click to open the folder.
+Klik om de map te openen.
+
+\r\nSound not recorded: 
+\r\nGeluid niet opgenomen: 
+
+Could not take a screenshot
+Kan geen schermafbeelding maken
+
+Could not copy
+Kan niet kopiëren
+
+Screenshot saved
+Schermafbeelding opgeslagen
+
+. Click to open the folder.
+. Klik om de map te openen.
+
+Save screenshot
+Schermafbeelding opslaan
+
+Could not open the search
+Kan de zoekopdracht niet openen
+
+Stop recording
+Opname stoppen
+
+Record region video
+Video van gebied opnemen
+
+How to add a language…
+Een taal toevoegen…
+
+Recognition engine
+Herkenningsengine
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows (aanbevolen)
+
+Windows OCR only
+Alleen Windows OCR
+
+: show text over the screenshot
+: tekst over de schermafbeelding tonen
+
+Ask where to save
+Vragen waar op te slaan
+
+Open screenshots folder
+Map met schermafbeeldingen openen
+
+Open videos folder
+Map met video’s openen
+
+Settings…
+Instellingen…
+
+How to use…
+Gebruiksaanwijzing…
+
+Could not open the help
+Kan de help niet openen
+
+Exit
+Afsluiten
+
+Settings saved
+Instellingen opgeslagen
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot gebruikt de offline herkenningsengine die in Windows is ingebouwd.\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+Een taal toevoegen: Instellingen → Tijd en taal → Taal en regio → de taal → ‘…’ → Taalopties → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+‘Optische tekenherkenning’ (meestal met de taal mee geïnstalleerd).\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+Of in PowerShell als administrator:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+Beschikbare: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+Start HyperShot opnieuw na de installatie.
+
+HyperShot — recognition languages
+HyperShot — herkenningstalen
+
+Russian
+Russisch
+
+Ukrainian
+Oekraïens
+
+German
+Duits
+
+French
+Frans
+
+Spanish
+Spaans
+
+Italian
+Italiaans
+
+Portuguese
+Portugees
+
+Polish
+Pools
+
+Dutch
+Nederlands
+
+Turkish
+Turks
+
+Chinese
+Chinees
+
+Japanese
+Japans
+
+Korean
+Koreaans

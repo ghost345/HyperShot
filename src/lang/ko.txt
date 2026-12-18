@@ -1,0 +1,911 @@
+# HyperShot interface: Korean. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+시스템 소리
+
+microphone
+마이크
+
+no audio output device
+오디오 출력 장치가 없습니다
+
+no microphone found
+마이크를 찾을 수 없습니다
+
+unknown audio format
+알 수 없는 오디오 형식
+
+unknown audio format 
+알 수 없는 오디오 형식 
+
+audio format 
+오디오 형식 
+
+ is not supported
+ 은(는) 지원되지 않습니다
+
+: error 0x
+: 오류 0x
+
+Recognising text…
+텍스트 인식 중…
+
+no API key in Settings
+설정에 API 키가 없습니다
+
+HyperShot — text recognition
+HyperShot — 텍스트 인식
+
+No text found
+텍스트를 찾을 수 없습니다
+
+Text copied (
+텍스트 복사됨 (
+
+ chars)
+자)
+
+Online recognition failed (
+온라인 인식 실패 (
+
+) · offline text copied
+) · 오프라인 텍스트 복사됨
+
+All text copied · drag to copy a part
+모든 텍스트 복사됨 · 드래그하여 일부 복사
+
+Selection copied
+선택 영역 복사됨
+
+All text copied
+모든 텍스트 복사됨
+
+Join lines: **on**
+줄 합치기: **켬**
+
+Join lines: **off**
+줄 합치기: **끔**
+
+Translate
+번역
+
+Translate…
+번역…
+
+Original text · copied
+원문 · 복사됨
+
+Translation is off · turn it on in Settings → Recognition
+번역이 꺼져 있습니다 · 설정 → 인식에서 켜세요
+
+Translating…
+번역 중…
+
+Translation failed: 
+번역 실패: 
+
+Translation (
+번역 (
+
+) copied · T — original
+) 복사됨 · T — 원문
+
+Space
+Space
+
+Original
+원본
+
+Release
+놓기
+
+— back to text
+— 텍스트로 돌아가기
+
+Hold
+누르고 있기
+
+— show text
+— 텍스트 표시
+
+Text
+텍스트
+
+— back to original
+— 원본으로 돌아가기
+
+Lines recognised: 
+인식된 줄: 
+
+original
+원본
+
+close
+닫기
+
+Drag over text
+텍스트 위로 드래그
+
+cancel
+취소
+
+Video
+동영상
+
+Drag to select
+드래그하여 선택
+
+record
+녹화
+
+Screenshot
+스크린샷
+
+copy
+복사
+
+square
+정사각형
+
+round size
+딱 맞는 크기
+
+Record
+녹화
+
+Copy selection
+선택 영역 복사
+
+Copy all
+모두 복사
+
+Auto
+자동
+
+Pen [P] ~Shift — straight line~
+펜 [P] ~Shift — 직선~
+
+Line [L] ~Shift — 45° steps~
+선 [L] ~Shift — 45° 단위~
+
+Arrow [A] ~Shift — 45° steps~
+화살표 [A] ~Shift — 45° 단위~
+
+Rectangle [R] ~Shift — square~
+사각형 [R] ~Shift — 정사각형~
+
+Ellipse [E] ~Shift — circle~
+타원 [E] ~Shift — 원~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+형광펜 [M] ~Shift — 가로 / 세로~
+
+Hide [B] ~Wheel — 
+가리기 [B] ~휠 — 
+
+Text [T] ~Click, type, Enter~
+텍스트 [T] ~클릭, 입력, Enter~
+
+Colour [C] ~Wheel — thickness~
+색 [C] ~휠 — 두께~
+
+Undo [Ctrl+Z]
+실행 취소 [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+텍스트 인식 [Ctrl+T]
+
+Search similar images [Ctrl+F]
+비슷한 이미지 검색 [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+복사 [Ctrl+C] ~또는 Enter~
+
+Save [Ctrl+S]
+저장 [Ctrl+S]
+
+Cancel [Esc]
+취소 [Esc]
+
+Close [Esc]
+닫기 [Esc]
+
+Join lines when copying [J] 
+복사할 때 줄 합치기 [J] 
+
+~on~
+~켬~
+
+~off~
+~끔~
+
+Recognition language [L] · translate [T]
+인식 언어 [L] · 번역 [T]
+
+Show original [Space] ~or hold~
+원본 보기 [Space] ~또는 누르고 있기~
+
+Back to drawing [Backspace]
+그리기로 돌아가기 [Backspace]
+
+Record video of this area [Ctrl+R]
+이 영역 동영상 녹화 [Ctrl+R]
+
+Start recording [Enter]
+녹화 시작 [Enter]
+
+System sound: on [S]
+시스템 소리: 켬 [S]
+
+System sound: off [S]
+시스템 소리: 끔 [S]
+
+Microphone: on [M]
+마이크: 켬 [M]
+
+Microphone: off [M]
+마이크: 끔 [M]
+
+Hide: 
+가리기: 
+
+Thickness: 
+두께: 
+
+Search in 
+검색: 
+
+How to use HyperShot
+HyperShot 사용 방법
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+주석을 넣는 스크린샷, 텍스트 인식, 화면 녹화. HyperShot은 시계 옆 알림 영역에 있습니다.
+
+Start
+시작
+
+Capture a region: select it with the mouse, then draw, copy or save
+영역 캡처: 마우스로 선택한 다음 그리기, 복사 또는 저장
+
+Recognise text in a region: it is copied and shown over the screenshot
+영역의 텍스트 인식: 텍스트가 복사되고 스크린샷 위에 표시됩니다
+
+Record a video of a region; press again to stop
+영역 동영상 녹화; 다시 누르면 중지
+
+Click the tray icon
+알림 영역 아이콘 클릭
+
+Capture a region (or stop recording)
+영역 캡처 (또는 녹화 중지)
+
+While selecting
+선택하는 동안
+
+Square region
+정사각형 영역
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+변을 10의 배수나 2의 거듭제곱(256, 512…)으로 맞춤
+
+Handles and frame
+핸들과 테두리
+
+Resize and move the region
+영역 크기 조정 및 이동
+
+or right click
+또는 오른쪽 클릭
+
+Cancel
+취소
+
+Drawing
+그리기
+
+Pen; Shift — straight horizontal or vertical line
+펜; Shift — 가로 또는 세로 직선
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+선, 화살표; Shift — 45° 단위; 가운데 원으로 구부리기
+
+Rectangle, ellipse; Shift — square, circle
+사각형, 타원; Shift — 정사각형, 원
+
+Highlighter (straight); Shift — horizontal or vertical
+형광펜 (직선); Shift — 가로 또는 세로
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+텍스트: 클릭, 입력, Enter; 테두리를 끌어 이동, 위의 원으로 회전
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+가리기: 흐림, 모자이크, 검은 막대 또는 젖빛 유리; 마우스 휠로 효과 변경
+
+Colour
+색
+
+Mouse wheel
+마우스 휠
+
+Line thickness or text size
+선 두께 또는 글자 크기
+
+Click a shape
+도형 클릭
+
+Select it: drag it, pull its circles, Delete removes it
+선택: 끌어서 이동, 원을 끌어 변형, Delete로 삭제
+
+Undo
+실행 취소
+
+Result
+결과
+
+or double click
+또는 두 번 클릭
+
+Copy the picture
+이미지 복사
+
+Save to a file
+파일로 저장
+
+Recognise the text
+텍스트 인식
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+이미지로 검색 (Google Lens, Yandex, Bing, TinEye)
+
+Record a video of this region
+이 영역 동영상 녹화
+
+Recognised text
+인식된 텍스트
+
+Drag
+드래그
+
+Select and copy a part; double click copies a word
+일부를 선택해 복사; 두 번 클릭하면 단어 복사
+
+Hold to compare with the original
+누르고 있으면 원본과 비교
+
+Join lines into paragraphs when copying
+복사할 때 줄을 문단으로 합치기
+
+Recognition language
+인식 언어
+
+Translate the text (online, set up in Settings → Recognition)
+텍스트 번역 (온라인, 설정 → 인식에서 설정)
+
+Back to drawing
+그리기로 돌아가기
+
+System sound and microphone on or off before recording
+녹화 전에 시스템 소리와 마이크 켜기/끄기
+
+Start recording (after a countdown)
+녹화 시작 (카운트다운 후)
+
+Recording bar
+녹화 막대
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+일시 중지, 중지 또는 휴지통으로 버리기; 동영상은 클립보드와 동영상 폴더로 갑니다
+
+Recognition languages
+인식 언어
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+Windows OCR 구성 요소가 설치된 모든 언어로 오프라인 인식합니다. 보통 Windows 자체의 언어입니다. 언어 추가: Windows 설정 → 시간 및 언어 → 언어 및 지역 → 해당 언어 → “…” → 언어 옵션 → “광학 문자 인식”. 텍스트 보기에서 L을 눌러 언어를 고르세요. “자동”은 설치된 언어를 최대 네 개까지 동시에 사용합니다.
+
+If the key does nothing
+키가 작동하지 않으면
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11은 PrtScr 키를 캡처 도구에 할당합니다. Windows 설정 → 접근성 → 키보드 → “Print Screen 키를 사용하여 화면 캡처 열기”를 끈 다음 HyperShot 설정을 열고 확인을 누르세요. 다른 키는 설정 → 일반에서 고를 수 있습니다.
+
+Sending the screenshot to 
+스크린샷 보내는 중: 
+
+The results open in this tab in a moment.
+잠시 후 이 탭에 결과가 열립니다.
+
+Nothing happening? Send again
+아무 일도 없나요? 다시 보내기
+
+Could not send the screenshot: 
+스크린샷을 보낼 수 없습니다: 
+
+English
+영어
+
+Auto (Windows language)
+자동 (Windows 언어)
+
+Auto — all languages at once (
+자동 — 모든 언어 동시에 (
+
+not installed (run build.bat)
+설치되지 않음 (build.bat 실행)
+
+No recognition engine is available.\r\n\r\n
+사용할 수 있는 인식 엔진이 없습니다.\r\n\r\n
+
+does not fit the chosen language
+선택한 언어에 맞지 않음
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: 설치된 언어가 없습니다. 관리자 권한 PowerShell에서 설치하세요:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+HyperShot.exe 옆에서 onnxruntime.dll을 찾을 수 없습니다 — HyperShot을 다시 설치하세요 (직접 빌드했다면 build.bat을 다시 실행하세요).
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll을 불러오지 못했습니다: Microsoft Visual C++ Redistributable 2015–2022 (x64)이 없습니다. Microsoft에서 설치하세요 (aka.ms/vs/17/release/vc_redist.x64.exe).
+
+Could not load 
+불러올 수 없음: 
+
+ (code 
+ (코드 
+
+ is too old (1.20+ needed)
+ 이(가) 너무 오래되었습니다 (1.20 이상 필요)
+
+HyperShot is already running — its icon is in the tray.
+HyperShot이 이미 실행 중입니다 — 아이콘은 알림 영역에 있습니다.
+
+HyperShot — error
+HyperShot — 오류
+
+Recording in 
+녹화 시작까지 
+
+Saving…
+저장 중…
+
+HyperShot — recording
+HyperShot — 녹화
+
+Resume
+계속
+
+Pause
+일시 중지
+
+Stop
+중지
+
+Stop and delete the file
+중지하고 파일 삭제
+
+paused
+일시 중지됨
+
+Pixelate
+모자이크
+
+Black bar
+검은 막대
+
+Frosted glass
+젖빛 유리
+
+Blur
+흐림
+
+AAC encoder (
+AAC 인코더 (
+
+ failed
+ 실패
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+이 Windows에는 Media Foundation이 없습니다 (보통 N/KN 에디션). 미디어 기능 팩을 설치하세요: 설정 → 앱 → 선택적 기능.
+
+HyperShot Settings
+HyperShot 설정
+
+General
+일반
+
+Screenshots
+스크린샷
+
+Recognition
+인식
+
+Hotkeys
+단축키
+
+Capture region
+영역 캡처
+
+Recognise text
+텍스트 인식
+
+Record video
+동영상 녹화
+
+Click a field and press the keys. Backspace clears the field.
+필드를 클릭하고 키를 누르세요. Backspace로 지웁니다.
+
+Interface
+인터페이스
+
+Windows language
+Windows 언어
+
+Language
+언어
+
+System
+시스템
+
+Dark
+어둡게
+
+Light
+밝게
+
+Theme
+테마
+
+Start with Windows
+Windows 시작 시 실행
+
+Saving
+저장
+
+Ask where to save (otherwise save straight to the folder)
+저장 위치 묻기 (아니면 폴더에 바로 저장)
+
+Folder
+폴더
+
+Line thickness, px
+선 두께, px
+
+0 — chosen from the monitor scale.
+0 — 모니터 배율에 따라 자동.
+
+Hide effect
+가리기 효과
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+가리기 도구 (B). 그리는 동안 마우스 휠로 효과를 바꿉니다.
+
+more accurate
+더 정확
+
+PaddleOCR only
+PaddleOCR만
+
+Windows only
+Windows만
+
+faster
+더 빠름
+
+online
+온라인
+
+Engine
+엔진
+
+PaddleOCR is unavailable: 
+PaddleOCR을 사용할 수 없습니다: 
+
+API key
+API 키
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+손글씨도 읽습니다. 선택한 영역이 Google로 전송되며, 오류가 나면 오프라인 엔진을 사용합니다. 키는 settings.ini에 저장됩니다.
+
+Translation
+번역
+
+Service
+서비스
+
+Interface language
+인터페이스 언어
+
+Translate into
+번역할 언어
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+텍스트 보기에서 T(또는 언어 메뉴)를 누르면 텍스트 자리에 번역을 보여 주고 복사합니다. 다시 T — 원문. 서비스에는 텍스트만 전송됩니다. Google은 키가 비어 있으면 위의 Vision 키를 씁니다. 키는 settings.ini에 저장됩니다.
+
+Behaviour
+동작
+
+Show the text over the screenshot (
+스크린샷 위에 텍스트 표시 (
+
+Enlarge small text before recognition
+인식 전에 작은 글자 확대
+
+Join lines when copying
+복사할 때 줄 합치기
+
+File
+파일
+
+Recording
+녹화
+
+Auto (≈ 6 Mbit/s at 1080p)
+자동 (1080p에서 ≈ 6 Mbit/s)
+
+small files
+작은 파일
+
+good
+좋음
+
+high
+높음
+
+very high
+매우 높음
+
+maximum
+최고
+
+ Mbit/s
+ Mbit/s
+
+Quality
+화질
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+비트레이트: 8 Mbit/s로 1분 ≈ 60 MB.
+
+Frames per second
+초당 프레임 수
+
+Countdown, s
+카운트다운, 초
+
+Show the mouse pointer
+마우스 포인터 표시
+
+Record system sound (what the speakers play)
+시스템 소리 녹음 (스피커에서 나는 소리)
+
+Record the microphone
+마이크 녹음
+
+Sound can also be switched with the buttons shown before recording.
+녹화 전에 표시되는 버튼으로도 소리를 바꿀 수 있습니다.
+
+Open settings.ini (search engines and more)
+settings.ini 열기 (검색 엔진 등)
+
+Browse…
+찾아보기…
+
+“
+“
+
+” needs a key.
+”에 키가 필요합니다.
+
+” and “
+”와(과) “
+
+” use the same key.
+”이(가) 같은 키를 사용합니다.
+
+Online recognition needs a Google Cloud Vision API key.
+온라인 인식에는 Google Cloud Vision API 키가 필요합니다.
+
+Press a key combination…
+키 조합을 누르세요…
+
+Not set
+설정 안 됨
+
+Off
+끔
+
+translation is off in Settings
+설정에서 번역이 꺼져 있습니다
+
+unexpected answer
+예상하지 못한 응답
+
+Claude declined to translate this text
+Claude가 이 텍스트 번역을 거절했습니다
+
+the text is too long
+텍스트가 너무 깁니다
+
+HyperShot is running
+HyperShot 실행 중
+
+ — screenshot · 
+ — 스크린샷 · 
+
+ — text
+ — 텍스트
+
+ — video
+ — 동영상
+
+HyperShot — recording (click to stop)
+HyperShot — 녹화 중 (클릭하면 중지)
+
+ is used by another app
+ 키를 다른 앱이 사용 중입니다
+
+Choose another key in Settings → General.
+설정 → 일반에서 다른 키를 고르세요.
+
+PrtScr opens the Snipping Tool
+PrtScr 키가 캡처 도구를 엽니다
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows가 키를 사용합니다. 여기를 클릭하고 “Print Screen 키를 사용하여 화면 캡처 열기”를 끄세요.
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\n또는 Windows에서 끄기: 접근성 → 키보드 → “Print Screen 키를 사용하여 화면 캡처 열기”.
+
+ (not recognised)
+ (인식 안 됨)
+
+Already recording
+이미 녹화 중
+
+Stop it with the Stop button or 
+중지 버튼이나 다음 키로 중지하세요: 
+
+Could not start recording
+녹화를 시작할 수 없습니다
+
+Couldn’t save the video
+동영상을 저장할 수 없습니다
+
+. Nothing was deleted.
+. 아무것도 삭제되지 않았습니다.
+
+Video saved · 
+동영상 저장됨 · 
+
+The file is on the clipboard — paste it into a chat. 
+파일이 클립보드에 있습니다 — 채팅에 붙여 넣으세요. 
+
+Click to open the folder.
+클릭하면 폴더가 열립니다.
+
+\r\nSound not recorded: 
+\r\n소리가 녹음되지 않음: 
+
+Could not take a screenshot
+스크린샷을 찍을 수 없습니다
+
+Could not copy
+복사할 수 없습니다
+
+Screenshot saved
+스크린샷 저장됨
+
+. Click to open the folder.
+. 클릭하면 폴더가 열립니다.
+
+Save screenshot
+스크린샷 저장
+
+Could not open the search
+검색을 열 수 없습니다
+
+Stop recording
+녹화 중지
+
+Record region video
+영역 동영상 녹화
+
+How to add a language…
+언어 추가 방법…
+
+Recognition engine
+인식 엔진
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows (권장)
+
+Windows OCR only
+Windows OCR만
+
+: show text over the screenshot
+: 스크린샷 위에 텍스트 표시
+
+Ask where to save
+저장 위치 묻기
+
+Open screenshots folder
+스크린샷 폴더 열기
+
+Open videos folder
+동영상 폴더 열기
+
+Settings…
+설정…
+
+How to use…
+사용 방법…
+
+Could not open the help
+도움말을 열 수 없습니다
+
+Exit
+종료
+
+Settings saved
+설정 저장됨
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot은 Windows에 내장된 오프라인 인식 엔진을 사용합니다.\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+언어 추가: 설정 → 시간 및 언어 → 언어 및 지역 → 해당 언어 → “…” → 언어 옵션 → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+“광학 문자 인식” (보통 언어와 함께 설치됩니다).\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+또는 관리자 권한 PowerShell에서:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+사용 가능한 항목: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+설치 후 HyperShot을 다시 시작하세요.
+
+HyperShot — recognition languages
+HyperShot — 인식 언어
+
+Russian
+러시아어
+
+Ukrainian
+우크라이나어
+
+German
+독일어
+
+French
+프랑스어
+
+Spanish
+스페인어
+
+Italian
+이탈리아어
+
+Portuguese
+포르투갈어
+
+Polish
+폴란드어
+
+Dutch
+네덜란드어
+
+Turkish
+터키어
+
+Chinese
+중국어
+
+Japanese
+일본어
+
+Korean
+한국어

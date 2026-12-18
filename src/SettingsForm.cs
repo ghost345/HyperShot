@@ -94,8 +94,8 @@ namespace HyperShot
             Note(L.T("Click a field and press the keys. Backspace clears the field.", "Щёлкните в поле и нажмите клавиши. Backspace очищает поле."));
             Section(L.T("Interface", "Интерфейс"));
             cbUiLang = new SCombo(S, Px(ControlW));
-            cbUiLang.Add("en", "English");
-            cbUiLang.Add("ru", "Русский");
+            cbUiLang.Add("auto", L.T("Windows language", "Язык Windows"));
+            foreach (string[] l in L.Languages) cbUiLang.Add(l[0], l[1]);
             cbUiLang.Select(settings.UiLanguage);
             cbUiLang.SelectedChanged += delegate { ApplyNow(); };
             Row(L.T("Language", "Язык"), cbUiLang);
@@ -170,7 +170,7 @@ namespace HyperShot
             };
             cbTrTo = new SCombo(S, Px(ControlW));
             cbTrTo.Add("auto", L.T("Interface language", "Язык интерфейса"));
-            foreach (string[] l in Translator.Languages) cbTrTo.Add(l[0], L.Ru ? l[2] : l[1]);
+            foreach (string[] l in Translator.Languages) cbTrTo.Add(l[0], L.T(l[1], l[2]));
             cbTrTo.Select((settings.TranslateTo ?? "auto").ToLowerInvariant());
             if (cbTrTo.Value == null) cbTrTo.Select("auto");
             Row(L.T("Translate into", "Переводить на"), cbTrTo);
@@ -499,8 +499,8 @@ namespace HyperShot
             settings.HotkeyCapture = hkCapture.Value;
             settings.HotkeyText = hkText.Value;
             settings.HotkeyVideo = hkVideo.Value;
-            settings.UiLanguage = cbUiLang.Value ?? "en";
-            L.Ru = settings.UiLanguage == "ru";
+            settings.UiLanguage = cbUiLang.Value ?? "auto";
+            L.Set(settings.UiLanguage);
             settings.Theme = cbTheme.Value ?? "system";
             Theme.Apply(settings.Theme);
 

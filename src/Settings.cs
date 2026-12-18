@@ -10,7 +10,7 @@ namespace HyperShot
     /// <summary>Plain key=value settings in %APPDATA%\HyperShot\settings.ini.</summary>
     internal sealed class Settings
     {
-        public string UiLanguage = "en";             // en | ru
+        public string UiLanguage = "auto";           // auto (Windows language) | en | ru | uk | de | fr | es | it | pt | pl | nl | tr | zh | ja | ko
         public string Theme = "system";              // system (follow Windows) | dark | light
         public string HotkeyCapture = "PrintScreen";
         public string HotkeyText = "Ctrl+PrintScreen";
@@ -91,7 +91,7 @@ namespace HyperShot
                     switch (k)
                     {
                         case "theme": { string t = v.ToLowerInvariant(); s.Theme = t == "dark" || t == "light" ? t : "system"; break; }
-                        case "uilanguage": s.UiLanguage = v.ToLowerInvariant().StartsWith("ru") ? "ru" : "en"; break;
+                        case "uilanguage": s.UiLanguage = L.Normalize(v); break;
                         case "hotkeycapture": s.HotkeyCapture = v; break;
                         case "hotkeytext": s.HotkeyText = v; break;
                         case "hotkeyvideo": s.HotkeyVideo = v; break;
@@ -141,7 +141,7 @@ namespace HyperShot
             }
             catch (Exception) { }
             if (s.SearchEngines.Count == 0) s.SearchEngines = SearchEngine.Defaults();
-            L.Ru = s.UiLanguage == "ru";
+            L.Set(s.UiLanguage);
             HyperShot.Theme.Apply(s.Theme);
             return s;
         }

@@ -1,0 +1,911 @@
+# HyperShot interface: Spanish. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+sonido del sistema
+
+microphone
+micrófono
+
+no audio output device
+no hay dispositivo de salida de audio
+
+no microphone found
+no se encontró ningún micrófono
+
+unknown audio format
+formato de audio desconocido
+
+unknown audio format 
+formato de audio desconocido 
+
+audio format 
+formato de audio 
+
+ is not supported
+ no es compatible
+
+: error 0x
+: error 0x
+
+Recognising text…
+Reconociendo texto…
+
+no API key in Settings
+no hay clave de API en la configuración
+
+HyperShot — text recognition
+HyperShot — reconocimiento de texto
+
+No text found
+No se encontró texto
+
+Text copied (
+Texto copiado (
+
+ chars)
+ caracteres)
+
+Online recognition failed (
+Falló el reconocimiento en línea (
+
+) · offline text copied
+) · texto sin conexión copiado
+
+All text copied · drag to copy a part
+Todo el texto copiado · arrastre para copiar una parte
+
+Selection copied
+Selección copiada
+
+All text copied
+Todo el texto copiado
+
+Join lines: **on**
+Unir líneas: **sí**
+
+Join lines: **off**
+Unir líneas: **no**
+
+Translate
+Traducir
+
+Translate…
+Traducir…
+
+Original text · copied
+Texto original · copiado
+
+Translation is off · turn it on in Settings → Recognition
+La traducción está desactivada · actívela en Configuración → Reconocimiento
+
+Translating…
+Traduciendo…
+
+Translation failed: 
+Falló la traducción: 
+
+Translation (
+Traducción (
+
+) copied · T — original
+) copiada · T — original
+
+Space
+Espacio
+
+Original
+Original
+
+Release
+Suelte
+
+— back to text
+— volver al texto
+
+Hold
+Mantenga
+
+— show text
+— mostrar el texto
+
+Text
+Texto
+
+— back to original
+— volver al original
+
+Lines recognised: 
+Líneas reconocidas: 
+
+original
+original
+
+close
+cerrar
+
+Drag over text
+Arrastre sobre el texto
+
+cancel
+cancelar
+
+Video
+Vídeo
+
+Drag to select
+Arrastre para seleccionar
+
+record
+grabar
+
+Screenshot
+Captura
+
+copy
+copiar
+
+square
+cuadrado
+
+round size
+tamaño redondo
+
+Record
+Grabar
+
+Copy selection
+Copiar selección
+
+Copy all
+Copiar todo
+
+Auto
+Auto
+
+Pen [P] ~Shift — straight line~
+Lápiz [P] ~Shift — línea recta~
+
+Line [L] ~Shift — 45° steps~
+Línea [L] ~Shift — pasos de 45°~
+
+Arrow [A] ~Shift — 45° steps~
+Flecha [A] ~Shift — pasos de 45°~
+
+Rectangle [R] ~Shift — square~
+Rectángulo [R] ~Shift — cuadrado~
+
+Ellipse [E] ~Shift — circle~
+Elipse [E] ~Shift — círculo~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+Resaltador [M] ~Shift — horizontal / vertical~
+
+Hide [B] ~Wheel — 
+Ocultar [B] ~Rueda — 
+
+Text [T] ~Click, type, Enter~
+Texto [T] ~Clic, escribir, Enter~
+
+Colour [C] ~Wheel — thickness~
+Color [C] ~Rueda — grosor~
+
+Undo [Ctrl+Z]
+Deshacer [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+Reconocer texto [Ctrl+T]
+
+Search similar images [Ctrl+F]
+Buscar imágenes similares [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+Copiar [Ctrl+C] ~o Enter~
+
+Save [Ctrl+S]
+Guardar [Ctrl+S]
+
+Cancel [Esc]
+Cancelar [Esc]
+
+Close [Esc]
+Cerrar [Esc]
+
+Join lines when copying [J] 
+Unir líneas al copiar [J] 
+
+~on~
+~sí~
+
+~off~
+~no~
+
+Recognition language [L] · translate [T]
+Idioma de reconocimiento [L] · traducir [T]
+
+Show original [Space] ~or hold~
+Mostrar original [Espacio] ~o mantener~
+
+Back to drawing [Backspace]
+Volver a dibujar [Retroceso]
+
+Record video of this area [Ctrl+R]
+Grabar vídeo de esta área [Ctrl+R]
+
+Start recording [Enter]
+Iniciar grabación [Enter]
+
+System sound: on [S]
+Sonido del sistema: sí [S]
+
+System sound: off [S]
+Sonido del sistema: no [S]
+
+Microphone: on [M]
+Micrófono: sí [M]
+
+Microphone: off [M]
+Micrófono: no [M]
+
+Hide: 
+Ocultar: 
+
+Thickness: 
+Grosor: 
+
+Search in 
+Buscar en 
+
+How to use HyperShot
+Cómo usar HyperShot
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+Capturas de pantalla con anotaciones, reconocimiento de texto y vídeo de pantalla. HyperShot vive en la bandeja, junto al reloj.
+
+Start
+Empezar
+
+Capture a region: select it with the mouse, then draw, copy or save
+Capturar un área: selecciónela con el ratón y luego dibuje, copie o guarde
+
+Recognise text in a region: it is copied and shown over the screenshot
+Reconocer el texto de un área: se copia y se muestra sobre la captura
+
+Record a video of a region; press again to stop
+Grabar un vídeo de un área; pulse de nuevo para detener
+
+Click the tray icon
+Clic en el icono de la bandeja
+
+Capture a region (or stop recording)
+Capturar un área (o detener la grabación)
+
+While selecting
+Al seleccionar
+
+Square region
+Área cuadrada
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+Redondear los lados a múltiplos de 10 o potencias de dos (256, 512…)
+
+Handles and frame
+Tiradores y marco
+
+Resize and move the region
+Cambiar el tamaño y mover el área
+
+or right click
+o clic derecho
+
+Cancel
+Cancelar
+
+Drawing
+Dibujo
+
+Pen; Shift — straight horizontal or vertical line
+Lápiz; Shift — línea recta horizontal o vertical
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+Línea, flecha; Shift — pasos de 45°; el círculo central las curva
+
+Rectangle, ellipse; Shift — square, circle
+Rectángulo, elipse; Shift — cuadrado, círculo
+
+Highlighter (straight); Shift — horizontal or vertical
+Resaltador (recto); Shift — horizontal o vertical
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+Texto: clic, escribir, Enter; arrastre el marco para mover, el círculo de arriba para girar
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+Ocultar: desenfoque, pixelado, barra negra o vidrio esmerilado; la rueda del ratón cambia el efecto
+
+Colour
+Color
+
+Mouse wheel
+Rueda del ratón
+
+Line thickness or text size
+Grosor de línea o tamaño del texto
+
+Click a shape
+Clic en una forma
+
+Select it: drag it, pull its circles, Delete removes it
+Seleccionarla: arrastrarla, tirar de sus círculos, Supr la elimina
+
+Undo
+Deshacer
+
+Result
+Resultado
+
+or double click
+o doble clic
+
+Copy the picture
+Copiar la imagen
+
+Save to a file
+Guardar en un archivo
+
+Recognise the text
+Reconocer el texto
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+Búsqueda por imagen (Google Lens, Yandex, Bing, TinEye)
+
+Record a video of this region
+Grabar un vídeo de esta área
+
+Recognised text
+Texto reconocido
+
+Drag
+Arrastrar
+
+Select and copy a part; double click copies a word
+Seleccionar y copiar una parte; doble clic copia una palabra
+
+Hold to compare with the original
+Mantener para comparar con el original
+
+Join lines into paragraphs when copying
+Unir líneas en párrafos al copiar
+
+Recognition language
+Idioma de reconocimiento
+
+Translate the text (online, set up in Settings → Recognition)
+Traducir el texto (en línea, se configura en Configuración → Reconocimiento)
+
+Back to drawing
+Volver a dibujar
+
+System sound and microphone on or off before recording
+Activar o desactivar el sonido del sistema y el micrófono antes de grabar
+
+Start recording (after a countdown)
+Iniciar la grabación (tras una cuenta atrás)
+
+Recording bar
+Barra de grabación
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+Pausa, Detener o la papelera para descartar; el vídeo va al portapapeles y a la carpeta Vídeos
+
+Recognition languages
+Idiomas de reconocimiento
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+El texto se reconoce sin conexión en todos los idiomas cuyo componente OCR de Windows esté instalado: normalmente los idiomas del propio Windows. Para añadir uno: Configuración de Windows → Hora e idioma → Idioma y región → el idioma → «…» → Opciones de idioma → «Reconocimiento óptico de caracteres». Pulse L en la vista de texto para elegir un idioma; «Auto» lee con hasta cuatro idiomas instalados a la vez.
+
+If the key does nothing
+Si la tecla no hace nada
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 asigna ImprPant a la Herramienta Recortes. Desactívelo en Configuración de Windows → Accesibilidad → Teclado → «Usar la tecla Imprimir pantalla para abrir la captura de pantalla», luego abra la configuración de HyperShot y pulse Aceptar. Cualquier otra tecla se puede elegir en Configuración → General.
+
+Sending the screenshot to 
+Enviando la captura a 
+
+The results open in this tab in a moment.
+Los resultados se abrirán en esta pestaña en un momento.
+
+Nothing happening? Send again
+¿No pasa nada? Enviar de nuevo
+
+Could not send the screenshot: 
+No se pudo enviar la captura: 
+
+English
+Inglés
+
+Auto (Windows language)
+Auto (idioma de Windows)
+
+Auto — all languages at once (
+Auto — todos los idiomas a la vez (
+
+not installed (run build.bat)
+no instalado (ejecute build.bat)
+
+No recognition engine is available.\r\n\r\n
+No hay ningún motor de reconocimiento disponible.\r\n\r\n
+
+does not fit the chosen language
+no sirve para el idioma elegido
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: no hay ningún idioma instalado. Instale uno en PowerShell como administrador:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+No se encontró onnxruntime.dll junto a HyperShot.exe — reinstale HyperShot (o vuelva a ejecutar build.bat si lo compiló usted).
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll no se cargó: falta Microsoft Visual C++ Redistributable 2015–2022 (x64). Instálelo desde Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+
+Could not load 
+No se pudo cargar 
+
+ (code 
+ (código 
+
+ is too old (1.20+ needed)
+ es demasiado antiguo (se necesita 1.20+)
+
+HyperShot is already running — its icon is in the tray.
+HyperShot ya se está ejecutando — su icono está en la bandeja.
+
+HyperShot — error
+HyperShot — error
+
+Recording in 
+Grabando en 
+
+Saving…
+Guardando…
+
+HyperShot — recording
+HyperShot — grabación
+
+Resume
+Reanudar
+
+Pause
+Pausa
+
+Stop
+Detener
+
+Stop and delete the file
+Detener y eliminar el archivo
+
+paused
+en pausa
+
+Pixelate
+Pixelar
+
+Black bar
+Barra negra
+
+Frosted glass
+Vidrio esmerilado
+
+Blur
+Desenfoque
+
+AAC encoder (
+Codificador AAC (
+
+ failed
+ falló
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+Este Windows no tiene Media Foundation (normalmente una edición N/KN). Instale el Media Feature Pack: Configuración → Aplicaciones → Características opcionales.
+
+HyperShot Settings
+Configuración de HyperShot
+
+General
+General
+
+Screenshots
+Capturas
+
+Recognition
+Reconocimiento
+
+Hotkeys
+Teclas de acceso rápido
+
+Capture region
+Capturar área
+
+Recognise text
+Reconocer texto
+
+Record video
+Grabar vídeo
+
+Click a field and press the keys. Backspace clears the field.
+Haga clic en un campo y pulse las teclas. Retroceso vacía el campo.
+
+Interface
+Interfaz
+
+Windows language
+Idioma de Windows
+
+Language
+Idioma
+
+System
+Sistema
+
+Dark
+Oscuro
+
+Light
+Claro
+
+Theme
+Tema
+
+Start with Windows
+Iniciar con Windows
+
+Saving
+Guardar
+
+Ask where to save (otherwise save straight to the folder)
+Preguntar dónde guardar (si no, guardar directamente en la carpeta)
+
+Folder
+Carpeta
+
+Line thickness, px
+Grosor de línea, px
+
+0 — chosen from the monitor scale.
+0 — según la escala del monitor.
+
+Hide effect
+Efecto de ocultar
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+Herramienta Ocultar (B). La rueda del ratón cambia el efecto al dibujar.
+
+more accurate
+más preciso
+
+PaddleOCR only
+Solo PaddleOCR
+
+Windows only
+Solo Windows
+
+faster
+más rápido
+
+online
+en línea
+
+Engine
+Motor
+
+PaddleOCR is unavailable: 
+PaddleOCR no está disponible: 
+
+API key
+Clave de API
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+También lee escritura a mano. El área seleccionada se envía a Google; si hay errores, se usa el motor sin conexión. La clave se guarda en settings.ini.
+
+Translation
+Traducción
+
+Service
+Servicio
+
+Interface language
+Idioma de la interfaz
+
+Translate into
+Traducir a
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+T en la vista de texto (o el menú de idiomas) muestra la traducción en lugar del texto y la copia; T de nuevo — el original. Solo se envía el texto al servicio. Para Google, una clave vacía significa la clave de Vision de arriba. Las claves se guardan en settings.ini.
+
+Behaviour
+Comportamiento
+
+Show the text over the screenshot (
+Mostrar el texto sobre la captura (
+
+Enlarge small text before recognition
+Ampliar el texto pequeño antes de reconocerlo
+
+Join lines when copying
+Unir líneas al copiar
+
+File
+Archivo
+
+Recording
+Grabación
+
+Auto (≈ 6 Mbit/s at 1080p)
+Auto (≈ 6 Mbit/s a 1080p)
+
+small files
+archivos pequeños
+
+good
+buena
+
+high
+alta
+
+very high
+muy alta
+
+maximum
+máxima
+
+ Mbit/s
+ Mbit/s
+
+Quality
+Calidad
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+Tasa de bits: 1 minuto a 8 Mbit/s ≈ 60 MB.
+
+Frames per second
+Fotogramas por segundo
+
+Countdown, s
+Cuenta atrás, s
+
+Show the mouse pointer
+Mostrar el puntero del ratón
+
+Record system sound (what the speakers play)
+Grabar el sonido del sistema (lo que suena en los altavoces)
+
+Record the microphone
+Grabar el micrófono
+
+Sound can also be switched with the buttons shown before recording.
+El sonido también se puede cambiar con los botones que aparecen antes de grabar.
+
+Open settings.ini (search engines and more)
+Abrir settings.ini (buscadores y más)
+
+Browse…
+Examinar…
+
+“
+«
+
+” needs a key.
+» necesita una tecla.
+
+” and “
+» y «
+
+” use the same key.
+» usan la misma tecla.
+
+Online recognition needs a Google Cloud Vision API key.
+El reconocimiento en línea necesita una clave de API de Google Cloud Vision.
+
+Press a key combination…
+Pulse una combinación de teclas…
+
+Not set
+Sin asignar
+
+Off
+Desactivado
+
+translation is off in Settings
+la traducción está desactivada en la configuración
+
+unexpected answer
+respuesta inesperada
+
+Claude declined to translate this text
+Claude se negó a traducir este texto
+
+the text is too long
+el texto es demasiado largo
+
+HyperShot is running
+HyperShot se está ejecutando
+
+ — screenshot · 
+ — captura · 
+
+ — text
+ — texto
+
+ — video
+ — vídeo
+
+HyperShot — recording (click to stop)
+HyperShot — grabando (clic para detener)
+
+ is used by another app
+ la usa otra aplicación
+
+Choose another key in Settings → General.
+Elija otra tecla en Configuración → General.
+
+PrtScr opens the Snipping Tool
+ImprPant abre la Herramienta Recortes
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows usa la tecla. Haga clic aquí y desactive «Usar la tecla Imprimir pantalla para abrir la captura de pantalla».
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\nO desactívelo en Windows: Accesibilidad → Teclado → «Usar la tecla Imprimir pantalla para abrir la captura de pantalla».
+
+ (not recognised)
+ (no reconocido)
+
+Already recording
+Ya se está grabando
+
+Stop it with the Stop button or 
+Deténgalo con el botón Detener o 
+
+Could not start recording
+No se pudo iniciar la grabación
+
+Couldn’t save the video
+No se pudo guardar el vídeo
+
+. Nothing was deleted.
+. No se eliminó nada.
+
+Video saved · 
+Vídeo guardado · 
+
+The file is on the clipboard — paste it into a chat. 
+El archivo está en el portapapeles — péguelo en un chat. 
+
+Click to open the folder.
+Haga clic para abrir la carpeta.
+
+\r\nSound not recorded: 
+\r\nSonido no grabado: 
+
+Could not take a screenshot
+No se pudo hacer la captura
+
+Could not copy
+No se pudo copiar
+
+Screenshot saved
+Captura guardada
+
+. Click to open the folder.
+. Haga clic para abrir la carpeta.
+
+Save screenshot
+Guardar captura
+
+Could not open the search
+No se pudo abrir la búsqueda
+
+Stop recording
+Detener grabación
+
+Record region video
+Grabar vídeo de un área
+
+How to add a language…
+Cómo añadir un idioma…
+
+Recognition engine
+Motor de reconocimiento
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows (recomendado)
+
+Windows OCR only
+Solo Windows OCR
+
+: show text over the screenshot
+: mostrar el texto sobre la captura
+
+Ask where to save
+Preguntar dónde guardar
+
+Open screenshots folder
+Abrir carpeta de capturas
+
+Open videos folder
+Abrir carpeta de vídeos
+
+Settings…
+Configuración…
+
+How to use…
+Cómo usar…
+
+Could not open the help
+No se pudo abrir la ayuda
+
+Exit
+Salir
+
+Settings saved
+Configuración guardada
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot usa el motor de reconocimiento sin conexión integrado en Windows.\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+Para añadir un idioma: Configuración → Hora e idioma → Idioma y región → el idioma → «…» → Opciones de idioma → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+«Reconocimiento óptico de caracteres» (normalmente se instala con el idioma).\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+O en PowerShell como administrador:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+Disponibles: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+Reinicie HyperShot después de instalar.
+
+HyperShot — recognition languages
+HyperShot — idiomas de reconocimiento
+
+Russian
+Ruso
+
+Ukrainian
+Ucraniano
+
+German
+Alemán
+
+French
+Francés
+
+Spanish
+Español
+
+Italian
+Italiano
+
+Portuguese
+Portugués
+
+Polish
+Polaco
+
+Dutch
+Neerlandés
+
+Turkish
+Turco
+
+Chinese
+Chino
+
+Japanese
+Japonés
+
+Korean
+Coreano

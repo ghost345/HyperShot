@@ -1,0 +1,911 @@
+# HyperShot interface: Turkish. Pairs of lines: English (the key, exactly as in the code), then the translation.
+# A missing pair falls back to English. Escapes: \n \r \\
+
+system sound
+sistem sesi
+
+microphone
+mikrofon
+
+no audio output device
+ses çıkış aygıtı yok
+
+no microphone found
+mikrofon bulunamadı
+
+unknown audio format
+bilinmeyen ses biçimi
+
+unknown audio format 
+bilinmeyen ses biçimi 
+
+audio format 
+ses biçimi 
+
+ is not supported
+ desteklenmiyor
+
+: error 0x
+: hata 0x
+
+Recognising text…
+Metin tanınıyor…
+
+no API key in Settings
+Ayarlarda API anahtarı yok
+
+HyperShot — text recognition
+HyperShot — metin tanıma
+
+No text found
+Metin bulunamadı
+
+Text copied (
+Metin kopyalandı (
+
+ chars)
+ karakter)
+
+Online recognition failed (
+Çevrimiçi tanıma başarısız (
+
+) · offline text copied
+) · çevrimdışı metin kopyalandı
+
+All text copied · drag to copy a part
+Tüm metin kopyalandı · bir kısmını kopyalamak için sürükleyin
+
+Selection copied
+Seçim kopyalandı
+
+All text copied
+Tüm metin kopyalandı
+
+Join lines: **on**
+Satırları birleştir: **açık**
+
+Join lines: **off**
+Satırları birleştir: **kapalı**
+
+Translate
+Çevir
+
+Translate…
+Çevir…
+
+Original text · copied
+Özgün metin · kopyalandı
+
+Translation is off · turn it on in Settings → Recognition
+Çeviri kapalı · Ayarlar → Tanıma bölümünden açın
+
+Translating…
+Çevriliyor…
+
+Translation failed: 
+Çeviri başarısız: 
+
+Translation (
+Çeviri (
+
+) copied · T — original
+) kopyalandı · T — özgün
+
+Space
+Boşluk
+
+Original
+Özgün
+
+Release
+Bırakın
+
+— back to text
+— metne dön
+
+Hold
+Basılı tutun
+
+— show text
+— metni göster
+
+Text
+Metin
+
+— back to original
+— özgüne dön
+
+Lines recognised: 
+Tanınan satır: 
+
+original
+özgün
+
+close
+kapat
+
+Drag over text
+Metnin üzerinde sürükleyin
+
+cancel
+iptal
+
+Video
+Video
+
+Drag to select
+Seçmek için sürükleyin
+
+record
+kaydet
+
+Screenshot
+Ekran görüntüsü
+
+copy
+kopyala
+
+square
+kare
+
+round size
+yuvarlak boyut
+
+Record
+Kaydet
+
+Copy selection
+Seçimi kopyala
+
+Copy all
+Tümünü kopyala
+
+Auto
+Otomatik
+
+Pen [P] ~Shift — straight line~
+Kalem [P] ~Shift — düz çizgi~
+
+Line [L] ~Shift — 45° steps~
+Çizgi [L] ~Shift — 45° adımlar~
+
+Arrow [A] ~Shift — 45° steps~
+Ok [A] ~Shift — 45° adımlar~
+
+Rectangle [R] ~Shift — square~
+Dikdörtgen [R] ~Shift — kare~
+
+Ellipse [E] ~Shift — circle~
+Elips [E] ~Shift — daire~
+
+Highlighter [M] ~Shift — horizontal / vertical~
+Fosforlu kalem [M] ~Shift — yatay / dikey~
+
+Hide [B] ~Wheel — 
+Gizle [B] ~Tekerlek — 
+
+Text [T] ~Click, type, Enter~
+Metin [T] ~Tıklayın, yazın, Enter~
+
+Colour [C] ~Wheel — thickness~
+Renk [C] ~Tekerlek — kalınlık~
+
+Undo [Ctrl+Z]
+Geri al [Ctrl+Z]
+
+Recognise text [Ctrl+T]
+Metni tanı [Ctrl+T]
+
+Search similar images [Ctrl+F]
+Benzer görselleri ara [Ctrl+F]
+
+Copy [Ctrl+C] ~or Enter~
+Kopyala [Ctrl+C] ~veya Enter~
+
+Save [Ctrl+S]
+Kaydet [Ctrl+S]
+
+Cancel [Esc]
+İptal [Esc]
+
+Close [Esc]
+Kapat [Esc]
+
+Join lines when copying [J] 
+Kopyalarken satırları birleştir [J] 
+
+~on~
+~açık~
+
+~off~
+~kapalı~
+
+Recognition language [L] · translate [T]
+Tanıma dili [L] · çevir [T]
+
+Show original [Space] ~or hold~
+Özgünü göster [Boşluk] ~veya basılı tutun~
+
+Back to drawing [Backspace]
+Çizime dön [Backspace]
+
+Record video of this area [Ctrl+R]
+Bu alanın videosunu kaydet [Ctrl+R]
+
+Start recording [Enter]
+Kaydı başlat [Enter]
+
+System sound: on [S]
+Sistem sesi: açık [S]
+
+System sound: off [S]
+Sistem sesi: kapalı [S]
+
+Microphone: on [M]
+Mikrofon: açık [M]
+
+Microphone: off [M]
+Mikrofon: kapalı [M]
+
+Hide: 
+Gizle: 
+
+Thickness: 
+Kalınlık: 
+
+Search in 
+Ara: 
+
+How to use HyperShot
+HyperShot nasıl kullanılır
+
+Screenshots with markup, text recognition and screen video. HyperShot lives in the tray, next to the clock.
+İşaretlemeli ekran görüntüleri, metin tanıma ve ekran videosu. HyperShot görev çubuğunda, saatin yanında yaşar.
+
+Start
+Başlangıç
+
+Capture a region: select it with the mouse, then draw, copy or save
+Alan yakala: fareyle seçin, sonra çizin, kopyalayın veya kaydedin
+
+Recognise text in a region: it is copied and shown over the screenshot
+Bir alandaki metni tanı: kopyalanır ve ekran görüntüsünün üzerinde gösterilir
+
+Record a video of a region; press again to stop
+Bir alanın videosunu kaydet; durdurmak için yeniden basın
+
+Click the tray icon
+Bildirim alanındaki simgeye tıklama
+
+Capture a region (or stop recording)
+Alan yakala (veya kaydı durdur)
+
+While selecting
+Seçerken
+
+Square region
+Kare alan
+
+Round the sides to multiples of 10 or powers of two (256, 512…)
+Kenarları 10'un katlarına veya ikinin kuvvetlerine yuvarla (256, 512…)
+
+Handles and frame
+Tutamaçlar ve çerçeve
+
+Resize and move the region
+Alanı yeniden boyutlandır ve taşı
+
+or right click
+veya sağ tık
+
+Cancel
+İptal
+
+Drawing
+Çizim
+
+Pen; Shift — straight horizontal or vertical line
+Kalem; Shift — düz yatay veya dikey çizgi
+
+Line, arrow; Shift — 45° steps; the middle circle bends them
+Çizgi, ok; Shift — 45° adımlar; ortadaki daire onları büker
+
+Rectangle, ellipse; Shift — square, circle
+Dikdörtgen, elips; Shift — kare, daire
+
+Highlighter (straight); Shift — horizontal or vertical
+Fosforlu kalem (düz); Shift — yatay veya dikey
+
+Text: click, type, Enter; drag the frame to move, the circle above to rotate
+Metin: tıklayın, yazın, Enter; taşımak için çerçeveyi, döndürmek için üstteki daireyi sürükleyin
+
+Hide: blur, pixelate, black bar or frosted glass; the mouse wheel switches the effect
+Gizle: bulanıklaştırma, pikselleştirme, siyah şerit veya buzlu cam; fare tekerleği efekti değiştirir
+
+Colour
+Renk
+
+Mouse wheel
+Fare tekerleği
+
+Line thickness or text size
+Çizgi kalınlığı veya metin boyutu
+
+Click a shape
+Bir şekle tıklama
+
+Select it: drag it, pull its circles, Delete removes it
+Onu seçer: sürükleyin, dairelerinden çekin, Delete siler
+
+Undo
+Geri al
+
+Result
+Sonuç
+
+or double click
+veya çift tık
+
+Copy the picture
+Resmi kopyala
+
+Save to a file
+Dosyaya kaydet
+
+Recognise the text
+Metni tanı
+
+Search by image (Google Lens, Yandex, Bing, TinEye)
+Görsel ile ara (Google Lens, Yandex, Bing, TinEye)
+
+Record a video of this region
+Bu alanın videosunu kaydet
+
+Recognised text
+Tanınan metin
+
+Drag
+Sürükleme
+
+Select and copy a part; double click copies a word
+Bir kısmı seç ve kopyala; çift tık bir sözcüğü kopyalar
+
+Hold to compare with the original
+Özgünle karşılaştırmak için basılı tutun
+
+Join lines into paragraphs when copying
+Kopyalarken satırları paragraflara birleştir
+
+Recognition language
+Tanıma dili
+
+Translate the text (online, set up in Settings → Recognition)
+Metni çevir (çevrimiçi, Ayarlar → Tanıma bölümünden ayarlanır)
+
+Back to drawing
+Çizime dön
+
+System sound and microphone on or off before recording
+Kayıttan önce sistem sesini ve mikrofonu aç veya kapat
+
+Start recording (after a countdown)
+Kaydı başlat (geri sayımdan sonra)
+
+Recording bar
+Kayıt çubuğu
+
+Pause, Stop, or the bin to discard; the video goes to the clipboard and the Videos folder
+Duraklat, Durdur veya atmak için çöp kutusu; video panoya ve Videolar klasörüne gider
+
+Recognition languages
+Tanıma dilleri
+
+Text is recognised offline in every language whose Windows OCR component is installed: usually the languages of Windows itself. To add one: Windows Settings → Time & language → Language & region → the language → “…” → Language options → “Optical character recognition”. Press L in the text view to pick a language; “Auto” reads with up to four installed languages at once.
+Metin, Windows OCR bileşeni yüklü her dilde çevrimdışı tanınır: genellikle Windows'un kendi dilleri. Dil eklemek için: Windows Ayarları → Saat ve dil → Dil ve bölge → dil → “…” → Dil seçenekleri → “Optik karakter tanıma”. Dil seçmek için metin görünümünde L'ye basın; “Otomatik” en fazla dört yüklü dille aynı anda okur.
+
+If the key does nothing
+Tuş bir şey yapmıyorsa
+
+Windows 11 gives PrtScr to the Snipping Tool. Turn it off in Windows Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”, then open HyperShot Settings and press OK. Any other key can be chosen in Settings → General.
+Windows 11 PrtScr tuşunu Ekran Alıntısı Aracı'na verir. Bunu Windows Ayarları → Erişilebilirlik → Klavye → “Ekran yakalamayı açmak için Print Screen tuşunu kullan” bölümünden kapatın, ardından HyperShot ayarlarını açıp Tamam'a basın. Başka herhangi bir tuş Ayarlar → Genel bölümünden seçilebilir.
+
+Sending the screenshot to 
+Ekran görüntüsü gönderiliyor: 
+
+The results open in this tab in a moment.
+Sonuçlar birazdan bu sekmede açılacak.
+
+Nothing happening? Send again
+Bir şey olmuyor mu? Yeniden gönder
+
+Could not send the screenshot: 
+Ekran görüntüsü gönderilemedi: 
+
+English
+İngilizce
+
+Auto (Windows language)
+Otomatik (Windows dili)
+
+Auto — all languages at once (
+Otomatik — tüm diller aynı anda (
+
+not installed (run build.bat)
+yüklü değil (build.bat çalıştırın)
+
+No recognition engine is available.\r\n\r\n
+Kullanılabilir tanıma motoru yok.\r\n\r\n
+
+does not fit the chosen language
+seçilen dile uymuyor
+
+Windows OCR: no language installed. Install one in PowerShell as administrator:\r\n
+Windows OCR: yüklü dil yok. PowerShell'de yönetici olarak bir dil yükleyin:\r\n
+
+onnxruntime.dll was not found next to HyperShot.exe — reinstall HyperShot (or run build.bat again if you built it yourself).
+onnxruntime.dll, HyperShot.exe'nin yanında bulunamadı — HyperShot'ı yeniden yükleyin (veya kendiniz derlediyseniz build.bat'ı yeniden çalıştırın).
+
+onnxruntime.dll did not load: Microsoft Visual C++ Redistributable 2015–2022 (x64) is missing. Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe).
+onnxruntime.dll yüklenmedi: Microsoft Visual C++ Redistributable 2015–2022 (x64) eksik. Microsoft'tan yükleyin (aka.ms/vs/17/release/vc_redist.x64.exe).
+
+Could not load 
+Yüklenemedi: 
+
+ (code 
+ (kod 
+
+ is too old (1.20+ needed)
+ çok eski (1.20+ gerekli)
+
+HyperShot is already running — its icon is in the tray.
+HyperShot zaten çalışıyor — simgesi bildirim alanında.
+
+HyperShot — error
+HyperShot — hata
+
+Recording in 
+Kayıt başlıyor: 
+
+Saving…
+Kaydediliyor…
+
+HyperShot — recording
+HyperShot — kayıt
+
+Resume
+Sürdür
+
+Pause
+Duraklat
+
+Stop
+Durdur
+
+Stop and delete the file
+Durdur ve dosyayı sil
+
+paused
+duraklatıldı
+
+Pixelate
+Pikselleştir
+
+Black bar
+Siyah şerit
+
+Frosted glass
+Buzlu cam
+
+Blur
+Bulanıklaştır
+
+AAC encoder (
+AAC kodlayıcı (
+
+ failed
+ başarısız
+
+This Windows has no Media Foundation (usually an N/KN edition). Install the Media Feature Pack: Settings → Apps → Optional features.
+Bu Windows'ta Media Foundation yok (genellikle N/KN sürümü). Media Feature Pack'i yükleyin: Ayarlar → Uygulamalar → İsteğe bağlı özellikler.
+
+HyperShot Settings
+HyperShot Ayarları
+
+General
+Genel
+
+Screenshots
+Ekran görüntüleri
+
+Recognition
+Tanıma
+
+Hotkeys
+Kısayol tuşları
+
+Capture region
+Alan yakala
+
+Recognise text
+Metni tanı
+
+Record video
+Video kaydet
+
+Click a field and press the keys. Backspace clears the field.
+Bir alana tıklayın ve tuşlara basın. Backspace alanı temizler.
+
+Interface
+Arayüz
+
+Windows language
+Windows dili
+
+Language
+Dil
+
+System
+Sistem
+
+Dark
+Koyu
+
+Light
+Açık
+
+Theme
+Tema
+
+Start with Windows
+Windows ile başlat
+
+Saving
+Kaydetme
+
+Ask where to save (otherwise save straight to the folder)
+Nereye kaydedileceğini sor (aksi halde doğrudan klasöre kaydet)
+
+Folder
+Klasör
+
+Line thickness, px
+Çizgi kalınlığı, px
+
+0 — chosen from the monitor scale.
+0 — monitör ölçeğine göre seçilir.
+
+Hide effect
+Gizleme efekti
+
+Hide tool (B). The mouse wheel switches the effect while drawing.
+Gizle aracı (B). Fare tekerleği çizerken efekti değiştirir.
+
+more accurate
+daha doğru
+
+PaddleOCR only
+Yalnızca PaddleOCR
+
+Windows only
+Yalnızca Windows
+
+faster
+daha hızlı
+
+online
+çevrimiçi
+
+Engine
+Motor
+
+PaddleOCR is unavailable: 
+PaddleOCR kullanılamıyor: 
+
+API key
+API anahtarı
+
+Reads handwriting too. The selected area is sent to Google; on errors the offline engine is used. The key stays in settings.ini.
+El yazısını da okur. Seçilen alan Google'a gönderilir; hata olursa çevrimdışı motor kullanılır. Anahtar settings.ini'de kalır.
+
+Translation
+Çeviri
+
+Service
+Hizmet
+
+Interface language
+Arayüz dili
+
+Translate into
+Hedef dil
+
+T in the text view (or the language menu) shows the translation in place of the text and copies it; T again — the original. Only the text is sent to the service. For Google an empty key means the Vision key above. Keys stay in settings.ini.
+Metin görünümünde T (veya dil menüsü) çeviriyi metnin yerinde gösterir ve kopyalar; yeniden T — özgün. Hizmete yalnızca metin gönderilir. Google için boş anahtar yukarıdaki Vision anahtarı demektir. Anahtarlar settings.ini'de kalır.
+
+Behaviour
+Davranış
+
+Show the text over the screenshot (
+Metni ekran görüntüsünün üzerinde göster (
+
+Enlarge small text before recognition
+Tanımadan önce küçük metni büyüt
+
+Join lines when copying
+Kopyalarken satırları birleştir
+
+File
+Dosya
+
+Recording
+Kayıt
+
+Auto (≈ 6 Mbit/s at 1080p)
+Otomatik (1080p'de ≈ 6 Mbit/s)
+
+small files
+küçük dosyalar
+
+good
+iyi
+
+high
+yüksek
+
+very high
+çok yüksek
+
+maximum
+en yüksek
+
+ Mbit/s
+ Mbit/s
+
+Quality
+Kalite
+
+Bitrate: 1 minute at 8 Mbit/s ≈ 60 MB.
+Bit hızı: 8 Mbit/s'de 1 dakika ≈ 60 MB.
+
+Frames per second
+Saniyedeki kare
+
+Countdown, s
+Geri sayım, sn
+
+Show the mouse pointer
+Fare işaretçisini göster
+
+Record system sound (what the speakers play)
+Sistem sesini kaydet (hoparlörlerden çıkan)
+
+Record the microphone
+Mikrofonu kaydet
+
+Sound can also be switched with the buttons shown before recording.
+Ses, kayıttan önce gösterilen düğmelerle de değiştirilebilir.
+
+Open settings.ini (search engines and more)
+settings.ini'yi aç (arama motorları ve daha fazlası)
+
+Browse…
+Gözat…
+
+“
+“
+
+” needs a key.
+” için bir tuş gerekli.
+
+” and “
+” ve “
+
+” use the same key.
+” aynı tuşu kullanıyor.
+
+Online recognition needs a Google Cloud Vision API key.
+Çevrimiçi tanıma için Google Cloud Vision API anahtarı gerekir.
+
+Press a key combination…
+Bir tuş birleşimine basın…
+
+Not set
+Ayarlanmadı
+
+Off
+Kapalı
+
+translation is off in Settings
+çeviri ayarlarda kapalı
+
+unexpected answer
+beklenmeyen yanıt
+
+Claude declined to translate this text
+Claude bu metni çevirmeyi reddetti
+
+the text is too long
+metin çok uzun
+
+HyperShot is running
+HyperShot çalışıyor
+
+ — screenshot · 
+ — ekran görüntüsü · 
+
+ — text
+ — metin
+
+ — video
+ — video
+
+HyperShot — recording (click to stop)
+HyperShot — kayıt (durdurmak için tıklayın)
+
+ is used by another app
+ başka bir uygulama tarafından kullanılıyor
+
+Choose another key in Settings → General.
+Ayarlar → Genel bölümünden başka bir tuş seçin.
+
+PrtScr opens the Snipping Tool
+PrtScr, Ekran Alıntısı Aracı'nı açıyor
+
+Windows takes the key. Click here and turn off “Use the Print screen key to open screen capture”.
+Windows tuşu alıyor. Buraya tıklayın ve “Ekran yakalamayı açmak için Print Screen tuşunu kullan” seçeneğini kapatın.
+
+\r\nOr turn off in Windows: Accessibility → Keyboard → “Use the Print screen key to open screen capture”.
+\r\nVeya Windows'ta kapatın: Erişilebilirlik → Klavye → “Ekran yakalamayı açmak için Print Screen tuşunu kullan”.
+
+ (not recognised)
+ (tanınmadı)
+
+Already recording
+Kayıt zaten sürüyor
+
+Stop it with the Stop button or 
+Durdur düğmesiyle veya şu tuşla durdurun: 
+
+Could not start recording
+Kayıt başlatılamadı
+
+Couldn’t save the video
+Video kaydedilemedi
+
+. Nothing was deleted.
+. Hiçbir şey silinmedi.
+
+Video saved · 
+Video kaydedildi · 
+
+The file is on the clipboard — paste it into a chat. 
+Dosya panoda — bir sohbete yapıştırın. 
+
+Click to open the folder.
+Klasörü açmak için tıklayın.
+
+\r\nSound not recorded: 
+\r\nSes kaydedilmedi: 
+
+Could not take a screenshot
+Ekran görüntüsü alınamadı
+
+Could not copy
+Kopyalanamadı
+
+Screenshot saved
+Ekran görüntüsü kaydedildi
+
+. Click to open the folder.
+. Klasörü açmak için tıklayın.
+
+Save screenshot
+Ekran görüntüsünü kaydet
+
+Could not open the search
+Arama açılamadı
+
+Stop recording
+Kaydı durdur
+
+Record region video
+Alan videosu kaydet
+
+How to add a language…
+Dil nasıl eklenir…
+
+Recognition engine
+Tanıma motoru
+
+PaddleOCR + Windows (recommended)
+PaddleOCR + Windows (önerilen)
+
+Windows OCR only
+Yalnızca Windows OCR
+
+: show text over the screenshot
+: metni ekran görüntüsünün üzerinde göster
+
+Ask where to save
+Nereye kaydedileceğini sor
+
+Open screenshots folder
+Ekran görüntüleri klasörünü aç
+
+Open videos folder
+Videolar klasörünü aç
+
+Settings…
+Ayarlar…
+
+How to use…
+Nasıl kullanılır…
+
+Could not open the help
+Yardım açılamadı
+
+Exit
+Çıkış
+
+Settings saved
+Ayarlar kaydedildi
+
+HyperShot uses the offline recognition engine built into Windows.\r\n\r\n
+HyperShot, Windows'a yerleşik çevrimdışı tanıma motorunu kullanır.\r\n\r\n
+
+To add a language: Settings → Time & language → Language & region → the language → “…” → Language options → 
+Dil eklemek için: Ayarlar → Saat ve dil → Dil ve bölge → dil → “…” → Dil seçenekleri → 
+
+“Optical character recognition” (usually installed with the language).\r\n\r\n
+“Optik karakter tanıma” (genellikle dille birlikte yüklenir).\r\n\r\n
+
+Or in PowerShell as administrator:\r\n
+Veya PowerShell'de yönetici olarak:\r\n
+
+Available ones: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+Kullanılabilir olanlar: Get-WindowsCapability -Online | ? Name -like 'Language.OCR*'\r\n\r\n
+
+Restart HyperShot after installing.
+Yükledikten sonra HyperShot'ı yeniden başlatın.
+
+HyperShot — recognition languages
+HyperShot — tanıma dilleri
+
+Russian
+Rusça
+
+Ukrainian
+Ukraynaca
+
+German
+Almanca
+
+French
+Fransızca
+
+Spanish
+İspanyolca
+
+Italian
+İtalyanca
+
+Portuguese
+Portekizce
+
+Polish
+Lehçe
+
+Dutch
+Felemenkçe
+
+Turkish
+Türkçe
+
+Chinese
+Çince
+
+Japanese
+Japonca
+
+Korean
+Korece
